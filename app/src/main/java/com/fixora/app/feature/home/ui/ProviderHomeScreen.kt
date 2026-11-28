@@ -38,6 +38,7 @@ fun ProviderHomeScreen(
     onOpenAgenda: () -> Unit,
     onOpenIncome: () -> Unit,
     onOpenReports: () -> Unit,
+    onOpenPayments: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -58,6 +59,7 @@ fun ProviderHomeScreen(
                 onOpenAgenda = onOpenAgenda,
                 onOpenIncome = onOpenIncome,
                 onOpenReports = onOpenReports,
+                onOpenPayments = onOpenPayments,
             )
         },
         reviewsTab = { MyReviewsTab() },

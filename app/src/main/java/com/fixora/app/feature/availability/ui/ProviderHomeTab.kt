@@ -48,6 +48,7 @@ import com.fixora.app.feature.home.ui.components.TabTitle
 import com.fixora.app.feature.notifications.ui.NotificationBell
 import com.fixora.app.feature.agenda.ui.AgendaHomeCard
 import com.fixora.app.feature.income.ui.IncomeHomeCard
+import com.fixora.app.feature.payment.ui.history.PaymentHistoryEntry
 import com.fixora.app.feature.reports.ui.RecentReportsCard
 import com.fixora.app.feature.stats.ui.ProviderStatsSection
 import com.fixora.app.feature.payment.ui.debts.DebtsHomeCard
@@ -64,6 +65,7 @@ fun ProviderHomeTab(
     onOpenAgenda: () -> Unit,
     onOpenIncome: () -> Unit,
     onOpenReports: () -> Unit,
+    onOpenPayments: () -> Unit,
     viewModel: AvailabilityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -83,6 +85,7 @@ fun ProviderHomeTab(
         debts = { DebtsHomeCard(asProvider = true, onOpen = onOpenDebts) },
         agenda = { AgendaHomeCard(onOpen = onOpenAgenda) },
         income = { IncomeHomeCard(onOpen = onOpenIncome) },
+        payments = { PaymentHistoryEntry(asProvider = true, onOpen = onOpenPayments) },
         zoneMap = { ZoneMiniMap(isOnline = state.isOnline) },
         stats = { ProviderStatsSection() },
         reports = { RecentReportsCard(onOpen = onOpenReports) },
@@ -98,6 +101,7 @@ private fun ProviderHomeContent(
     debts: @Composable () -> Unit = {},
     agenda: @Composable () -> Unit = {},
     income: @Composable () -> Unit = {},
+    payments: @Composable () -> Unit = {},
     zoneMap: @Composable () -> Unit = {},
     stats: @Composable () -> Unit = {},
     reports: @Composable () -> Unit = {},
@@ -127,6 +131,8 @@ private fun ProviderHomeContent(
         agenda()
         // Lo cobrado por servicio; solo el dueño y el gerente (ANDROID-34).
         income()
+        // Pagos recibidos con el resumen del periodo (ANDROID-28).
+        payments()
         // Los últimos reportes que levantó (ANDROID-32).
         reports()
     }

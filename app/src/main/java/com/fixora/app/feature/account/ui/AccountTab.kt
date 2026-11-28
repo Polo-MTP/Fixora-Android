@@ -40,6 +40,7 @@ fun AccountTab(
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
     onOpenReports: () -> Unit = {},
+    onOpenPayments: () -> Unit = {},
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -51,6 +52,7 @@ fun AccountTab(
         onOpenChangePassword = onOpenChangePassword,
         onLogout = viewModel::logout,
         onOpenReports = onOpenReports,
+        onOpenPayments = onOpenPayments,
     )
 }
 
@@ -62,6 +64,7 @@ private fun AccountTabContent(
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
     onOpenReports: () -> Unit = {},
+    onOpenPayments: () -> Unit = {},
     onLogout: () -> Unit,
 ) {
     Column(
@@ -126,6 +129,14 @@ private fun AccountTabContent(
         }
         // Los reportes, garantías y reclamaciones que levantó, con las respuestas de Soporte (ANDROID-30).
         FixoraCard {
+            // Lo que pagó y lo que le falta pagar (ANDROID-28).
+            FixoraListRow(
+                icon = R.drawable.ic_payments,
+                title = stringResource(R.string.payment_history_title_client),
+                subtitle = stringResource(R.string.payment_history_entry_subtitle),
+                onClick = onOpenPayments,
+            )
+            FixoraCardDivider()
             FixoraListRow(
                 icon = R.drawable.ic_info,
                 title = stringResource(R.string.reports_title),

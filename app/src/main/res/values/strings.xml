@@ -1056,4 +1056,25 @@
     <string name="client_reviews_title">Lo que dicen otros proveedores</string>
     <string name="client_reviews_summary">%1$s ★ · %2$d reseñas</string>
     <string name="client_reviews_author_unknown">Proveedor</string>
+
+    <!-- Historial de pagos y adeudos (ANDROID-28) -->
+    <string name="payment_history_title_client">Mis pagos</string>
+    <string name="payment_history_title_provider">Pagos recibidos</string>
+    <string name="payment_history_entry_subtitle">Resumen del periodo y adeudos</string>
+    <string name="payment_history_last_30_days">Últimos 30 días</string>
+    <string name="payment_history_paid">Pagado en el periodo</string>
+    <string name="payment_history_received">Recibido en el periodo</string>
+    <string name="payment_history_count">%1$d pagos confirmados</string>
+    <string name="payment_history_pending">Por confirmar (%1$d)</string>
+    <string name="payment_history_rejected">Rechazados</string>
+    <string name="payment_history_empty">No hay pagos en este periodo.</string>
+    <string name="payment_history_truncated">Se muestran los pagos más recientes; los más antiguos de este periodo no se cargaron.</string>
+    <string name="payment_history_service">Servicio %1$s</string>
+    <string name="payment_history_rejection">Motivo: %1$s</string>
+    <string name="payment_history_status_confirmed">Confirmado</string>
+    <string name="payment_history_status_pending">Por confirmar</string>
+    <string name="payment_history_status_rejected">No recibido</string>
+    <string name="payment_history_method_cash">Efectivo</string>
+    <string name="payment_history_method_transfer">Transferencia</string>
+    <string name="payment_history_method_card">Tarjeta</string>
 </resources>

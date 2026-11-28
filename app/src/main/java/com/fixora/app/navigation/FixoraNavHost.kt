@@ -47,6 +47,8 @@ import com.fixora.app.feature.home.navigation.providerHomeScreen
 import com.fixora.app.feature.notifications.navigation.NotificationsRoute
 import com.fixora.app.feature.notifications.navigation.notificationsScreen
 import com.fixora.app.feature.payment.navigation.DebtsRoute
+import com.fixora.app.feature.payment.navigation.PaymentHistoryRoute
+import com.fixora.app.feature.payment.navigation.paymentHistoryScreen
 import com.fixora.app.feature.payment.navigation.debtsScreen
 import com.fixora.app.feature.portfolio.navigation.AddWorkRoute
 import com.fixora.app.feature.portfolio.navigation.CertificatesRoute
@@ -163,6 +165,7 @@ fun FixoraNavHost(
             onOpenAddresses = { navController.navigate(AddressesRoute) },
             onOpenChangePassword = { navController.navigate(ChangePasswordRoute) },
             onOpenReports = { navController.navigate(ReportsRoute) },
+            onOpenPayments = { navController.navigate(PaymentHistoryRoute(asProvider = false)) },
         )
         providerHomeScreen(
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
@@ -170,6 +173,7 @@ fun FixoraNavHost(
             onOpenAgenda = { navController.navigate(AgendaRoute) },
             onOpenIncome = { navController.navigate(IncomeRoute) },
             onOpenReports = { navController.navigate(ReportsRoute) },
+            onOpenPayments = { navController.navigate(PaymentHistoryRoute(asProvider = true)) },
             onOpenPhoto = { navController.navigate(TechnicianPhotoRoute) },
             onOpenVehicle = { navController.navigate(VehicleRoute) },
             onOpenPortfolio = { navController.navigate(PortfolioRoute) },
@@ -244,6 +248,11 @@ fun FixoraNavHost(
         incomeScreen(
             onBack = navController::popBackStack,
             onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId)) },
+        )
+        paymentHistoryScreen(
+            onBack = navController::popBackStack,
+            onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId).forArea(homeArea)) },
+            onOpenDebts = { asProvider -> navController.navigate(DebtsRoute(asProvider)) },
         )
         debtsScreen(
             onBack = navController::popBackStack,
