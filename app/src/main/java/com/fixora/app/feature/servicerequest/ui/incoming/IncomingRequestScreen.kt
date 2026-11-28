@@ -89,6 +89,8 @@ import com.fixora.app.core.ui.SystemBarsAppearance
 import com.fixora.app.core.ui.message
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
 import com.fixora.app.feature.map.ui.serviceIcon
+import com.fixora.app.feature.servicerequest.domain.ClientWarningRules
+import com.fixora.app.feature.servicerequest.ui.ClientWarningCard
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
 import java.util.Locale
@@ -399,6 +401,8 @@ private fun RequestSummary(request: ServiceRequest) {
             }
         }
     }
+    // Marca, reportes o calificación baja del cliente (ANDROID-31).
+    ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
 
     Row(
         verticalAlignment = Alignment.Top,

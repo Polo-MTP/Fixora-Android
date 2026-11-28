@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alerta de cliente con reportes previos (ANDROID-31) -->
+    <plurals name="client_warning_confirmed">
+        <item quantity="one">%1$d reporte confirmado en su contra.</item>
+        <item quantity="other">%1$d reportes confirmados en su contra.</item>
+    </plurals>
+    <plurals name="client_warning_in_review">
+        <item quantity="one">%1$d reporte en revisión.</item>
+        <item quantity="other">%1$d reportes en revisión.</item>
+    </plurals>
+</resources>

@@ -152,6 +152,21 @@ data class DispatchesDto(val sent: Int = 0, val rejected: Int = 0)
 data class ClientDto(
     val name: String = "",
     @SerialName("rating_avg") val ratingAvg: Double = 0.0,
+    @SerialName("reviews_count") val reviewsCount: Int = 0,
+    /** Solo para el proveedor (API-42): marca o reportes del cliente; null si no hay qué avisar. */
+    val alert: ClientAlertDto? = null,
+)
+
+@Serializable
+data class ClientAlertDto(
+    @SerialName("has_mark") val hasMark: Boolean = false,
+    @SerialName("previous_reports") val previousReports: PreviousReportsDto = PreviousReportsDto(),
+)
+
+@Serializable
+data class PreviousReportsDto(
+    val confirmed: Int = 0,
+    @SerialName("in_review") val inReview: Int = 0,
 )
 
 @Serializable

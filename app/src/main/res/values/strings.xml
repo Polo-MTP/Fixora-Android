@@ -1044,4 +1044,10 @@
     <string name="reports_comment">Escribir a Soporte</string>
     <string name="reports_comment_placeholder">Agrega información o responde a Soporte.</string>
     <string name="reports_comment_send">Enviar</string>
+
+    <!-- Alerta de cliente con reportes previos (ANDROID-31) -->
+    <string name="client_warning_title">Antes de aceptar</string>
+    <string name="client_warning_mark">Tiene una marca de usuario con antecedentes.</string>
+    <string name="client_warning_low_rating">Calificación baja: %1$s ★ en %2$d reseñas.</string>
+    <string name="client_warning_hint">Soporte revisa cada caso. Puedes aceptar o rechazar como siempre.</string>
 </resources>

@@ -58,6 +58,7 @@ import com.fixora.app.core.ui.message
 import com.fixora.app.feature.account.ui.components.AccountScaffold
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
 import com.fixora.app.feature.map.ui.serviceIcon
+import com.fixora.app.feature.servicerequest.domain.ClientWarningRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
 import com.fixora.app.feature.servicerequest.ui.incoming.IncomingRequestViewModel
@@ -187,6 +188,8 @@ private fun RequestContent(request: ServiceRequest, state: ServiceRequestUiState
         Text(request.description, style = MaterialTheme.typography.bodyLarge, color = Navy900)
     }
     if (request.photoUrls.isNotEmpty()) Photos(request.photoUrls)
+    // Mientras todavía puede responder, el aviso del cliente (ANDROID-31).
+    if (request.status == RequestStatus.Pending) ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),

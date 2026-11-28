@@ -40,6 +40,9 @@ data class ServiceRequest(
     val categoryName: String,
     val clientName: String,
     val clientRating: Double,
+    val clientReviewsCount: Int = 0,
+    /** Marca o reportes del cliente que ve el proveedor antes de aceptar (API-42). */
+    val clientAlert: ClientAlert? = null,
     /** Colonia y municipio; la dirección exacta se ve hasta aceptarla. */
     val zone: String,
     /** Dónde es el servicio (la ubicación de la solicitud o, si no, la de su dirección). */

@@ -1,5 +1,6 @@
 package com.fixora.app.feature.servicerequest.data
 
+import com.fixora.app.feature.servicerequest.domain.ClientAlert
 import com.fixora.app.core.network.ApiResult
 import com.fixora.app.core.network.safeApiCall
 import com.fixora.app.feature.availability.location.Coordinates
@@ -36,6 +37,8 @@ class RemoteServiceRequestRepository(
         categoryName = category?.name.orEmpty(),
         clientName = client.name.trim(),
         clientRating = client.ratingAvg,
+        clientReviewsCount = client.reviewsCount,
+        clientAlert = client.alert?.let { ClientAlert(it.hasMark, it.previousReports.confirmed, it.previousReports.inReview) },
         zone = address?.let { listOf(it.colony, it.municipality).filter(String::isNotBlank).joinToString(", ") }.orEmpty(),
         position = location?.toCoordinates() ?: address?.let { PositionDto(it.latitude, it.longitude) }?.toCoordinates(),
         basePrice = basePrice,
