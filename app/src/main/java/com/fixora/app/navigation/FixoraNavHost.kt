@@ -149,6 +149,7 @@ fun FixoraNavHost(
             onOpenProvider = { branchId, distanceKm, categoryId ->
                 navController.navigate(ProviderProfileRoute(branchId, distanceKm, categoryId))
             },
+            onOpenRequest = { requestId -> navController.navigate(ClientRequestRoute(requestId)) },
             onOpenPhoto = { navController.navigate(AccountPhotoRoute) },
             onOpenPersonalData = { navController.navigate(PersonalDataRoute) },
             onOpenAddresses = { navController.navigate(AddressesRoute) },

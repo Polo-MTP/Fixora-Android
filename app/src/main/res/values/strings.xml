@@ -940,4 +940,21 @@
     <string name="report_status_in_review">En revisión</string>
     <string name="report_status_resolved">Resuelto</string>
     <string name="report_status_rejected">Rechazado</string>
+
+    <!-- Pantalla principal del cliente (ANDROID-36) -->
+    <string name="active_service_searching">Buscando técnico para tu servicio…</string>
+    <string name="active_service_assigned">Tu técnico fue asignado</string>
+    <string name="active_service_assigned_named">%1$s atenderá tu servicio</string>
+    <string name="active_service_on_the_way">Tu técnico va en camino</string>
+    <string name="active_service_on_the_way_named">%1$s va en camino</string>
+    <string name="active_service_arrived">Tu técnico llegó</string>
+    <string name="active_service_arrived_named">%1$s llegó a tu domicilio</string>
+    <string name="active_service_emergency">Emergencia</string>
+    <string name="active_service_more">+%1$d en curso</string>
+    <string name="recommended_title">Recomendados cerca de ti</string>
+    <string name="recommended_no_origin">Activa la ubicación o agrega una dirección para ver servicios recomendados.</string>
+    <string name="recommended_new">Nuevo</string>
+    <string name="recommended_from_price">Desde %1$s</string>
+    <string name="recommended_online_now">Técnicos en línea</string>
+    <string name="recommended_closed_now">Cerrado ahora</string>
 </resources>

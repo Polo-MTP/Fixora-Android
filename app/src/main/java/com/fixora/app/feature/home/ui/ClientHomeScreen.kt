@@ -41,6 +41,7 @@ fun ClientHomeScreen(
     onEmergency: () -> Unit,
     onOpenDebts: () -> Unit,
     onOpenProvider: (branchId: String, distanceKm: String, categoryId: String?) -> Unit,
+    onOpenRequest: (requestId: String) -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
@@ -70,6 +71,8 @@ fun ClientHomeScreen(
                 onOpenNotifications = onOpenNotifications,
                 onEmergency = onEmergency,
                 onOpenDebts = onOpenDebts,
+                onOpenProvider = onOpenProvider,
+                onOpenRequest = onOpenRequest,
             )
         },
         mapTab = {
