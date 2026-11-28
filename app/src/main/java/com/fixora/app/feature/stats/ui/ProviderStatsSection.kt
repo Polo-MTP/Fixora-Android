@@ -77,13 +77,6 @@ private fun Last30Days(stats: ProviderStats) {
             stats.acceptanceRate?.let(StatsRules::percent) ?: none,
             Modifier.weight(1f),
         )
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatTile(
-            stringResource(R.string.stats_response_time),
-            stats.avgResponseSeconds?.let(StatsRules::responseTime) ?: none,
-            Modifier.weight(1f),
-        )
         StatTile(
             stringResource(R.string.stats_rating),
             stats.overallRating?.let { "★ ${StatsRules.rating(it)}" } ?: none,

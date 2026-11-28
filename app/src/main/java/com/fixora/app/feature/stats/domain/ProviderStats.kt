@@ -17,18 +17,6 @@ data class ProviderStats(
 data class ProviderDashboard(val today: ProviderStats, val last30Days: ProviderStats)
 
 object StatsRules {
-    /** «45 s», «3 min», «1 h 20 min». */
-    fun responseTime(seconds: Int): String = when {
-        seconds < 60 -> "$seconds s"
-        seconds < 3600 -> "${(seconds + 30) / 60} min"
-        else -> {
-            val minutes = (seconds + 30) / 60
-            val h = minutes / 60
-            val m = minutes % 60
-            if (m == 0) "$h h" else "$h h $m min"
-        }
-    }
-
     /** «85.7 %» sin el «.0» de los enteros. */
     fun percent(value: Double): String =
         if (value % 1.0 == 0.0) "${value.toInt()} %" else "${"%.1f".format(java.util.Locale.US, value)} %"

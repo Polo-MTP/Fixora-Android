@@ -50,13 +50,13 @@ import com.fixora.app.feature.agenda.ui.AgendaHomeCard
 import com.fixora.app.feature.income.ui.IncomeHomeCard
 import com.fixora.app.feature.payment.ui.history.PaymentHistoryEntry
 import com.fixora.app.feature.reports.ui.RecentReportsCard
-import com.fixora.app.feature.stats.ui.ProviderStatsSection
 import com.fixora.app.feature.payment.ui.debts.DebtsHomeCard
 
 /**
  * Pestaña Inicio del proveedor: el interruptor En línea / Fuera de línea (ANDROID-9) con el minimapa
- * de su zona, el aviso si faltan permisos para la alarma de solicitudes (ANDROID-13), sus
- * estadísticas (ANDROID-32), la agenda (ANDROID-33), los ingresos (ANDROID-34) y sus reportes.
+ * de su zona, el aviso si faltan permisos para la alarma de solicitudes (ANDROID-13), la agenda
+ * (ANDROID-33), los ingresos (ANDROID-34), los pagos recibidos y sus reportes. Las estadísticas
+ * están en Mi negocio.
  */
 @Composable
 fun ProviderHomeTab(
@@ -87,7 +87,6 @@ fun ProviderHomeTab(
         income = { IncomeHomeCard(onOpen = onOpenIncome) },
         payments = { PaymentHistoryEntry(asProvider = true, onOpen = onOpenPayments) },
         zoneMap = { ZoneMiniMap(isOnline = state.isOnline) },
-        stats = { ProviderStatsSection() },
         reports = { RecentReportsCard(onOpen = onOpenReports) },
     )
 }
@@ -103,7 +102,6 @@ private fun ProviderHomeContent(
     income: @Composable () -> Unit = {},
     payments: @Composable () -> Unit = {},
     zoneMap: @Composable () -> Unit = {},
-    stats: @Composable () -> Unit = {},
     reports: @Composable () -> Unit = {},
 ) {
     Column(
@@ -125,8 +123,6 @@ private fun ProviderHomeContent(
         AlertsSetupCard()
         // Lo que le deben, como «$580 por cobrar · 2 adeudos» del diseño (ANDROID-25).
         debts()
-        // Solicitudes del día, aceptación, tiempo de respuesta y calificación (ANDROID-32).
-        stats()
         // Citas y bloqueos de horario (ANDROID-33).
         agenda()
         // Lo cobrado por servicio; solo el dueño y el gerente (ANDROID-34).

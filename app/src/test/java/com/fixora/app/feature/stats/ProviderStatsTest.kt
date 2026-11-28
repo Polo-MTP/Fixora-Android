@@ -24,11 +24,7 @@ class ProviderStatsTest {
     private val json = NetworkModule.provideJson()
 
     @Test
-    fun `formatea el tiempo de respuesta, el porcentaje y la calificacion`() {
-        assertEquals("45 s", StatsRules.responseTime(45))
-        assertEquals("3 min", StatsRules.responseTime(170))
-        assertEquals("1 h", StatsRules.responseTime(3600))
-        assertEquals("1 h 20 min", StatsRules.responseTime(4800))
+    fun `formatea el porcentaje y la calificacion`() {
         assertEquals("85.7 %", StatsRules.percent(85.7))
         assertEquals("100 %", StatsRules.percent(100.0))
         assertEquals("4.8", StatsRules.rating(4.75))

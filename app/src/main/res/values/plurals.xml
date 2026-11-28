@@ -9,4 +9,8 @@
         <item quantity="one">%1$d reporte en revisión.</item>
         <item quantity="other">%1$d reportes en revisión.</item>
     </plurals>
+    <plurals name="reviews_date_weeks">
+        <item quantity="one">Hace %1$d semana</item>
+        <item quantity="other">Hace %1$d semanas</item>
+    </plurals>
 </resources>

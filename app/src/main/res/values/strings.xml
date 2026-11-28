@@ -121,7 +121,6 @@
     <string name="tab_activity">Actividad</string>
     <string name="tab_account">Cuenta</string>
     <string name="tab_services">Servicios</string>
-    <string name="tab_reviews">Reseñas</string>
     <string name="tab_profile">Perfil</string>
 
     <!-- Inicios por rol: contenido provisional -->
@@ -922,7 +921,6 @@
     <string name="stats_requests">Solicitudes</string>
     <string name="stats_completed">Completados</string>
     <string name="stats_acceptance">Aceptación</string>
-    <string name="stats_response_time">Tiempo de respuesta</string>
     <string name="stats_rating">Calificación</string>
     <string name="stats_reviews_one">1 reseña</string>
     <string name="stats_reviews">%1$d reseñas</string>
@@ -1077,4 +1075,14 @@
     <string name="payment_history_method_cash">Efectivo</string>
     <string name="payment_history_method_transfer">Transferencia</string>
     <string name="payment_history_method_card">Tarjeta</string>
+
+    <!-- Diseño de las reseñas -->
+    <string name="reviews_date_today">Hoy</string>
+    <string name="reviews_date_yesterday">Ayer</string>
+    <string name="reviews_date_days">Hace %1$d días</string>
+
+    <!-- Pestaña Mi negocio del proveedor -->
+    <string name="tab_business">Mi negocio</string>
+    <string name="business_shortcuts">Accesos</string>
+    <string name="business_reviews">Reseñas</string>
 </resources>
