@@ -127,7 +127,6 @@
     <!-- Inicios por rol: contenido provisional -->
     <string name="home_greeting">¡Hola!</string>
     <string name="home_logout">Cerrar sesión</string>
-    <string name="client_activity_soon">Aquí aparecerán tus servicios en curso y tu historial.</string>
     <string name="provider_services_soon">Aquí aparecerán los servicios que aceptes y su estado.</string>
     <string name="provider_reviews_soon">Aquí verás las reseñas que te dejen tus clientes.</string>
     <string name="account_title">Mi cuenta</string>
@@ -957,4 +956,50 @@
     <string name="recommended_from_price">Desde %1$s</string>
     <string name="recommended_online_now">Técnicos en línea</string>
     <string name="recommended_closed_now">Cerrado ahora</string>
+
+    <!-- Historial de servicios del cliente (ANDROID-37) -->
+    <string name="history_title">Actividad</string>
+    <string name="history_filter_all">Todos</string>
+    <string name="history_filter_in_progress">En curso</string>
+    <string name="history_filter_completed">Completados</string>
+    <string name="history_filter_canceled">Cancelados</string>
+    <string name="history_empty">Aquí verás los servicios que pidas.</string>
+    <string name="history_empty_filter">No hay servicios con este filtro.</string>
+    <string name="history_load_more">Ver más</string>
+    <string name="history_emergency">Emergencia</string>
+    <string name="history_status_searching">Buscando técnico</string>
+    <string name="history_can_review">Califica este servicio</string>
+    <string name="history_payment_paid">Pagado</string>
+    <string name="history_payment_partial">Pago parcial</string>
+    <string name="history_payment_awaiting">Pago por confirmar</string>
+    <string name="history_payment_unpaid">Sin pagar</string>
+    <string name="history_detail_title">Servicio</string>
+    <string name="history_section_service">Servicio</string>
+    <string name="history_section_price">Desglose</string>
+    <string name="history_section_payment">Pago</string>
+    <string name="history_section_review">Tu reseña</string>
+    <string name="history_section_reports">Reportes</string>
+    <string name="history_provider">Proveedor</string>
+    <string name="history_no_provider">Sin asignar</string>
+    <string name="history_technician">Técnico</string>
+    <string name="history_address">Dirección</string>
+    <string name="history_requested">Solicitado</string>
+    <string name="history_scheduled">Agendado para</string>
+    <string name="history_completed">Terminado</string>
+    <string name="history_canceled_by">Cancelado por</string>
+    <string name="history_canceled_by_client">Ti</string>
+    <string name="history_canceled_by_provider">El proveedor</string>
+    <string name="history_canceled_by_system">El sistema (venció sin respuesta)</string>
+    <string name="history_cancel_reason">Motivo</string>
+    <string name="history_base_price">Precio acordado</string>
+    <string name="history_adjustment_not_counted">No aprobado: no se cobra</string>
+    <string name="history_total">Total</string>
+    <string name="history_estimated_total">Total estimado</string>
+    <string name="history_paid">Pagado</string>
+    <string name="history_balance_due">Por pagar</string>
+    <string name="history_review_pending">Todavía no calificas este servicio.</string>
+    <string name="history_track">Ver seguimiento</string>
+    <string name="history_rate">Calificar servicio</string>
+    <string name="history_repeat">Volver a pedir</string>
+    <string name="history_chat">Ver chat</string>
 </resources>

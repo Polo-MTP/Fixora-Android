@@ -60,6 +60,9 @@ import com.fixora.app.feature.providerprofile.navigation.providerProfileScreen
 import com.fixora.app.feature.requestform.navigation.RequestServiceRoute
 import com.fixora.app.feature.requestform.navigation.requestFormScreen
 import com.fixora.app.feature.home.navigation.MAP_CATEGORY_KEY
+import com.fixora.app.feature.history.navigation.HistoryDetailRoute
+import com.fixora.app.feature.history.navigation.historyDetailScreen
+import com.fixora.app.feature.history.ui.HistoryActions
 import com.fixora.app.feature.income.navigation.IncomeRoute
 import com.fixora.app.feature.income.navigation.incomeScreen
 import com.fixora.app.feature.servicerequest.navigation.ClientRequestRoute
@@ -150,6 +153,7 @@ fun FixoraNavHost(
                 navController.navigate(ProviderProfileRoute(branchId, distanceKm, categoryId))
             },
             onOpenRequest = { requestId -> navController.navigate(ClientRequestRoute(requestId)) },
+            onOpenHistory = { requestId -> navController.navigate(HistoryDetailRoute(requestId)) },
             onOpenPhoto = { navController.navigate(AccountPhotoRoute) },
             onOpenPersonalData = { navController.navigate(PersonalDataRoute) },
             onOpenAddresses = { navController.navigate(AddressesRoute) },
@@ -210,6 +214,15 @@ fun FixoraNavHost(
             onOpenRequest = { requestId, needsResponse ->
                 navController.navigate(if (needsResponse) IncomingRequestRoute(requestId) else ServiceRequestRoute(requestId))
             },
+        )
+        historyDetailScreen(
+            HistoryActions(
+                onBack = navController::popBackStack,
+                onTrack = { requestId -> navController.navigate(ClientRequestRoute(requestId)) },
+                onRepeat = { branchId, categoryId -> navController.navigate(RequestServiceRoute(branchId, categoryId)) },
+                onRate = { requestId -> navController.navigate(RateServiceRoute(requestId)) },
+                onChat = { requestId -> navController.navigate(ChatRoute(requestId)) },
+            ),
         )
         incomeScreen(
             onBack = navController::popBackStack,
