@@ -2,6 +2,7 @@ package com.fixora.app.feature.reports.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,7 +76,7 @@ class RecentReportsViewModel @Inject constructor(
 
 /** Historial de reportes en el inicio; sin reportes no ocupa lugar. */
 @Composable
-fun RecentReportsCard(modifier: Modifier = Modifier, viewModel: RecentReportsViewModel = hiltViewModel()) {
+fun RecentReportsCard(onOpen: () -> Unit, modifier: Modifier = Modifier, viewModel: RecentReportsViewModel = hiltViewModel()) {
     val reports by viewModel.reports.collectAsState()
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
@@ -89,6 +91,7 @@ fun RecentReportsCard(modifier: Modifier = Modifier, viewModel: RecentReportsVie
             .clip(RoundedCornerShape(16.dp))
             .background(White)
             .border(1.dp, Mist200, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onOpen)
             .padding(16.dp),
     ) {
         Text(

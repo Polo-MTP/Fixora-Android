@@ -1002,4 +1002,46 @@
     <string name="history_rate">Calificar servicio</string>
     <string name="history_repeat">Volver a pedir</string>
     <string name="history_chat">Ver chat</string>
+
+    <!-- Reportar un problema y Mis reportes (ANDROID-30) -->
+    <string name="report_open">Reportar un problema</string>
+    <string name="report_form_title">Reportar un problema</string>
+    <string name="report_form_hint">Cuéntanos qué pasó con este servicio. Soporte lo revisa y te responde por aquí y por notificación.</string>
+    <string name="report_form_type">Qué necesitas</string>
+    <string name="report_form_category">De qué se trata</string>
+    <string name="report_form_category_missing">Elige de qué se trata.</string>
+    <string name="report_form_description">Qué pasó</string>
+    <string name="report_form_description_placeholder">Describe el problema con el mayor detalle posible.</string>
+    <string name="report_form_description_invalid">Escribe al menos %1$d caracteres.</string>
+    <string name="report_form_evidence">Evidencia (opcional)</string>
+    <string name="report_form_evidence_hint">Hasta %1$d fotos o videos.</string>
+    <string name="report_form_send">Enviar reporte</string>
+    <string name="report_type_report">Reporte</string>
+    <string name="report_type_warranty">Garantía</string>
+    <string name="report_type_claim">Reclamación</string>
+    <string name="report_category_incomplete">El servicio quedó incompleto</string>
+    <string name="report_category_overcharge">Me cobraron de más</string>
+    <string name="report_category_damage">Hubo daños</string>
+    <string name="report_category_misconduct">Conducta inapropiada</string>
+    <string name="report_category_other">Otro problema</string>
+    <string name="reports_title">Mis reportes</string>
+    <string name="reports_account_subtitle">Reportes, garantías y reclamaciones</string>
+    <string name="reports_empty">No has levantado reportes. Si algo sale mal con un servicio, repórtalo desde su detalle.</string>
+    <string name="reports_load_more">Ver más</string>
+    <string name="reports_detail_title">Reporte</string>
+    <string name="reports_created">Levantado el %1$s</string>
+    <string name="reports_resolution">Resolución de Soporte</string>
+    <string name="reports_evidence">Evidencia (%1$d)</string>
+    <string name="reports_evidence_item">Ver archivo %1$d (%2$s)</string>
+    <string name="reports_evidence_photo">foto</string>
+    <string name="reports_evidence_video">video</string>
+    <string name="reports_evidence_document">documento</string>
+    <string name="reports_timeline">Seguimiento</string>
+    <string name="reports_event_status">Cambió a «%1$s»</string>
+    <string name="reports_support">Soporte</string>
+    <string name="reports_you">Tú</string>
+    <string name="reports_closed">El caso está cerrado: ya no se pueden agregar comentarios.</string>
+    <string name="reports_comment">Escribir a Soporte</string>
+    <string name="reports_comment_placeholder">Agrega información o responde a Soporte.</string>
+    <string name="reports_comment_send">Enviar</string>
 </resources>

@@ -59,6 +59,7 @@ data class HistoryActions(
     val onRepeat: (branchId: String, categoryId: String) -> Unit,
     val onRate: (requestId: String) -> Unit,
     val onChat: (requestId: String) -> Unit,
+    val onReport: (requestId: String, completed: Boolean) -> Unit,
 )
 
 /**
@@ -178,6 +179,13 @@ private fun ColumnScope.DetailBody(detail: HistoryDetail, actions: HistoryAction
 
     // Acciones que no son la principal de abajo.
     if (detail.canChat) OutlineActionButton(text = stringResource(R.string.history_chat), onClick = { actions.onChat(detail.id) })
+    // La API pide que el servicio ya tenga técnico (ANDROID-30).
+    if (detail.technicianName != null) {
+        OutlineActionButton(
+            text = stringResource(R.string.report_open),
+            onClick = { actions.onReport(detail.id, detail.status == RequestStatus.Completed) },
+        )
+    }
     if (detail.canReview && detail.canRepeat) {
         OutlineActionButton(text = stringResource(R.string.history_repeat), onClick = { actions.onRepeat(detail.branchId!!, detail.categoryId) })
     }
@@ -283,6 +291,6 @@ private fun HistoryDetailPreview() {
         review = MyReview(5, "Muy puntual."), canReview = false, reports = emptyList(), canTrack = false, canChat = true,
     )
     FixoraTheme {
-        HistoryDetailContent(HistoryDetailUiState(isLoading = false, detail = detail), HistoryActions({}, {}, { _, _ -> }, {}, {}), onRetry = {})
+        HistoryDetailContent(HistoryDetailUiState(isLoading = false, detail = detail), HistoryActions({}, {}, { _, _ -> }, {}, {}, { _, _ -> }), onRetry = {})
     }
 }

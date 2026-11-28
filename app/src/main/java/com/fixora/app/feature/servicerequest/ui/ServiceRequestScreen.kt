@@ -86,6 +86,7 @@ fun ServiceRequestScreen(
     onBack: () -> Unit,
     onOpenChat: (requestId: String) -> Unit,
     onRate: (requestId: String) -> Unit,
+    onReport: (requestId: String, completed: Boolean) -> Unit,
     viewModel: ServiceRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -93,7 +94,12 @@ fun ServiceRequestScreen(
     var choosingReason by rememberSaveable { mutableStateOf(false) }
     // Ya aceptada: el traslado con su mapa y los botones para avanzar (ANDROID-20).
     if (request != null && request.status in TRIP_STATUSES) {
-        TripScreen(onBack = onBack, onOpenChat = { onOpenChat(request.id) }, onRate = { onRate(request.id) })
+        TripScreen(
+            onBack = onBack,
+            onOpenChat = { onOpenChat(request.id) },
+            onRate = { onRate(request.id) },
+            onReport = { onReport(request.id, request.status == RequestStatus.Completed) },
+        )
         return
     }
     LaunchedEffect(state.rejected) { if (state.rejected) onBack() }

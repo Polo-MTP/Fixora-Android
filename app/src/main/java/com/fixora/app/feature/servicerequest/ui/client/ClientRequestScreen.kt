@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
+import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.FixoraTheme
 import com.fixora.app.core.designsystem.theme.Mist200
 import com.fixora.app.core.designsystem.theme.Mist50
@@ -98,6 +99,7 @@ fun ClientRequestScreen(
     onChooseAnother: (categoryId: String?) -> Unit,
     onOpenChat: (requestId: String) -> Unit,
     onRate: (requestId: String) -> Unit,
+    onReport: (requestId: String, completed: Boolean) -> Unit = { _, _ -> },
     viewModel: ClientRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -114,6 +116,7 @@ fun ClientRequestScreen(
         onOpenChat = { state.request?.id?.let(onOpenChat) },
         onCancelAccepted = viewModel::openCancelAccepted,
         onRate = { state.request?.id?.let(onRate) },
+        onReport = { state.request?.let { onReport(it.id, it.status == RequestStatus.Completed) } },
     )
     ArrivalAlertEffect(state.arrivalAlerts)
     if (state.showCancelSheet) {
@@ -150,6 +153,7 @@ private fun ClientRequestContent(
     onOpenChat: () -> Unit = {},
     onCancelAccepted: () -> Unit = {},
     onRate: () -> Unit = {},
+    onReport: () -> Unit = {},
 ) {
     val request = state.request
     val phase = state.phase
@@ -172,6 +176,7 @@ private fun ClientRequestContent(
             onCancel = onCancelAccepted,
             onApproveAdjustment = { onRespondAdjustment(true) },
             onRejectAdjustment = { confirmRejectAdjustment = true },
+            onReport = onReport,
         )
     } else Column(
         Modifier
@@ -217,6 +222,7 @@ private fun ClientRequestContent(
                 state = state,
                 onOpenPayment = onOpenPayment,
                 onRate = onRate,
+                onReport = onReport,
                 onCancel = { confirmCancel = true },
                 onResend = onResend,
                 onChooseAnother = onChooseAnother,
@@ -525,6 +531,7 @@ private fun Actions(
     state: ClientRequestUiState,
     onOpenPayment: () -> Unit,
     onRate: () -> Unit,
+    onReport: () -> Unit,
     onCancel: () -> Unit,
     onResend: () -> Unit,
     onChooseAnother: () -> Unit,
@@ -556,6 +563,12 @@ private fun Actions(
                     FixoraPrimaryButton(text = stringResource(R.string.review_rate_technician), onClick = onRate)
                 }
                 SecondaryButton(stringResource(R.string.client_request_home), onClick = onHome)
+                // Algo salió mal con el servicio: reporte, garantía o reclamación (ANDROID-30).
+                FixoraTextLink(
+                    text = stringResource(R.string.report_open),
+                    onClick = onReport,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
             }
             // Aceptada se ve en el seguimiento (ClientTrackingContent), con sus propias acciones.
             ClientPhase.Accepted, ClientPhase.Canceled, null -> SecondaryButton(stringResource(R.string.client_request_home), onClick = onHome)

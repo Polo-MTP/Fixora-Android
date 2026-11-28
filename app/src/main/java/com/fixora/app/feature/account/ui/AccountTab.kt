@@ -39,6 +39,7 @@ fun AccountTab(
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onOpenReports: () -> Unit = {},
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -49,6 +50,7 @@ fun AccountTab(
         onOpenAddresses = onOpenAddresses,
         onOpenChangePassword = onOpenChangePassword,
         onLogout = viewModel::logout,
+        onOpenReports = onOpenReports,
     )
 }
 
@@ -59,6 +61,7 @@ private fun AccountTabContent(
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onOpenReports: () -> Unit = {},
     onLogout: () -> Unit,
 ) {
     Column(
@@ -119,6 +122,15 @@ private fun AccountTabContent(
                 icon = R.drawable.ic_lock,
                 title = stringResource(R.string.change_password_title),
                 onClick = onOpenChangePassword,
+            )
+        }
+        // Los reportes, garantías y reclamaciones que levantó, con las respuestas de Soporte (ANDROID-30).
+        FixoraCard {
+            FixoraListRow(
+                icon = R.drawable.ic_info,
+                title = stringResource(R.string.reports_title),
+                subtitle = stringResource(R.string.reports_account_subtitle),
+                onClick = onOpenReports,
             )
         }
         FixoraCard {

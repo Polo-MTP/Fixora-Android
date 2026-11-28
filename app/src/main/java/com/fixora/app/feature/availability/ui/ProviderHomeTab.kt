@@ -63,6 +63,7 @@ fun ProviderHomeTab(
     onOpenDebts: () -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenIncome: () -> Unit,
+    onOpenReports: () -> Unit,
     viewModel: AvailabilityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -84,7 +85,7 @@ fun ProviderHomeTab(
         income = { IncomeHomeCard(onOpen = onOpenIncome) },
         zoneMap = { ZoneMiniMap(isOnline = state.isOnline) },
         stats = { ProviderStatsSection() },
-        reports = { RecentReportsCard() },
+        reports = { RecentReportsCard(onOpen = onOpenReports) },
     )
 }
 

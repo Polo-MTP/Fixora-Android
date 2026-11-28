@@ -46,6 +46,7 @@ fun ClientHomeScreen(
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onOpenReports: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(ClientTab.Home) }
     // Filtro que el Inicio le pasa al mapa; el mapa lo aplica una vez y avisa para limpiarlo.
@@ -85,6 +86,7 @@ fun ClientHomeScreen(
                 onOpenPersonalData = onOpenPersonalData,
                 onOpenAddresses = onOpenAddresses,
                 onOpenChangePassword = onOpenChangePassword,
+                onOpenReports = onOpenReports,
             )
         },
     )

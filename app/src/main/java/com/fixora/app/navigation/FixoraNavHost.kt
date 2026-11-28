@@ -59,6 +59,10 @@ import com.fixora.app.feature.providerprofile.navigation.ProviderProfileRoute
 import com.fixora.app.feature.providerprofile.navigation.providerProfileScreen
 import com.fixora.app.feature.requestform.navigation.RequestServiceRoute
 import com.fixora.app.feature.requestform.navigation.requestFormScreen
+import com.fixora.app.feature.reports.navigation.ReportDetailRoute
+import com.fixora.app.feature.reports.navigation.ReportProblemRoute
+import com.fixora.app.feature.reports.navigation.ReportsRoute
+import com.fixora.app.feature.reports.navigation.reportScreens
 import com.fixora.app.feature.home.navigation.MAP_CATEGORY_KEY
 import com.fixora.app.feature.history.navigation.HistoryDetailRoute
 import com.fixora.app.feature.history.navigation.historyDetailScreen
@@ -158,12 +162,14 @@ fun FixoraNavHost(
             onOpenPersonalData = { navController.navigate(PersonalDataRoute) },
             onOpenAddresses = { navController.navigate(AddressesRoute) },
             onOpenChangePassword = { navController.navigate(ChangePasswordRoute) },
+            onOpenReports = { navController.navigate(ReportsRoute) },
         )
         providerHomeScreen(
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
             onOpenDebts = { navController.navigate(DebtsRoute(asProvider = true)) },
             onOpenAgenda = { navController.navigate(AgendaRoute) },
             onOpenIncome = { navController.navigate(IncomeRoute) },
+            onOpenReports = { navController.navigate(ReportsRoute) },
             onOpenPhoto = { navController.navigate(TechnicianPhotoRoute) },
             onOpenVehicle = { navController.navigate(VehicleRoute) },
             onOpenPortfolio = { navController.navigate(PortfolioRoute) },
@@ -222,7 +228,18 @@ fun FixoraNavHost(
                 onRepeat = { branchId, categoryId -> navController.navigate(RequestServiceRoute(branchId, categoryId)) },
                 onRate = { requestId -> navController.navigate(RateServiceRoute(requestId)) },
                 onChat = { requestId -> navController.navigate(ChatRoute(requestId)) },
+                onReport = { requestId, completed -> navController.navigate(ReportProblemRoute(requestId, completed)) },
             ),
+        )
+        reportScreens(
+            onBack = navController::popBackStack,
+            // Levantado: el detalle con el folio reemplaza al formulario.
+            onCreated = { reportId ->
+                navController.navigate(ReportDetailRoute(reportId)) {
+                    popUpTo<ReportProblemRoute> { inclusive = true }
+                }
+            },
+            onOpenReport = { reportId -> navController.navigate(ReportDetailRoute(reportId)) },
         )
         incomeScreen(
             onBack = navController::popBackStack,
@@ -258,6 +275,7 @@ fun FixoraNavHost(
             },
             onOpenChat = { requestId -> navController.navigate(ChatRoute(requestId)) },
             onRate = { requestId -> navController.navigate(RateServiceRoute(requestId)) },
+            onReport = { requestId, completed -> navController.navigate(ReportProblemRoute(requestId, completed)) },
         )
     }
 }

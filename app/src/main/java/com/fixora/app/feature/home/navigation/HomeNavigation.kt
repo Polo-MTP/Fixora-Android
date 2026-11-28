@@ -28,6 +28,7 @@ fun NavGraphBuilder.clientHomeScreen(
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onOpenReports: () -> Unit,
 ) {
     composable<ClientHomeRoute> { entry ->
         val mapCategory by entry.savedStateHandle.getStateFlow<String?>(MAP_CATEGORY_KEY, null).collectAsState()
@@ -44,6 +45,7 @@ fun NavGraphBuilder.clientHomeScreen(
             onOpenPersonalData = onOpenPersonalData,
             onOpenAddresses = onOpenAddresses,
             onOpenChangePassword = onOpenChangePassword,
+            onOpenReports = onOpenReports,
         )
     }
 }
@@ -53,6 +55,7 @@ fun NavGraphBuilder.providerHomeScreen(
     onOpenDebts: () -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenIncome: () -> Unit,
+    onOpenReports: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -66,6 +69,7 @@ fun NavGraphBuilder.providerHomeScreen(
             onOpenDebts = onOpenDebts,
             onOpenAgenda = onOpenAgenda,
             onOpenIncome = onOpenIncome,
+            onOpenReports = onOpenReports,
             onOpenPhoto = onOpenPhoto,
             onOpenVehicle = onOpenVehicle,
             onOpenPortfolio = onOpenPortfolio,
