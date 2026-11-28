@@ -128,7 +128,6 @@
     <string name="home_greeting">¡Hola!</string>
     <string name="home_logout">Cerrar sesión</string>
     <string name="client_activity_soon">Aquí aparecerán tus servicios en curso y tu historial.</string>
-    <string name="provider_home_soon">Pronto verás aquí tus solicitudes, ingresos y calificación del día.</string>
     <string name="provider_services_soon">Aquí aparecerán los servicios que aceptes y su estado.</string>
     <string name="provider_reviews_soon">Aquí verás las reseñas que te dejen tus clientes.</string>
     <string name="account_title">Mi cuenta</string>
@@ -918,4 +917,27 @@
     <string name="income_commission_pending">Comisión pendiente: %1$s</string>
     <string name="income_empty">No hay cobros en este periodo.</string>
     <string name="income_load_more">Ver más</string>
+
+    <!-- Inicio del proveedor con estadísticas (ANDROID-32) -->
+    <string name="stats_today">Hoy</string>
+    <string name="stats_last_30_days">Últimos 30 días</string>
+    <string name="stats_requests">Solicitudes</string>
+    <string name="stats_completed">Completados</string>
+    <string name="stats_acceptance">Aceptación</string>
+    <string name="stats_response_time">Tiempo de respuesta</string>
+    <string name="stats_rating">Calificación</string>
+    <string name="stats_reviews_one">1 reseña</string>
+    <string name="stats_reviews">%1$d reseñas</string>
+    <string name="stats_none">—</string>
+    <string name="stats_error">No se pudieron cargar tus estadísticas: %1$s</string>
+    <string name="stats_retry">Reintentar</string>
+    <string name="zone_map_label">Tu zona: %1$d km a la redonda</string>
+    <string name="zone_map_locating">Buscando tu ubicación…</string>
+    <string name="zone_map_no_permission">Activa la ubicación para ver tu zona en el mapa.</string>
+    <string name="reports_home_title">Mis reportes</string>
+    <string name="reports_home_more">y %1$d más</string>
+    <string name="report_status_pending">Pendiente</string>
+    <string name="report_status_in_review">En revisión</string>
+    <string name="report_status_resolved">Resuelto</string>
+    <string name="report_status_rejected">Rechazado</string>
 </resources>

@@ -44,17 +44,18 @@ import com.fixora.app.core.ui.message
 import com.fixora.app.core.notifications.AlertsSetupCard
 import com.fixora.app.feature.availability.data.AvailabilityState
 import com.fixora.app.feature.availability.location.FusedLocationSource
-import com.fixora.app.feature.home.ui.components.ComingSoonCard
 import com.fixora.app.feature.home.ui.components.TabTitle
 import com.fixora.app.feature.notifications.ui.NotificationBell
 import com.fixora.app.feature.agenda.ui.AgendaHomeCard
 import com.fixora.app.feature.income.ui.IncomeHomeCard
+import com.fixora.app.feature.reports.ui.RecentReportsCard
+import com.fixora.app.feature.stats.ui.ProviderStatsSection
 import com.fixora.app.feature.payment.ui.debts.DebtsHomeCard
 
 /**
- * Pestaña Inicio del proveedor: el interruptor En línea / Fuera de línea (ANDROID-9), el aviso si
- * faltan permisos para la alarma de solicitudes (ANDROID-13) y, debajo, lo que vendrá
- * (solicitudes, ingresos y calificación del día).
+ * Pestaña Inicio del proveedor: el interruptor En línea / Fuera de línea (ANDROID-9) con el minimapa
+ * de su zona, el aviso si faltan permisos para la alarma de solicitudes (ANDROID-13), sus
+ * estadísticas (ANDROID-32), la agenda (ANDROID-33), los ingresos (ANDROID-34) y sus reportes.
  */
 @Composable
 fun ProviderHomeTab(
@@ -81,6 +82,9 @@ fun ProviderHomeTab(
         debts = { DebtsHomeCard(asProvider = true, onOpen = onOpenDebts) },
         agenda = { AgendaHomeCard(onOpen = onOpenAgenda) },
         income = { IncomeHomeCard(onOpen = onOpenIncome) },
+        zoneMap = { ZoneMiniMap(isOnline = state.isOnline) },
+        stats = { ProviderStatsSection() },
+        reports = { RecentReportsCard() },
     )
 }
 
@@ -93,6 +97,9 @@ private fun ProviderHomeContent(
     debts: @Composable () -> Unit = {},
     agenda: @Composable () -> Unit = {},
     income: @Composable () -> Unit = {},
+    zoneMap: @Composable () -> Unit = {},
+    stats: @Composable () -> Unit = {},
+    reports: @Composable () -> Unit = {},
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -105,15 +112,22 @@ private fun ProviderHomeContent(
             TabTitle(stringResource(R.string.home_greeting), Modifier.weight(1f))
             bell()
         }
-        if (state.isVisible) AvailabilityCard(state, onToggle, onRetry)
+        if (state.isVisible) {
+            AvailabilityCard(state, onToggle, onRetry)
+            // Su ubicación y la zona donde le llegan solicitudes, junto al interruptor (ANDROID-32).
+            zoneMap()
+        }
         AlertsSetupCard()
         // Lo que le deben, como «$580 por cobrar · 2 adeudos» del diseño (ANDROID-25).
         debts()
+        // Solicitudes del día, aceptación, tiempo de respuesta y calificación (ANDROID-32).
+        stats()
         // Citas y bloqueos de horario (ANDROID-33).
         agenda()
         // Lo cobrado por servicio; solo el dueño y el gerente (ANDROID-34).
         income()
-        ComingSoonCard(message = stringResource(R.string.provider_home_soon), icon = R.drawable.ic_nav_home)
+        // Los últimos reportes que levantó (ANDROID-32).
+        reports()
     }
 }
 
