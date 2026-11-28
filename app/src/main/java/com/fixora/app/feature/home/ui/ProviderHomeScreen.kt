@@ -20,20 +20,24 @@ import com.fixora.app.feature.profile.ui.ProviderProfileTab
 enum class ProviderTab(val item: BottomBarItem) {
     Home(BottomBarItem(R.string.tab_home, R.drawable.ic_nav_home)),
     Services(BottomBarItem(R.string.tab_services, R.drawable.ic_nav_services)),
-    Reviews(BottomBarItem(R.string.tab_reviews, R.drawable.ic_nav_reviews)),
+    Business(BottomBarItem(R.string.tab_business, R.drawable.ic_nav_business)),
     Profile(BottomBarItem(R.string.tab_profile, R.drawable.ic_nav_account)),
 }
 
 /**
  * Inicio del proveedor, gerente y empleado (ANDROID-4). Solo entran cuentas aprobadas: la API
  * rechaza el login de las que siguen «por aprobar». Inicio tiene el interruptor En línea (ANDROID-9);
- * Servicios y Reseñas son provisionales; Perfil tiene la foto, biografía y vehículo (ANDROID-7), y
+ * Servicios es provisional; Mi negocio reúne sus estadísticas, accesos y reseñas; Perfil tiene la foto, biografía y vehículo (ANDROID-7), y
  * los trabajos realizados y certificados (ANDROID-8).
  */
 @Composable
 fun ProviderHomeScreen(
     onOpenNotifications: () -> Unit,
     onOpenDebts: () -> Unit,
+    onOpenAgenda: () -> Unit,
+    onOpenIncome: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenPayments: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -47,7 +51,17 @@ fun ProviderHomeScreen(
     ProviderHomeContent(
         tab = tab,
         onSelectTab = { tab = it },
-        homeTab = { ProviderHomeTab(onOpenNotifications = onOpenNotifications, onOpenDebts = onOpenDebts) },
+        homeTab = {
+            ProviderHomeTab(
+                onOpenNotifications = onOpenNotifications,
+                onOpenDebts = onOpenDebts,
+                onOpenAgenda = onOpenAgenda,
+                onOpenIncome = onOpenIncome,
+                onOpenReports = onOpenReports,
+                onOpenPayments = onOpenPayments,
+            )
+        },
+        businessTab = { BusinessTab(onOpenAgenda = onOpenAgenda, onOpenIncome = onOpenIncome, onOpenPayments = onOpenPayments) },
         profileTab = {
             ProviderProfileTab(
                 onOpenPhoto = onOpenPhoto,
@@ -67,6 +81,7 @@ private fun ProviderHomeContent(
     onSelectTab: (ProviderTab) -> Unit,
     homeTab: @Composable () -> Unit,
     profileTab: @Composable () -> Unit,
+    businessTab: @Composable () -> Unit = {},
 ) {
     HomeTabsScaffold(
         items = ProviderTab.entries.map { it.item },
@@ -80,11 +95,7 @@ private fun ProviderHomeContent(
                 message = stringResource(R.string.provider_services_soon),
                 icon = R.drawable.ic_nav_services,
             )
-            ProviderTab.Reviews -> ComingSoonTab(
-                title = stringResource(R.string.tab_reviews),
-                message = stringResource(R.string.provider_reviews_soon),
-                icon = R.drawable.ic_nav_reviews,
-            )
+            ProviderTab.Business -> businessTab()
             ProviderTab.Profile -> profileTab()
         }
     }

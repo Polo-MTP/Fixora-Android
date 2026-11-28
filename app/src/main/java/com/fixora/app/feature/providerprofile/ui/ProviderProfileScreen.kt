@@ -54,12 +54,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.fixora.app.BuildConfig
 import com.fixora.app.R
+import com.fixora.app.core.network.ApiError
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
 import com.fixora.app.core.designsystem.theme.ErrorRed
 import com.fixora.app.core.designsystem.theme.FixoraTheme
@@ -81,11 +84,13 @@ import com.fixora.app.feature.map.ui.ProvidersMap
 import com.fixora.app.feature.map.ui.serviceIcon
 import com.fixora.app.feature.payment.ui.OutlineActionButton
 import com.fixora.app.feature.portfolio.domain.PortfolioWork
+import com.fixora.app.feature.review.ui.ReviewsSection
 import com.fixora.app.feature.providerprofile.domain.BasePrice
 import com.fixora.app.feature.providerprofile.domain.DaySchedule
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
 import com.fixora.app.feature.providerprofile.domain.PublicCertificate
+import com.fixora.app.feature.providerprofile.domain.Review
 import com.fixora.app.feature.providerprofile.domain.ScheduleGroup
 import com.fixora.app.feature.providerprofile.domain.ScheduleRules
 import kotlin.math.roundToInt
@@ -514,80 +519,21 @@ private fun ReviewsTab(state: ProviderProfileUiState, profile: ProviderProfile, 
         EmptyTabText(stringResource(R.string.provider_profile_no_reviews))
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(formatDecimal(profile.rating), style = MaterialTheme.typography.headlineMedium, color = Navy900)
-            Column {
-                Stars(rating = profile.rating.roundToInt())
-                Text(
-                    pluralStringResource(R.plurals.provider_profile_reviews, profile.reviewsCount, profile.reviewsCount),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Slate500,
-                )
-            }
-        }
-        state.shownReviews.forEach { review ->
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Mist50)
-                    .padding(14.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        review.author.ifBlank { stringResource(R.string.provider_profile_review_author_unknown) },
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = Navy900,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Stars(rating = review.rating)
-                }
-                review.createdAt?.let {
-                    Text(ReviewDateFormat.format(it.atZone(ZoneId.systemDefault())), style = MaterialTheme.typography.labelSmall, color = Slate500)
-                }
-                if (review.comment.isNotEmpty()) {
-                    Text(review.comment, style = MaterialTheme.typography.bodyMedium, color = Slate500)
-                }
-                if (review.photoUrls.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        review.photoUrls.forEach { url ->
-                            AsyncImage(
-                                model = url,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Mist200),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if (state.hasMoreReviews) {
-            Text(
-                stringResource(R.string.provider_profile_reviews_latest, state.shownReviews.size, profile.reviewsCount),
-                style = MaterialTheme.typography.labelSmall,
-                color = Slate500,
-            )
-            state.reviewsError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
-            OutlineActionButton(
-                text = stringResource(R.string.provider_profile_reviews_more),
-                onClick = onMoreReviews,
-                loading = state.isLoadingReviews,
-            )
-        }
-    }
+    ReviewsSection(
+        rating = profile.rating,
+        reviewsCount = profile.reviewsCount,
+        reviews = state.shownReviews,
+        hasMore = state.hasMoreReviews,
+        isLoadingMore = state.isLoadingReviews,
+        error = state.reviewsError,
+        onMore = onMoreReviews,
+    )
 }
 
-private val ReviewDateFormat = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-MX"))
 
 /** Cinco estrellas, llenas hasta [rating]; se lee como «4 de 5 estrellas». */
 @Composable
-private fun Stars(rating: Int) {
+internal fun Stars(rating: Int, size: Dp = 16.dp, emptyTint: Color = Mist200) {
     val description = stringResource(R.string.provider_profile_stars, rating)
     Row(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -597,8 +543,8 @@ private fun Stars(rating: Int) {
             Icon(
                 painterResource(R.drawable.ic_star),
                 contentDescription = null,
-                tint = if (index < rating) Orange500 else Mist200,
-                modifier = Modifier.size(16.dp),
+                tint = if (index < rating) Orange500 else emptyTint,
+                modifier = Modifier.size(size),
             )
         }
     }

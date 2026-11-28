@@ -58,6 +58,7 @@ import com.fixora.app.core.ui.message
 import com.fixora.app.feature.account.ui.components.AccountScaffold
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
 import com.fixora.app.feature.map.ui.serviceIcon
+import com.fixora.app.feature.servicerequest.domain.ClientWarningRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
 import com.fixora.app.feature.servicerequest.ui.incoming.IncomingRequestViewModel
@@ -86,6 +87,7 @@ fun ServiceRequestScreen(
     onBack: () -> Unit,
     onOpenChat: (requestId: String) -> Unit,
     onRate: (requestId: String) -> Unit,
+    onReport: (requestId: String, completed: Boolean) -> Unit,
     viewModel: ServiceRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -93,7 +95,12 @@ fun ServiceRequestScreen(
     var choosingReason by rememberSaveable { mutableStateOf(false) }
     // Ya aceptada: el traslado con su mapa y los botones para avanzar (ANDROID-20).
     if (request != null && request.status in TRIP_STATUSES) {
-        TripScreen(onBack = onBack, onOpenChat = { onOpenChat(request.id) }, onRate = { onRate(request.id) })
+        TripScreen(
+            onBack = onBack,
+            onOpenChat = { onOpenChat(request.id) },
+            onRate = { onRate(request.id) },
+            onReport = { onReport(request.id, request.status == RequestStatus.Completed) },
+        )
         return
     }
     LaunchedEffect(state.rejected) { if (state.rejected) onBack() }
@@ -181,6 +188,11 @@ private fun RequestContent(request: ServiceRequest, state: ServiceRequestUiState
         Text(request.description, style = MaterialTheme.typography.bodyLarge, color = Navy900)
     }
     if (request.photoUrls.isNotEmpty()) Photos(request.photoUrls)
+    // Mientras todavía puede responder, el aviso del cliente (ANDROID-31).
+    if (request.status == RequestStatus.Pending) {
+        ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
+        ClientReviewsSection(request.clientRating, request.clientReviewsCount, request.clientReviews)
+    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),

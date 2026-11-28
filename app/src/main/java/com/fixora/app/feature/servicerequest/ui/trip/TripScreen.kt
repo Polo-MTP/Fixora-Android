@@ -116,6 +116,7 @@ fun TripScreen(
     onBack: () -> Unit,
     onOpenChat: () -> Unit,
     onRate: () -> Unit,
+    onReport: () -> Unit = {},
     viewModel: TripViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -165,6 +166,7 @@ fun TripScreen(
             request = request,
             onDone = onBack,
             onRate = onRate,
+            onReport = onReport,
             onConfirmPayment = viewModel::confirmPayment,
             onRejectPayment = viewModel::openRejectPayment,
         )
@@ -173,6 +175,7 @@ fun TripScreen(
             request = request,
             onBack = onBack,
             onOpenChat = onOpenChat,
+            onReport = onReport,
             onProposeAdjustment = viewModel::openAdjustment,
             onCancel = viewModel::openCancel,
             onAdvance = { if (state.nextStep == TripStep.Finish) confirmingFinish = true else viewModel.advance() },
@@ -255,6 +258,7 @@ private fun TripNavigation(
     request: ServiceRequest,
     onBack: () -> Unit,
     onOpenChat: () -> Unit,
+    onReport: () -> Unit,
     onProposeAdjustment: () -> Unit,
     onCancel: () -> Unit,
     onAdvance: () -> Unit,
@@ -376,6 +380,12 @@ private fun TripNavigation(
                     enabled = !(step == TripStep.Finish && state.waitsAdjustmentAnswer),
                 )
             }
+            // Algo salió mal con el cliente o el servicio (ANDROID-30).
+            FixoraTextLink(
+                text = stringResource(R.string.report_open),
+                onClick = onReport,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
             if (state.canCancel) {
                 FixoraTextLink(
                     text = stringResource(R.string.trip_cancel_open),
@@ -598,6 +608,7 @@ private fun TripSummary(
     request: ServiceRequest,
     onDone: () -> Unit,
     onRate: () -> Unit,
+    onReport: () -> Unit,
     onConfirmPayment: () -> Unit,
     onRejectPayment: () -> Unit,
 ) {
@@ -660,6 +671,11 @@ private fun TripSummary(
             text = stringResource(R.string.review_rate_client),
             onClick = onRate,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
+        )
+        FixoraTextLink(
+            text = stringResource(R.string.report_open),
+            onClick = onReport,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
         )
         FixoraPrimaryButton(
             text = stringResource(R.string.trip_summary_done),

@@ -22,10 +22,14 @@ fun NavGraphBuilder.clientHomeScreen(
     onEmergency: () -> Unit,
     onOpenDebts: () -> Unit,
     onOpenProvider: (branchId: String, distanceKm: String, categoryId: String?) -> Unit,
+    onOpenRequest: (requestId: String) -> Unit,
+    onOpenHistory: (requestId: String) -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenPayments: () -> Unit,
 ) {
     composable<ClientHomeRoute> { entry ->
         val mapCategory by entry.savedStateHandle.getStateFlow<String?>(MAP_CATEGORY_KEY, null).collectAsState()
@@ -36,10 +40,14 @@ fun NavGraphBuilder.clientHomeScreen(
             onEmergency = onEmergency,
             onOpenDebts = onOpenDebts,
             onOpenProvider = onOpenProvider,
+            onOpenRequest = onOpenRequest,
+            onOpenHistory = onOpenHistory,
             onOpenPhoto = onOpenPhoto,
             onOpenPersonalData = onOpenPersonalData,
             onOpenAddresses = onOpenAddresses,
             onOpenChangePassword = onOpenChangePassword,
+            onOpenReports = onOpenReports,
+            onOpenPayments = onOpenPayments,
         )
     }
 }
@@ -47,6 +55,10 @@ fun NavGraphBuilder.clientHomeScreen(
 fun NavGraphBuilder.providerHomeScreen(
     onOpenNotifications: () -> Unit,
     onOpenDebts: () -> Unit,
+    onOpenAgenda: () -> Unit,
+    onOpenIncome: () -> Unit,
+    onOpenReports: () -> Unit,
+    onOpenPayments: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -58,6 +70,10 @@ fun NavGraphBuilder.providerHomeScreen(
         ProviderHomeScreen(
             onOpenNotifications = onOpenNotifications,
             onOpenDebts = onOpenDebts,
+            onOpenAgenda = onOpenAgenda,
+            onOpenIncome = onOpenIncome,
+            onOpenReports = onOpenReports,
+            onOpenPayments = onOpenPayments,
             onOpenPhoto = onOpenPhoto,
             onOpenVehicle = onOpenVehicle,
             onOpenPortfolio = onOpenPortfolio,

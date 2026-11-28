@@ -5,6 +5,8 @@ import com.fixora.app.core.network.ApiResult
 import com.fixora.app.core.network.NetworkModule
 import com.fixora.app.feature.availability.location.Coordinates
 import com.fixora.app.feature.profile.domain.Vehicle
+import com.fixora.app.feature.servicerequest.domain.ClientAlert
+import com.fixora.app.feature.servicerequest.domain.ClientWarningRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.parseApiInstant
 import kotlinx.coroutines.runBlocking
@@ -76,6 +78,31 @@ class RemoteServiceRequestRepositoryTest {
         assertEquals(Instant.parse("2026-11-20T18:35:00Z"), request.expiresAt)
         assertNull(request.scheduledAt)
         assertNull(request.technicianName)
+    }
+
+    @Test
+    fun readsTheClientAlertTheProviderSees() = runBlocking {
+        respond(
+            """{"success":true,"data":{"id":"16","status":"pendiente","is_emergency":false,"description":"x",
+            "category":{"id":"1","name":"Plomería"},"technician":null,
+            "client":{"name":"Ana","rating_avg":2.4,"reviews_count":5,
+              "reviews":[{"id":"3","rating":2,"comment":" Canceló sin avisar ","author_name":"Luis P.","created_at":"2026-11-10T18:00:00.000Z"},
+                {"id":"4","rating":3,"comment":null,"author_name":"Plomería D.","created_at":"2026-11-01T18:00:00.000Z"}],
+              "alert":{"has_mark":true,"marks":[{"type":"marca_problematico","since":"2026-11-01T00:00:00Z"}],
+                "previous_reports":{"confirmed":2,"in_review":1},"message":"Este cliente tiene una marca."}},
+            "attachments":[],"created_at":"2026-11-20T18:30:00.000Z"}}""",
+        )
+
+        val request = (repository.request("16") as ApiResult.Success).data
+
+        assertEquals(5, request.clientReviewsCount)
+        assertEquals(ClientAlert(hasMark = true, confirmedReports = 2, reportsInReview = 1), request.clientAlert)
+        val warning = checkNotNull(ClientWarningRules.warningFor(request))
+        assertEquals(2.4, warning.lowRating!!, 0.0)
+        assertEquals(2, request.clientReviews.size)
+        assertEquals("Canceló sin avisar", request.clientReviews[0].comment)
+        assertNull(request.clientReviews[1].comment)
+        assertEquals("Luis P.", request.clientReviews[0].author)
     }
 
     @Test

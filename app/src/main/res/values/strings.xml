@@ -121,16 +121,12 @@
     <string name="tab_activity">Actividad</string>
     <string name="tab_account">Cuenta</string>
     <string name="tab_services">Servicios</string>
-    <string name="tab_reviews">Reseñas</string>
     <string name="tab_profile">Perfil</string>
 
     <!-- Inicios por rol: contenido provisional -->
     <string name="home_greeting">¡Hola!</string>
     <string name="home_logout">Cerrar sesión</string>
-    <string name="client_activity_soon">Aquí aparecerán tus servicios en curso y tu historial.</string>
-    <string name="provider_home_soon">Pronto verás aquí tus solicitudes, ingresos y calificación del día.</string>
     <string name="provider_services_soon">Aquí aparecerán los servicios que aceptes y su estado.</string>
-    <string name="provider_reviews_soon">Aquí verás las reseñas que te dejen tus clientes.</string>
     <string name="account_title">Mi cuenta</string>
 
     <!-- Mi cuenta -->
@@ -851,4 +847,242 @@
     <string name="chat_reply_you">Tú</string>
     <string name="chat_reply_other">Mensaje</string>
     <string name="chat_reply_cancel">Cancelar respuesta</string>
+
+    <!-- Agenda del proveedor (ANDROID-33) -->
+    <string name="agenda_title">Mi agenda</string>
+    <string name="agenda_home_title">Mi agenda</string>
+    <string name="agenda_home_subtitle">Citas y horarios bloqueados</string>
+    <string name="agenda_view_day">Día</string>
+    <string name="agenda_view_week">Semana</string>
+    <string name="agenda_previous_day">Día anterior</string>
+    <string name="agenda_next_day">Día siguiente</string>
+    <string name="agenda_previous_week">Semana anterior</string>
+    <string name="agenda_next_week">Semana siguiente</string>
+    <string name="agenda_today">Hoy</string>
+    <string name="agenda_today_label">Hoy, %1$s</string>
+    <string name="agenda_branch">Sucursal %1$s</string>
+    <string name="agenda_whole_branch">Sucursal %1$s · todos los técnicos</string>
+    <string name="agenda_open_hours">Abre %1$s</string>
+    <string name="agenda_closed">Cerrado</string>
+    <string name="agenda_day_empty">Sin citas ni bloqueos</string>
+    <string name="agenda_needs_response">Por responder</string>
+    <string name="agenda_block_title_vacation">Vacaciones</string>
+    <string name="agenda_block_title_personal">Asunto personal</string>
+    <string name="agenda_block_title_busy">Ocupado</string>
+    <string name="agenda_block_edit">Editar</string>
+    <string name="agenda_block_delete">Quitar</string>
+    <string name="agenda_block_new">Bloquear horario</string>
+    <string name="agenda_block_sheet_new">Bloquear horario</string>
+    <string name="agenda_block_sheet_edit">Editar bloqueo</string>
+    <string name="agenda_block_sheet_hint">En ese horario no te llegarán citas. Las horas son las de la sucursal.</string>
+    <string name="agenda_block_reason">Motivo</string>
+    <string name="agenda_block_starts">Desde</string>
+    <string name="agenda_block_ends">Hasta</string>
+    <string name="agenda_block_save">Guardar</string>
+    <string name="agenda_block_error_end_before_start">La hora final debe ser después de la inicial.</string>
+    <string name="agenda_block_error_already_over">Ese horario ya pasó.</string>
+    <string name="agenda_block_error_too_long">Un bloqueo dura como máximo 60 días.</string>
+    <string name="agenda_delete_title">¿Quitar el bloqueo?</string>
+    <string name="agenda_delete_message">El horario %1$s vuelve a quedar libre para recibir citas.</string>
+    <string name="agenda_delete_confirm">Quitar</string>
+    <string name="agenda_delete_cancel">Cancelar</string>
+    <string name="time_picker_ok">Aceptar</string>
+    <string name="time_picker_cancel">Cancelar</string>
+
+    <!-- Registro de ingresos (ANDROID-34) -->
+    <string name="income_title">Ingresos</string>
+    <string name="income_home_title">Ingresos</string>
+    <string name="income_home_subtitle">Lo cobrado y la comisión con Fixora</string>
+    <string name="income_period_this_month">Este mes</string>
+    <string name="income_period_last_month">Mes pasado</string>
+    <string name="income_period_last_7_days">Últimos 7 días</string>
+    <string name="income_period_all">Todo</string>
+    <string name="income_all_branches">Todas las sucursales</string>
+    <string name="income_settlement_any">Todos</string>
+    <string name="income_settlement_pending">Por liquidar</string>
+    <string name="income_settlement_settled">Liquidados</string>
+    <string name="income_net">Neto del periodo</string>
+    <string name="income_totals_line">Bruto %1$s · comisión %2$s</string>
+    <string name="income_services_one">1 servicio</string>
+    <string name="income_services">%1$d servicios</string>
+    <string name="income_commission_owed">Comisión por pagar a Fixora</string>
+    <string name="income_pending_settlement">Neto por liquidar</string>
+    <string name="income_gross">Bruto</string>
+    <string name="income_commission">Comisión</string>
+    <string name="income_net_short">Neto</string>
+    <string name="income_settled">Liquidado</string>
+    <string name="income_commission_pending">Comisión pendiente: %1$s</string>
+    <string name="income_empty">No hay cobros en este periodo.</string>
+    <string name="income_load_more">Ver más</string>
+
+    <!-- Inicio del proveedor con estadísticas (ANDROID-32) -->
+    <string name="stats_today">Hoy</string>
+    <string name="stats_last_30_days">Últimos 30 días</string>
+    <string name="stats_requests">Solicitudes</string>
+    <string name="stats_completed">Completados</string>
+    <string name="stats_acceptance">Aceptación</string>
+    <string name="stats_rating">Calificación</string>
+    <string name="stats_reviews_one">1 reseña</string>
+    <string name="stats_reviews">%1$d reseñas</string>
+    <string name="stats_none">—</string>
+    <string name="stats_error">No se pudieron cargar tus estadísticas: %1$s</string>
+    <string name="stats_retry">Reintentar</string>
+    <string name="zone_map_label">Tu zona: %1$d km a la redonda</string>
+    <string name="zone_map_locating">Buscando tu ubicación…</string>
+    <string name="zone_map_no_permission">Activa la ubicación para ver tu zona en el mapa.</string>
+    <string name="reports_home_title">Mis reportes</string>
+    <string name="reports_home_more">y %1$d más</string>
+    <string name="report_status_pending">Pendiente</string>
+    <string name="report_status_in_review">En revisión</string>
+    <string name="report_status_resolved">Resuelto</string>
+    <string name="report_status_rejected">Rechazado</string>
+
+    <!-- Pantalla principal del cliente (ANDROID-36) -->
+    <string name="active_service_searching">Buscando técnico para tu servicio…</string>
+    <string name="active_service_assigned">Tu técnico fue asignado</string>
+    <string name="active_service_assigned_named">%1$s atenderá tu servicio</string>
+    <string name="active_service_on_the_way">Tu técnico va en camino</string>
+    <string name="active_service_on_the_way_named">%1$s va en camino</string>
+    <string name="active_service_arrived">Tu técnico llegó</string>
+    <string name="active_service_arrived_named">%1$s llegó a tu domicilio</string>
+    <string name="active_service_emergency">Emergencia</string>
+    <string name="active_service_more">+%1$d en curso</string>
+    <string name="recommended_title">Recomendados cerca de ti</string>
+    <string name="recommended_no_origin">Activa la ubicación o agrega una dirección para ver servicios recomendados.</string>
+    <string name="recommended_new">Nuevo</string>
+    <string name="recommended_from_price">Desde %1$s</string>
+    <string name="recommended_online_now">Técnicos en línea</string>
+    <string name="recommended_closed_now">Cerrado ahora</string>
+
+    <!-- Historial de servicios del cliente (ANDROID-37) -->
+    <string name="history_title">Actividad</string>
+    <string name="history_filter_all">Todos</string>
+    <string name="history_filter_in_progress">En curso</string>
+    <string name="history_filter_completed">Completados</string>
+    <string name="history_filter_canceled">Cancelados</string>
+    <string name="history_empty">Aquí verás los servicios que pidas.</string>
+    <string name="history_empty_filter">No hay servicios con este filtro.</string>
+    <string name="history_load_more">Ver más</string>
+    <string name="history_emergency">Emergencia</string>
+    <string name="history_status_searching">Buscando técnico</string>
+    <string name="history_can_review">Califica este servicio</string>
+    <string name="history_payment_paid">Pagado</string>
+    <string name="history_payment_partial">Pago parcial</string>
+    <string name="history_payment_awaiting">Pago por confirmar</string>
+    <string name="history_payment_unpaid">Sin pagar</string>
+    <string name="history_detail_title">Servicio</string>
+    <string name="history_section_service">Servicio</string>
+    <string name="history_section_price">Desglose</string>
+    <string name="history_section_payment">Pago</string>
+    <string name="history_section_review">Tu reseña</string>
+    <string name="history_section_reports">Reportes</string>
+    <string name="history_provider">Proveedor</string>
+    <string name="history_no_provider">Sin asignar</string>
+    <string name="history_technician">Técnico</string>
+    <string name="history_address">Dirección</string>
+    <string name="history_requested">Solicitado</string>
+    <string name="history_scheduled">Agendado para</string>
+    <string name="history_completed">Terminado</string>
+    <string name="history_canceled_by">Cancelado por</string>
+    <string name="history_canceled_by_client">Ti</string>
+    <string name="history_canceled_by_provider">El proveedor</string>
+    <string name="history_canceled_by_system">El sistema (venció sin respuesta)</string>
+    <string name="history_cancel_reason">Motivo</string>
+    <string name="history_base_price">Precio acordado</string>
+    <string name="history_adjustment_not_counted">No aprobado: no se cobra</string>
+    <string name="history_total">Total</string>
+    <string name="history_estimated_total">Total estimado</string>
+    <string name="history_paid">Pagado</string>
+    <string name="history_balance_due">Por pagar</string>
+    <string name="history_review_pending">Todavía no calificas este servicio.</string>
+    <string name="history_track">Ver seguimiento</string>
+    <string name="history_rate">Calificar servicio</string>
+    <string name="history_repeat">Volver a pedir</string>
+    <string name="history_chat">Ver chat</string>
+
+    <!-- Reportar un problema y Mis reportes (ANDROID-30) -->
+    <string name="report_open">Reportar un problema</string>
+    <string name="report_form_title">Reportar un problema</string>
+    <string name="report_form_hint">Cuéntanos qué pasó con este servicio. Soporte lo revisa y te responde por aquí y por notificación.</string>
+    <string name="report_form_type">Qué necesitas</string>
+    <string name="report_form_category">De qué se trata</string>
+    <string name="report_form_category_missing">Elige de qué se trata.</string>
+    <string name="report_form_description">Qué pasó</string>
+    <string name="report_form_description_placeholder">Describe el problema con el mayor detalle posible.</string>
+    <string name="report_form_description_invalid">Escribe al menos %1$d caracteres.</string>
+    <string name="report_form_evidence">Evidencia (opcional)</string>
+    <string name="report_form_evidence_hint">Hasta %1$d fotos o videos.</string>
+    <string name="report_form_send">Enviar reporte</string>
+    <string name="report_type_report">Reporte</string>
+    <string name="report_type_warranty">Garantía</string>
+    <string name="report_type_claim">Reclamación</string>
+    <string name="report_category_incomplete">El servicio quedó incompleto</string>
+    <string name="report_category_overcharge">Me cobraron de más</string>
+    <string name="report_category_damage">Hubo daños</string>
+    <string name="report_category_misconduct">Conducta inapropiada</string>
+    <string name="report_category_other">Otro problema</string>
+    <string name="reports_title">Mis reportes</string>
+    <string name="reports_account_subtitle">Reportes, garantías y reclamaciones</string>
+    <string name="reports_empty">No has levantado reportes. Si algo sale mal con un servicio, repórtalo desde su detalle.</string>
+    <string name="reports_load_more">Ver más</string>
+    <string name="reports_detail_title">Reporte</string>
+    <string name="reports_created">Levantado el %1$s</string>
+    <string name="reports_resolution">Resolución de Soporte</string>
+    <string name="reports_evidence">Evidencia (%1$d)</string>
+    <string name="reports_evidence_item">Ver archivo %1$d (%2$s)</string>
+    <string name="reports_evidence_photo">foto</string>
+    <string name="reports_evidence_video">video</string>
+    <string name="reports_evidence_document">documento</string>
+    <string name="reports_timeline">Seguimiento</string>
+    <string name="reports_event_status">Cambió a «%1$s»</string>
+    <string name="reports_support">Soporte</string>
+    <string name="reports_you">Tú</string>
+    <string name="reports_closed">El caso está cerrado: ya no se pueden agregar comentarios.</string>
+    <string name="reports_comment">Escribir a Soporte</string>
+    <string name="reports_comment_placeholder">Agrega información o responde a Soporte.</string>
+    <string name="reports_comment_send">Enviar</string>
+
+    <!-- Alerta de cliente con reportes previos (ANDROID-31) -->
+    <string name="client_warning_title">Antes de aceptar</string>
+    <string name="client_warning_mark">Tiene una marca de usuario con antecedentes.</string>
+    <string name="client_warning_low_rating">Calificación baja: %1$s ★ en %2$d reseñas.</string>
+    <string name="client_warning_hint">Soporte revisa cada caso. Puedes aceptar o rechazar como siempre.</string>
+
+    <!-- Reseñas recibidas y calificación del cliente (ANDROID-29) -->
+    <string name="my_reviews_empty">Todavía no tienes reseñas. Aparecen aquí cuando un cliente califica un servicio.</string>
+    <string name="my_reviews_no_branch">Esta cuenta no atiende servicios: las reseñas son de cada sucursal y las ve el técnico que la atiende.</string>
+    <string name="client_reviews_title">Lo que dicen otros proveedores</string>
+    <string name="client_reviews_summary">%1$s ★ · %2$d reseñas</string>
+    <string name="client_reviews_author_unknown">Proveedor</string>
+
+    <!-- Historial de pagos y adeudos (ANDROID-28) -->
+    <string name="payment_history_title_client">Mis pagos</string>
+    <string name="payment_history_title_provider">Pagos recibidos</string>
+    <string name="payment_history_entry_subtitle">Resumen del periodo y adeudos</string>
+    <string name="payment_history_last_30_days">Últimos 30 días</string>
+    <string name="payment_history_paid">Pagado en el periodo</string>
+    <string name="payment_history_received">Recibido en el periodo</string>
+    <string name="payment_history_count">%1$d pagos confirmados</string>
+    <string name="payment_history_pending">Por confirmar (%1$d)</string>
+    <string name="payment_history_rejected">Rechazados</string>
+    <string name="payment_history_empty">No hay pagos en este periodo.</string>
+    <string name="payment_history_truncated">Se muestran los pagos más recientes; los más antiguos de este periodo no se cargaron.</string>
+    <string name="payment_history_service">Servicio %1$s</string>
+    <string name="payment_history_rejection">Motivo: %1$s</string>
+    <string name="payment_history_status_confirmed">Confirmado</string>
+    <string name="payment_history_status_pending">Por confirmar</string>
+    <string name="payment_history_status_rejected">No recibido</string>
+    <string name="payment_history_method_cash">Efectivo</string>
+    <string name="payment_history_method_transfer">Transferencia</string>
+    <string name="payment_history_method_card">Tarjeta</string>
+
+    <!-- Diseño de las reseñas -->
+    <string name="reviews_date_today">Hoy</string>
+    <string name="reviews_date_yesterday">Ayer</string>
+    <string name="reviews_date_days">Hace %1$d días</string>
+
+    <!-- Pestaña Mi negocio del proveedor -->
+    <string name="tab_business">Mi negocio</string>
+    <string name="business_shortcuts">Accesos</string>
+    <string name="business_reviews">Reseñas</string>
 </resources>

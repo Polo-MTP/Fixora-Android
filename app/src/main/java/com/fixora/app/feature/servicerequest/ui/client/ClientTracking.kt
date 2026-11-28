@@ -87,6 +87,7 @@ internal fun ClientTrackingContent(
     onCancel: () -> Unit,
     onApproveAdjustment: () -> Unit,
     onRejectAdjustment: () -> Unit,
+    onReport: () -> Unit = {},
 ) {
     SystemBarsAppearance(lightIcons = false)
     val context = LocalContext.current
@@ -199,6 +200,11 @@ internal fun ClientTrackingContent(
                     },
                 )
             }
+            FixoraTextLink(
+                text = stringResource(R.string.report_open),
+                onClick = onReport,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
             FixoraTextLink(
                 text = stringResource(R.string.client_tracking_cancel),
                 onClick = { if (!state.isCanceling) onCancel() },
