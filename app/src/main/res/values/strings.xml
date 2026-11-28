@@ -892,4 +892,30 @@
     <string name="agenda_delete_cancel">Cancelar</string>
     <string name="time_picker_ok">Aceptar</string>
     <string name="time_picker_cancel">Cancelar</string>
+
+    <!-- Registro de ingresos (ANDROID-34) -->
+    <string name="income_title">Ingresos</string>
+    <string name="income_home_title">Ingresos</string>
+    <string name="income_home_subtitle">Lo cobrado y la comisión con Fixora</string>
+    <string name="income_period_this_month">Este mes</string>
+    <string name="income_period_last_month">Mes pasado</string>
+    <string name="income_period_last_7_days">Últimos 7 días</string>
+    <string name="income_period_all">Todo</string>
+    <string name="income_all_branches">Todas las sucursales</string>
+    <string name="income_settlement_any">Todos</string>
+    <string name="income_settlement_pending">Por liquidar</string>
+    <string name="income_settlement_settled">Liquidados</string>
+    <string name="income_net">Neto del periodo</string>
+    <string name="income_totals_line">Bruto %1$s · comisión %2$s</string>
+    <string name="income_services_one">1 servicio</string>
+    <string name="income_services">%1$d servicios</string>
+    <string name="income_commission_owed">Comisión por pagar a Fixora</string>
+    <string name="income_pending_settlement">Neto por liquidar</string>
+    <string name="income_gross">Bruto</string>
+    <string name="income_commission">Comisión</string>
+    <string name="income_net_short">Neto</string>
+    <string name="income_settled">Liquidado</string>
+    <string name="income_commission_pending">Comisión pendiente: %1$s</string>
+    <string name="income_empty">No hay cobros en este periodo.</string>
+    <string name="income_load_more">Ver más</string>
 </resources>
