@@ -38,6 +38,7 @@ fun ProviderHomeScreen(
     onOpenIncome: () -> Unit,
     onOpenReports: () -> Unit,
     onOpenPayments: () -> Unit,
+    onOpenEmployees: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -61,7 +62,14 @@ fun ProviderHomeScreen(
                 onOpenPayments = onOpenPayments,
             )
         },
-        businessTab = { BusinessTab(onOpenAgenda = onOpenAgenda, onOpenIncome = onOpenIncome, onOpenPayments = onOpenPayments) },
+        businessTab = {
+            BusinessTab(
+                onOpenAgenda = onOpenAgenda,
+                onOpenIncome = onOpenIncome,
+                onOpenPayments = onOpenPayments,
+                onOpenEmployees = onOpenEmployees,
+            )
+        },
         profileTab = {
             ProviderProfileTab(
                 onOpenPhoto = onOpenPhoto,

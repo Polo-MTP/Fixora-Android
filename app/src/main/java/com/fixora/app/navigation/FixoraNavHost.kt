@@ -40,6 +40,8 @@ import com.fixora.app.feature.auth.navigation.loginScreen
 import com.fixora.app.feature.auth.navigation.registerScreen
 import com.fixora.app.feature.emergency.navigation.EmergencyRoute
 import com.fixora.app.feature.emergency.navigation.emergencyScreen
+import com.fixora.app.feature.employees.navigation.EmployeesRoute
+import com.fixora.app.feature.employees.navigation.employeesScreen
 import com.fixora.app.feature.home.navigation.ClientHomeRoute
 import com.fixora.app.feature.home.navigation.ProviderHomeRoute
 import com.fixora.app.feature.home.navigation.clientHomeScreen
@@ -174,6 +176,7 @@ fun FixoraNavHost(
             onOpenIncome = { navController.navigate(IncomeRoute) },
             onOpenReports = { navController.navigate(ReportsRoute) },
             onOpenPayments = { navController.navigate(PaymentHistoryRoute(asProvider = true)) },
+            onOpenEmployees = { navController.navigate(EmployeesRoute) },
             onOpenPhoto = { navController.navigate(TechnicianPhotoRoute) },
             onOpenVehicle = { navController.navigate(VehicleRoute) },
             onOpenPortfolio = { navController.navigate(PortfolioRoute) },
@@ -249,6 +252,7 @@ fun FixoraNavHost(
             onBack = navController::popBackStack,
             onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId)) },
         )
+        employeesScreen(onBack = navController::popBackStack)
         paymentHistoryScreen(
             onBack = navController::popBackStack,
             onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId).forArea(homeArea)) },
