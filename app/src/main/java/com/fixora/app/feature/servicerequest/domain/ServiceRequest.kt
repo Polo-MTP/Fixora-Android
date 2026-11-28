@@ -41,6 +41,8 @@ data class ServiceRequest(
     val clientName: String,
     val clientRating: Double,
     val clientReviewsCount: Int = 0,
+    /** Lo que escribieron otros proveedores del cliente (las últimas, hasta 5; ANDROID-29). */
+    val clientReviews: List<ClientReviewLine> = emptyList(),
     /** Marca o reportes del cliente que ve el proveedor antes de aceptar (API-42). */
     val clientAlert: ClientAlert? = null,
     /** Colonia y municipio; la dirección exacta se ve hasta aceptarla. */

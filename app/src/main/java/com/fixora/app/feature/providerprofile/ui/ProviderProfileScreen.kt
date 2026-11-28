@@ -60,6 +60,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.fixora.app.BuildConfig
 import com.fixora.app.R
+import com.fixora.app.core.network.ApiError
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
 import com.fixora.app.core.designsystem.theme.ErrorRed
 import com.fixora.app.core.designsystem.theme.FixoraTheme
@@ -86,6 +87,7 @@ import com.fixora.app.feature.providerprofile.domain.DaySchedule
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
 import com.fixora.app.feature.providerprofile.domain.PublicCertificate
+import com.fixora.app.feature.providerprofile.domain.Review
 import com.fixora.app.feature.providerprofile.domain.ScheduleGroup
 import com.fixora.app.feature.providerprofile.domain.ScheduleRules
 import kotlin.math.roundToInt
@@ -514,19 +516,41 @@ private fun ReviewsTab(state: ProviderProfileUiState, profile: ProviderProfile, 
         EmptyTabText(stringResource(R.string.provider_profile_no_reviews))
         return
     }
+    ReviewsList(
+        rating = profile.rating,
+        reviewsCount = profile.reviewsCount,
+        reviews = state.shownReviews,
+        hasMore = state.hasMoreReviews,
+        isLoadingMore = state.isLoadingReviews,
+        error = state.reviewsError,
+        onMore = onMoreReviews,
+    )
+}
+
+/** Promedio y reseñas con «Ver más»; la usan la ficha y la pestaña Reseñas del proveedor (ANDROID-29). */
+@Composable
+internal fun ReviewsList(
+    rating: Double,
+    reviewsCount: Int,
+    reviews: List<Review>,
+    hasMore: Boolean,
+    isLoadingMore: Boolean,
+    error: ApiError?,
+    onMore: () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(formatDecimal(profile.rating), style = MaterialTheme.typography.headlineMedium, color = Navy900)
+            Text(formatDecimal(rating), style = MaterialTheme.typography.headlineMedium, color = Navy900)
             Column {
-                Stars(rating = profile.rating.roundToInt())
+                Stars(rating = rating.roundToInt())
                 Text(
-                    pluralStringResource(R.plurals.provider_profile_reviews, profile.reviewsCount, profile.reviewsCount),
+                    pluralStringResource(R.plurals.provider_profile_reviews, reviewsCount, reviewsCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = Slate500,
                 )
             }
         }
-        state.shownReviews.forEach { review ->
+        reviews.forEach { review ->
             Column(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
@@ -567,17 +591,17 @@ private fun ReviewsTab(state: ProviderProfileUiState, profile: ProviderProfile, 
                 }
             }
         }
-        if (state.hasMoreReviews) {
+        if (hasMore) {
             Text(
-                stringResource(R.string.provider_profile_reviews_latest, state.shownReviews.size, profile.reviewsCount),
+                stringResource(R.string.provider_profile_reviews_latest, reviews.size, reviewsCount),
                 style = MaterialTheme.typography.labelSmall,
                 color = Slate500,
             )
-            state.reviewsError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
+            error?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
             OutlineActionButton(
                 text = stringResource(R.string.provider_profile_reviews_more),
-                onClick = onMoreReviews,
-                loading = state.isLoadingReviews,
+                onClick = onMore,
+                loading = isLoadingMore,
             )
         }
     }
@@ -587,7 +611,7 @@ private val ReviewDateFormat = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyy
 
 /** Cinco estrellas, llenas hasta [rating]; se lee como «4 de 5 estrellas». */
 @Composable
-private fun Stars(rating: Int) {
+internal fun Stars(rating: Int) {
     val description = stringResource(R.string.provider_profile_stars, rating)
     Row(
         horizontalArrangement = Arrangement.spacedBy(2.dp),

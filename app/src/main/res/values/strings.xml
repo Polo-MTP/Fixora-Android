@@ -128,7 +128,6 @@
     <string name="home_greeting">¡Hola!</string>
     <string name="home_logout">Cerrar sesión</string>
     <string name="provider_services_soon">Aquí aparecerán los servicios que aceptes y su estado.</string>
-    <string name="provider_reviews_soon">Aquí verás las reseñas que te dejen tus clientes.</string>
     <string name="account_title">Mi cuenta</string>
 
     <!-- Mi cuenta -->
@@ -1050,4 +1049,11 @@
     <string name="client_warning_mark">Tiene una marca de usuario con antecedentes.</string>
     <string name="client_warning_low_rating">Calificación baja: %1$s ★ en %2$d reseñas.</string>
     <string name="client_warning_hint">Soporte revisa cada caso. Puedes aceptar o rechazar como siempre.</string>
+
+    <!-- Reseñas recibidas y calificación del cliente (ANDROID-29) -->
+    <string name="my_reviews_empty">Todavía no tienes reseñas. Aparecen aquí cuando un cliente califica un servicio.</string>
+    <string name="my_reviews_no_branch">Esta cuenta no atiende servicios: las reseñas son de cada sucursal y las ve el técnico que la atiende.</string>
+    <string name="client_reviews_title">Lo que dicen otros proveedores</string>
+    <string name="client_reviews_summary">%1$s ★ · %2$d reseñas</string>
+    <string name="client_reviews_author_unknown">Proveedor</string>
 </resources>

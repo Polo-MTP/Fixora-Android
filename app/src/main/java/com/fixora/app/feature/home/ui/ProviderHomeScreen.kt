@@ -15,6 +15,7 @@ import com.fixora.app.feature.availability.ui.ProviderHomeTab
 import com.fixora.app.feature.home.ui.components.ComingSoonTab
 import com.fixora.app.feature.home.ui.components.HomeTabsScaffold
 import com.fixora.app.feature.profile.ui.ProviderProfileTab
+import com.fixora.app.feature.review.ui.MyReviewsTab
 
 /** Pestañas del proveedor, en el orden del Figma «Fixora Técnico - Inicio». */
 enum class ProviderTab(val item: BottomBarItem) {
@@ -27,7 +28,7 @@ enum class ProviderTab(val item: BottomBarItem) {
 /**
  * Inicio del proveedor, gerente y empleado (ANDROID-4). Solo entran cuentas aprobadas: la API
  * rechaza el login de las que siguen «por aprobar». Inicio tiene el interruptor En línea (ANDROID-9);
- * Servicios y Reseñas son provisionales; Perfil tiene la foto, biografía y vehículo (ANDROID-7), y
+ * Servicios es provisional; Reseñas muestra las de su sucursal (ANDROID-29); Perfil tiene la foto, biografía y vehículo (ANDROID-7), y
  * los trabajos realizados y certificados (ANDROID-8).
  */
 @Composable
@@ -59,6 +60,7 @@ fun ProviderHomeScreen(
                 onOpenReports = onOpenReports,
             )
         },
+        reviewsTab = { MyReviewsTab() },
         profileTab = {
             ProviderProfileTab(
                 onOpenPhoto = onOpenPhoto,
@@ -78,6 +80,7 @@ private fun ProviderHomeContent(
     onSelectTab: (ProviderTab) -> Unit,
     homeTab: @Composable () -> Unit,
     profileTab: @Composable () -> Unit,
+    reviewsTab: @Composable () -> Unit = {},
 ) {
     HomeTabsScaffold(
         items = ProviderTab.entries.map { it.item },
@@ -91,11 +94,7 @@ private fun ProviderHomeContent(
                 message = stringResource(R.string.provider_services_soon),
                 icon = R.drawable.ic_nav_services,
             )
-            ProviderTab.Reviews -> ComingSoonTab(
-                title = stringResource(R.string.tab_reviews),
-                message = stringResource(R.string.provider_reviews_soon),
-                icon = R.drawable.ic_nav_reviews,
-            )
+            ProviderTab.Reviews -> reviewsTab()
             ProviderTab.Profile -> profileTab()
         }
     }

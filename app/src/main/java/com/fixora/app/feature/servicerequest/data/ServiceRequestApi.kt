@@ -153,8 +153,18 @@ data class ClientDto(
     val name: String = "",
     @SerialName("rating_avg") val ratingAvg: Double = 0.0,
     @SerialName("reviews_count") val reviewsCount: Int = 0,
+    /** Lo último que escribieron otros proveedores del cliente (hasta 5), antes de aceptar. */
+    val reviews: List<ClientReviewDto> = emptyList(),
     /** Solo para el proveedor (API-42): marca o reportes del cliente; null si no hay qué avisar. */
     val alert: ClientAlertDto? = null,
+)
+
+@Serializable
+data class ClientReviewDto(
+    val rating: Int = 0,
+    val comment: String? = null,
+    @SerialName("author_name") val authorName: String = "",
+    @SerialName("created_at") val createdAt: String? = null,
 )
 
 @Serializable

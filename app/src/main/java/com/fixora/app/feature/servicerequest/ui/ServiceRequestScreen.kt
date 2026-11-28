@@ -189,7 +189,10 @@ private fun RequestContent(request: ServiceRequest, state: ServiceRequestUiState
     }
     if (request.photoUrls.isNotEmpty()) Photos(request.photoUrls)
     // Mientras todavía puede responder, el aviso del cliente (ANDROID-31).
-    if (request.status == RequestStatus.Pending) ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
+    if (request.status == RequestStatus.Pending) {
+        ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
+        ClientReviewsSection(request.clientRating, request.clientReviewsCount, request.clientReviews)
+    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),

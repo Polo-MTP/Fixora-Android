@@ -90,6 +90,7 @@ import com.fixora.app.core.ui.message
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
 import com.fixora.app.feature.map.ui.serviceIcon
 import com.fixora.app.feature.servicerequest.domain.ClientWarningRules
+import com.fixora.app.feature.servicerequest.ui.ClientReviewsSection
 import com.fixora.app.feature.servicerequest.ui.ClientWarningCard
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
@@ -403,6 +404,8 @@ private fun RequestSummary(request: ServiceRequest) {
     }
     // Marca, reportes o calificación baja del cliente (ANDROID-31).
     ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
+    // Lo que escribieron otros proveedores de este cliente (ANDROID-29).
+    ClientReviewsSection(request.clientRating, request.clientReviewsCount, request.clientReviews)
 
     Row(
         verticalAlignment = Alignment.Top,

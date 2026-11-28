@@ -1,5 +1,10 @@
 package com.fixora.app.feature.servicerequest.domain
 
+import java.time.Instant
+
+/** Una reseña que otro proveedor dejó del cliente. */
+data class ClientReviewLine(val rating: Int, val comment: String?, val author: String, val createdAt: Instant?)
+
 /** Lo que la API avisa del cliente al proveedor (API-42); no trae los motivos internos. */
 data class ClientAlert(
     val hasMark: Boolean,
