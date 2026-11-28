@@ -34,6 +34,7 @@ enum class ProviderTab(val item: BottomBarItem) {
 fun ProviderHomeScreen(
     onOpenNotifications: () -> Unit,
     onOpenDebts: () -> Unit,
+    onOpenAgenda: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -47,7 +48,9 @@ fun ProviderHomeScreen(
     ProviderHomeContent(
         tab = tab,
         onSelectTab = { tab = it },
-        homeTab = { ProviderHomeTab(onOpenNotifications = onOpenNotifications, onOpenDebts = onOpenDebts) },
+        homeTab = {
+            ProviderHomeTab(onOpenNotifications = onOpenNotifications, onOpenDebts = onOpenDebts, onOpenAgenda = onOpenAgenda)
+        },
         profileTab = {
             ProviderProfileTab(
                 onOpenPhoto = onOpenPhoto,

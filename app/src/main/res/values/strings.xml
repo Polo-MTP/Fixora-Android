@@ -851,4 +851,45 @@
     <string name="chat_reply_you">Tú</string>
     <string name="chat_reply_other">Mensaje</string>
     <string name="chat_reply_cancel">Cancelar respuesta</string>
+
+    <!-- Agenda del proveedor (ANDROID-33) -->
+    <string name="agenda_title">Mi agenda</string>
+    <string name="agenda_home_title">Mi agenda</string>
+    <string name="agenda_home_subtitle">Citas y horarios bloqueados</string>
+    <string name="agenda_view_day">Día</string>
+    <string name="agenda_view_week">Semana</string>
+    <string name="agenda_previous_day">Día anterior</string>
+    <string name="agenda_next_day">Día siguiente</string>
+    <string name="agenda_previous_week">Semana anterior</string>
+    <string name="agenda_next_week">Semana siguiente</string>
+    <string name="agenda_today">Hoy</string>
+    <string name="agenda_today_label">Hoy, %1$s</string>
+    <string name="agenda_branch">Sucursal %1$s</string>
+    <string name="agenda_whole_branch">Sucursal %1$s · todos los técnicos</string>
+    <string name="agenda_open_hours">Abre %1$s</string>
+    <string name="agenda_closed">Cerrado</string>
+    <string name="agenda_day_empty">Sin citas ni bloqueos</string>
+    <string name="agenda_needs_response">Por responder</string>
+    <string name="agenda_block_title_vacation">Vacaciones</string>
+    <string name="agenda_block_title_personal">Asunto personal</string>
+    <string name="agenda_block_title_busy">Ocupado</string>
+    <string name="agenda_block_edit">Editar</string>
+    <string name="agenda_block_delete">Quitar</string>
+    <string name="agenda_block_new">Bloquear horario</string>
+    <string name="agenda_block_sheet_new">Bloquear horario</string>
+    <string name="agenda_block_sheet_edit">Editar bloqueo</string>
+    <string name="agenda_block_sheet_hint">En ese horario no te llegarán citas. Las horas son las de la sucursal.</string>
+    <string name="agenda_block_reason">Motivo</string>
+    <string name="agenda_block_starts">Desde</string>
+    <string name="agenda_block_ends">Hasta</string>
+    <string name="agenda_block_save">Guardar</string>
+    <string name="agenda_block_error_end_before_start">La hora final debe ser después de la inicial.</string>
+    <string name="agenda_block_error_already_over">Ese horario ya pasó.</string>
+    <string name="agenda_block_error_too_long">Un bloqueo dura como máximo 60 días.</string>
+    <string name="agenda_delete_title">¿Quitar el bloqueo?</string>
+    <string name="agenda_delete_message">El horario %1$s vuelve a quedar libre para recibir citas.</string>
+    <string name="agenda_delete_confirm">Quitar</string>
+    <string name="agenda_delete_cancel">Cancelar</string>
+    <string name="time_picker_ok">Aceptar</string>
+    <string name="time_picker_cancel">Cancelar</string>
 </resources>

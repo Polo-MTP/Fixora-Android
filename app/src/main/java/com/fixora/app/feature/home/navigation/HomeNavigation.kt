@@ -47,6 +47,7 @@ fun NavGraphBuilder.clientHomeScreen(
 fun NavGraphBuilder.providerHomeScreen(
     onOpenNotifications: () -> Unit,
     onOpenDebts: () -> Unit,
+    onOpenAgenda: () -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -58,6 +59,7 @@ fun NavGraphBuilder.providerHomeScreen(
         ProviderHomeScreen(
             onOpenNotifications = onOpenNotifications,
             onOpenDebts = onOpenDebts,
+            onOpenAgenda = onOpenAgenda,
             onOpenPhoto = onOpenPhoto,
             onOpenVehicle = onOpenVehicle,
             onOpenPortfolio = onOpenPortfolio,

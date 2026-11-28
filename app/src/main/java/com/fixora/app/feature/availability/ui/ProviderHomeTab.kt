@@ -47,6 +47,7 @@ import com.fixora.app.feature.availability.location.FusedLocationSource
 import com.fixora.app.feature.home.ui.components.ComingSoonCard
 import com.fixora.app.feature.home.ui.components.TabTitle
 import com.fixora.app.feature.notifications.ui.NotificationBell
+import com.fixora.app.feature.agenda.ui.AgendaHomeCard
 import com.fixora.app.feature.payment.ui.debts.DebtsHomeCard
 
 /**
@@ -58,6 +59,7 @@ import com.fixora.app.feature.payment.ui.debts.DebtsHomeCard
 fun ProviderHomeTab(
     onOpenNotifications: () -> Unit,
     onOpenDebts: () -> Unit,
+    onOpenAgenda: () -> Unit,
     viewModel: AvailabilityViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -75,6 +77,7 @@ fun ProviderHomeTab(
         onRetry = viewModel::refresh,
         bell = { NotificationBell(onClick = onOpenNotifications) },
         debts = { DebtsHomeCard(asProvider = true, onOpen = onOpenDebts) },
+        agenda = { AgendaHomeCard(onOpen = onOpenAgenda) },
     )
 }
 
@@ -85,6 +88,7 @@ private fun ProviderHomeContent(
     onRetry: () -> Unit,
     bell: @Composable () -> Unit = {},
     debts: @Composable () -> Unit = {},
+    agenda: @Composable () -> Unit = {},
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -101,6 +105,8 @@ private fun ProviderHomeContent(
         AlertsSetupCard()
         // Lo que le deben, como «$580 por cobrar · 2 adeudos» del diseño (ANDROID-25).
         debts()
+        // Citas y bloqueos de horario (ANDROID-33).
+        agenda()
         ComingSoonCard(message = stringResource(R.string.provider_home_soon), icon = R.drawable.ic_nav_home)
     }
 }

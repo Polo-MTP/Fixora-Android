@@ -24,6 +24,8 @@ import com.fixora.app.feature.account.navigation.AddressesRoute
 import com.fixora.app.feature.account.navigation.ChangePasswordRoute
 import com.fixora.app.feature.account.navigation.PersonalDataRoute
 import com.fixora.app.feature.account.navigation.accountScreens
+import com.fixora.app.feature.agenda.navigation.AgendaRoute
+import com.fixora.app.feature.agenda.navigation.agendaScreen
 import com.fixora.app.feature.auth.navigation.ForgotPasswordRoute
 import com.fixora.app.feature.chat.navigation.ChatRoute
 import com.fixora.app.feature.review.navigation.RateServiceRoute
@@ -153,6 +155,7 @@ fun FixoraNavHost(
         providerHomeScreen(
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
             onOpenDebts = { navController.navigate(DebtsRoute(asProvider = true)) },
+            onOpenAgenda = { navController.navigate(AgendaRoute) },
             onOpenPhoto = { navController.navigate(TechnicianPhotoRoute) },
             onOpenVehicle = { navController.navigate(VehicleRoute) },
             onOpenPortfolio = { navController.navigate(PortfolioRoute) },
@@ -197,6 +200,13 @@ fun FixoraNavHost(
         )
         chatScreen(onBack = navController::popBackStack)
         rateServiceScreen(onBack = navController::popBackStack)
+        agendaScreen(
+            onBack = navController::popBackStack,
+            // Las citas por responder se abren donde se aceptan o rechazan.
+            onOpenRequest = { requestId, needsResponse ->
+                navController.navigate(if (needsResponse) IncomingRequestRoute(requestId) else ServiceRequestRoute(requestId))
+            },
+        )
         debtsScreen(
             onBack = navController::popBackStack,
             onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId).forArea(homeArea)) },
