@@ -28,67 +28,68 @@ class RemoteServiceRequestRepository(
     private val json: Json,
 ) : ServiceRequestRepository {
 
-    override suspend fun request(id: String) = safeApiCall(json) { api.getRequest(id).data.toDomain() }
-
-    private fun ServiceRequestDto.toDomain() = ServiceRequest(
-        id = id,
-        status = RequestStatus.from(status),
-        isEmergency = isEmergency,
-        description = description.trim(),
-        categoryName = category?.name.orEmpty(),
-        clientName = client.name.trim(),
-        clientRating = client.ratingAvg,
-        clientReviewsCount = client.reviewsCount,
-        clientReviews = client.reviews.map {
-            ClientReviewLine(it.rating, it.comment?.trim()?.takeIf(String::isNotEmpty), it.authorName, parseApiInstant(it.createdAt))
-        },
-        clientAlert = client.alert?.let { ClientAlert(it.hasMark, it.previousReports.confirmed, it.previousReports.inReview) },
-        zone = address?.let { listOf(it.colony, it.municipality).filter(String::isNotBlank).joinToString(", ") }.orEmpty(),
-        position = location?.toCoordinates() ?: address?.let { PositionDto(it.latitude, it.longitude) }?.toCoordinates(),
-        basePrice = basePrice,
-        photoUrls = attachments.map { it.url }.filter { it.isNotBlank() },
-        createdAt = parseApiInstant(createdAt),
-        expiresAt = parseApiInstant(expiresAt),
-        scheduledAt = parseApiInstant(scheduledAt),
-        technicianName = technician?.name?.takeIf { it.isNotBlank() },
-        categoryId = category?.id,
-        branchId = branch?.id,
-        branchName = branch?.name?.takeIf { it.isNotBlank() },
-        branchPhone = branch?.phone?.takeIf { it.isNotBlank() },
-        technicianPhotoUrl = technician?.photoUrl,
-        technicianVehicle = technician?.vehicle?.takeIf { it.plate.isNotBlank() }?.let {
-            Vehicle(plate = it.plate, brand = it.brand, model = it.model, color = it.color)
-        },
-        technicianVerified = technician?.verified == true,
-        addressId = address?.id,
-        photoKeys = attachments.map { it.fileKey }.filter { it.isNotBlank() },
-        agreedPrice = agreedPrice,
-        acceptedAt = parseApiInstant(acceptedAt),
-        arrivedAt = parseApiInstant(arrivedAt),
-        completedAt = parseApiInstant(completedAt),
-        street = address?.streetLine(),
-        addressReference = address?.reference?.trim()?.takeIf { it.isNotEmpty() },
-        dispatchesSent = dispatches.sent,
-        dispatchesRejected = dispatches.rejected,
-        totalAmount = totalAmount,
-        adjustments = priceAdjustments.map { it.toDomain() },
-        paymentSummary = paymentSummary?.toDomain(),
-        payments = payments.map { it.toDomain() },
-    )
-
-    private fun AddressDto.streetLine(): String? {
-        val street = street?.trim().orEmpty()
-        if (street.isEmpty()) return null
-        val number = listOfNotNull(
-            numExt?.trim()?.takeIf { it.isNotEmpty() },
-            numInt?.trim()?.takeIf { it.isNotEmpty() }?.let { "int. $it" },
-        ).joinToString(" ")
-        return listOf(street, number).filter { it.isNotEmpty() }.joinToString(" ")
-    }
-
-    private fun PositionDto.toCoordinates(): Coordinates? =
-        latitude?.let { lat -> longitude?.let { lng -> Coordinates(lat, lng) } }
+    override suspend fun request(id: String) = safeApiCall(json) { api.getRequest(id).data.toServiceRequest() }
 }
+
+/** De la respuesta de la API a la solicitud de la app; también lo usa la pestaña Servicios (ANDROID-45). */
+internal fun ServiceRequestDto.toServiceRequest() = ServiceRequest(
+    id = id,
+    status = RequestStatus.from(status),
+    isEmergency = isEmergency,
+    description = description.trim(),
+    categoryName = category?.name.orEmpty(),
+    clientName = client.name.trim(),
+    clientRating = client.ratingAvg,
+    clientReviewsCount = client.reviewsCount,
+    clientReviews = client.reviews.map {
+        ClientReviewLine(it.rating, it.comment?.trim()?.takeIf(String::isNotEmpty), it.authorName, parseApiInstant(it.createdAt))
+    },
+    clientAlert = client.alert?.let { ClientAlert(it.hasMark, it.previousReports.confirmed, it.previousReports.inReview) },
+    zone = address?.let { listOf(it.colony, it.municipality).filter(String::isNotBlank).joinToString(", ") }.orEmpty(),
+    position = location?.toCoordinates() ?: address?.let { PositionDto(it.latitude, it.longitude) }?.toCoordinates(),
+    basePrice = basePrice,
+    photoUrls = attachments.map { it.url }.filter { it.isNotBlank() },
+    createdAt = parseApiInstant(createdAt),
+    expiresAt = parseApiInstant(expiresAt),
+    scheduledAt = parseApiInstant(scheduledAt),
+    technicianName = technician?.name?.takeIf { it.isNotBlank() },
+    categoryId = category?.id,
+    branchId = branch?.id,
+    branchName = branch?.name?.takeIf { it.isNotBlank() },
+    branchPhone = branch?.phone?.takeIf { it.isNotBlank() },
+    technicianPhotoUrl = technician?.photoUrl,
+    technicianVehicle = technician?.vehicle?.takeIf { it.plate.isNotBlank() }?.let {
+        Vehicle(plate = it.plate, brand = it.brand, model = it.model, color = it.color)
+    },
+    technicianVerified = technician?.verified == true,
+    addressId = address?.id,
+    photoKeys = attachments.map { it.fileKey }.filter { it.isNotBlank() },
+    agreedPrice = agreedPrice,
+    acceptedAt = parseApiInstant(acceptedAt),
+    arrivedAt = parseApiInstant(arrivedAt),
+    completedAt = parseApiInstant(completedAt),
+    street = address?.streetLine(),
+    addressReference = address?.reference?.trim()?.takeIf { it.isNotEmpty() },
+    dispatchesSent = dispatches.sent,
+    dispatchesRejected = dispatches.rejected,
+    totalAmount = totalAmount,
+    adjustments = priceAdjustments.map { it.toDomain() },
+    paymentSummary = paymentSummary?.toDomain(),
+    payments = payments.map { it.toDomain() },
+)
+
+private fun AddressDto.streetLine(): String? {
+    val street = street?.trim().orEmpty()
+    if (street.isEmpty()) return null
+    val number = listOfNotNull(
+        numExt?.trim()?.takeIf { it.isNotEmpty() },
+        numInt?.trim()?.takeIf { it.isNotEmpty() }?.let { "int. $it" },
+    ).joinToString(" ")
+    return listOf(street, number).filter { it.isNotEmpty() }.joinToString(" ")
+}
+
+private fun PositionDto.toCoordinates(): Coordinates? =
+    latitude?.let { lat -> longitude?.let { lng -> Coordinates(lat, lng) } }
 
 @Module
 @InstallIn(SingletonComponent::class)

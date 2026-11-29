@@ -6,15 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.component.BottomBarItem
 import com.fixora.app.core.designsystem.theme.FixoraTheme
 import com.fixora.app.feature.availability.ui.ProviderHomeTab
-import com.fixora.app.feature.home.ui.components.ComingSoonTab
 import com.fixora.app.feature.home.ui.components.HomeTabsScaffold
 import com.fixora.app.feature.profile.ui.ProviderProfileTab
+import com.fixora.app.feature.services.ui.ServicesTab
 
 /** Pestañas del proveedor, en el orden del Figma «Fixora Técnico - Inicio». */
 enum class ProviderTab(val item: BottomBarItem) {
@@ -27,7 +26,7 @@ enum class ProviderTab(val item: BottomBarItem) {
 /**
  * Inicio del proveedor, gerente y empleado (ANDROID-4). Solo entran cuentas aprobadas: la API
  * rechaza el login de las que siguen «por aprobar». Inicio tiene el interruptor En línea (ANDROID-9);
- * Servicios es provisional; Mi negocio reúne sus estadísticas, accesos y reseñas; Perfil tiene la foto, biografía y vehículo (ANDROID-7), y
+ * Servicios tiene lo que le llega, lo que está en curso y su historial (ANDROID-45); Mi negocio reúne sus estadísticas, accesos y reseñas; Perfil tiene la foto, biografía y vehículo (ANDROID-7), y
  * los trabajos realizados y certificados (ANDROID-8).
  */
 @Composable
@@ -39,6 +38,7 @@ fun ProviderHomeScreen(
     onOpenReports: () -> Unit,
     onOpenPayments: () -> Unit,
     onOpenEmployees: () -> Unit,
+    onOpenRequest: (requestId: String, needsResponse: Boolean) -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenVehicle: () -> Unit,
     onOpenPortfolio: () -> Unit,
@@ -62,6 +62,7 @@ fun ProviderHomeScreen(
                 onOpenPayments = onOpenPayments,
             )
         },
+        servicesTab = { ServicesTab(onOpenRequest = onOpenRequest) },
         businessTab = {
             BusinessTab(
                 onOpenAgenda = onOpenAgenda,
@@ -89,6 +90,7 @@ private fun ProviderHomeContent(
     onSelectTab: (ProviderTab) -> Unit,
     homeTab: @Composable () -> Unit,
     profileTab: @Composable () -> Unit,
+    servicesTab: @Composable () -> Unit = {},
     businessTab: @Composable () -> Unit = {},
 ) {
     HomeTabsScaffold(
@@ -98,11 +100,7 @@ private fun ProviderHomeContent(
     ) {
         when (tab) {
             ProviderTab.Home -> homeTab()
-            ProviderTab.Services -> ComingSoonTab(
-                title = stringResource(R.string.tab_services),
-                message = stringResource(R.string.provider_services_soon),
-                icon = R.drawable.ic_nav_services,
-            )
+            ProviderTab.Services -> servicesTab()
             ProviderTab.Business -> businessTab()
             ProviderTab.Profile -> profileTab()
         }

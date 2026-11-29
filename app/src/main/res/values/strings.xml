@@ -126,7 +126,16 @@
     <!-- Inicios por rol: contenido provisional -->
     <string name="home_greeting">¡Hola!</string>
     <string name="home_logout">Cerrar sesión</string>
-    <string name="provider_services_soon">Aquí aparecerán los servicios que aceptes y su estado.</string>
+    <!-- Pestaña Servicios del técnico (ANDROID-45) -->
+    <string name="services_group_pending">Por atender</string>
+    <string name="services_group_pending_count">Por atender · %1$d</string>
+    <string name="services_group_active">En curso</string>
+    <string name="services_group_history">Historial</string>
+    <string name="services_status_pending">Por responder</string>
+    <string name="services_appointment">Cita: %1$s</string>
+    <string name="services_empty_pending">No tienes solicitudes por responder. Te avisaremos cuando llegue una.</string>
+    <string name="services_empty_active">No tienes servicios en curso ni citas agendadas.</string>
+    <string name="services_empty_history">Aquí verás los servicios que termines o se cancelen.</string>
     <string name="account_title">Mi cuenta</string>
 
     <!-- Mi cuenta -->
