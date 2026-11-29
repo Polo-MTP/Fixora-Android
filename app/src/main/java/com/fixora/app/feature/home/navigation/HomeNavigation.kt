@@ -21,7 +21,7 @@ fun NavGraphBuilder.clientHomeScreen(
     onOpenNotifications: () -> Unit,
     onEmergency: () -> Unit,
     onOpenDebts: () -> Unit,
-    onOpenProvider: (branchId: String, distanceKm: String, categoryId: String?) -> Unit,
+    onOpenProvider: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
     onOpenRequest: (requestId: String) -> Unit,
     onOpenHistory: (requestId: String) -> Unit,
     onOpenPhoto: () -> Unit,

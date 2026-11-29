@@ -45,6 +45,8 @@ import com.fixora.app.core.designsystem.theme.White
 import com.fixora.app.feature.home.domain.ActivePhase
 import com.fixora.app.feature.home.domain.ActiveService
 import com.fixora.app.feature.home.domain.Recommendation
+import com.fixora.app.feature.home.domain.RecentBusiness
+import com.fixora.app.feature.history.ui.historyDate
 import com.fixora.app.feature.map.ui.serviceIcon
 import com.fixora.app.feature.payment.domain.MoneyRules
 import java.util.Locale
@@ -228,6 +230,86 @@ private fun RecommendationCard(item: Recommendation, onClick: () -> Unit) {
     }
 }
 
+// --- Últimos negocios -------------------------------------------------------------------------
+
+/**
+ * Los negocios a los que ya les pidió servicio (ANDROID-47), para volver a pedirles: abre su ficha
+ * con el último servicio que les pidió. Si no hay ninguno, no aparece.
+ */
+@Composable
+fun RecentBusinessesSection(
+    onOpenProvider: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: RecentBusinessesViewModel = hiltViewModel(),
+) {
+    val items by viewModel.items.collectAsState()
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
+    RecentBusinessesContent(items, onOpen = { onOpenProvider(it.branchId, null, it.categoryId) }, modifier = modifier)
+}
+
+@Composable
+private fun RecentBusinessesContent(items: List<RecentBusiness>, onOpen: (RecentBusiness) -> Unit, modifier: Modifier = Modifier) {
+    if (items.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.recent_businesses_title),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = Navy900,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            items.forEach { item -> RecentBusinessCard(item, onClick = { onOpen(item) }) }
+        }
+    }
+}
+
+@Composable
+private fun RecentBusinessCard(item: RecentBusiness, onClick: () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .width(180.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(White)
+            .border(1.dp, Mist200, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(14.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(34.dp)
+                .background(Orange500.copy(alpha = 0.12f), CircleShape),
+        ) {
+            Icon(painterResource(serviceIcon("", item.categoryName)), contentDescription = null, tint = Orange500, modifier = Modifier.size(18.dp))
+        }
+        Text(
+            item.name,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            color = Navy900,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            listOfNotNull(item.categoryName.ifBlank { null }, item.lastAt?.let(::historyDate)).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = Slate500,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            stringResource(R.string.recent_businesses_again),
+            style = MaterialTheme.typography.labelLarge,
+            color = Navy900,
+        )
+    }
+}
+
 private fun formatKm(value: Double): String = String.format(Locale.US, "%.1f", value)
 
 @Preview(widthDp = 390)
@@ -247,6 +329,13 @@ private fun HomeExtrasPreview() {
                     ),
                 ),
                 onOpenProvider = { _, _, _ -> },
+            )
+            RecentBusinessesContent(
+                listOf(
+                    RecentBusiness("2", "Plomería Prueba", "1", "Plomería", java.time.Instant.parse("2026-11-20T18:00:00Z"), 3),
+                    RecentBusiness("5", "Luz Total", "2", "Electricidad", java.time.Instant.parse("2026-10-02T18:00:00Z"), 1),
+                ),
+                onOpen = {},
             )
         }
     }
