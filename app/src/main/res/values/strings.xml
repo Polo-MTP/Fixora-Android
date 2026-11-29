@@ -1085,4 +1085,41 @@
     <string name="tab_business">Mi negocio</string>
     <string name="business_shortcuts">Accesos</string>
     <string name="business_reviews">Reseñas</string>
+
+    <!-- Gestión de empleados (ANDROID-35) -->
+    <string name="employees_title">Empleados</string>
+    <string name="employees_entry_subtitle">Altas, bajas y cambios de sucursal</string>
+    <string name="employees_add">Dar de alta</string>
+    <string name="employees_no_branches">Esta cuenta no administra sucursales.</string>
+    <string name="employees_empty">Esta sucursal no tiene empleados activos.</string>
+    <string name="employees_you">Tú</string>
+    <string name="employees_role_employee">Técnico</string>
+    <string name="employees_role_manager">Gerente</string>
+    <string name="employees_role_owner">Dueño</string>
+    <string name="employees_move">Cambiar de sucursal</string>
+    <string name="employees_deactivate">Dar de baja</string>
+    <string name="employees_cancel">Cancelar</string>
+    <string name="employees_deactivate_title">¿Dar de baja a %1$s?</string>
+    <string name="employees_deactivate_message">Ya no podrá iniciar sesión ni recibir solicitudes. Su historial se conserva. Si tiene servicios abiertos, primero deben terminar.</string>
+    <string name="employees_deactivate_confirm">Dar de baja</string>
+    <string name="employees_move_title">¿A qué sucursal pasa %1$s?</string>
+    <string name="employees_move_hint">Quedará fuera de línea hasta que vuelva a ponerse en línea desde la nueva sucursal.</string>
+    <string name="employees_move_confirm">Cambiar</string>
+    <string name="employees_notice_added">%1$s ya puede iniciar sesión con su correo.</string>
+    <string name="employees_notice_removed">%1$s quedó dado de baja.</string>
+    <string name="employees_notice_moved">%1$s ahora atiende en %2$s.</string>
+    <string name="employees_add_title">Dar de alta a un empleado</string>
+    <string name="employees_add_hint">Atenderá en %1$s. Comparte con él su correo y contraseña para que entre a la app.</string>
+    <string name="employees_field_name">Nombre</string>
+    <string name="employees_field_lastname_p">Apellido paterno</string>
+    <string name="employees_field_lastname_m">Apellido materno (opcional)</string>
+    <string name="employees_field_phone">Teléfono (opcional)</string>
+    <string name="employees_field_email">Correo</string>
+    <string name="employees_field_password">Contraseña</string>
+    <string name="employees_field_password_placeholder">Al menos %1$d caracteres</string>
+    <string name="employees_add_save">Dar de alta</string>
+    <string name="employees_error_required">Este campo es obligatorio.</string>
+    <string name="employees_error_phone">El teléfono debe tener 10 dígitos.</string>
+    <string name="employees_error_email">Escribe un correo válido.</string>
+    <string name="employees_error_password">La contraseña debe tener al menos %1$d caracteres.</string>
 </resources>

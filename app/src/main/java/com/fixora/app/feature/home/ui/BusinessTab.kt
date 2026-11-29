@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.theme.Navy900
 import com.fixora.app.feature.agenda.ui.AgendaHomeCard
+import com.fixora.app.feature.employees.ui.EmployeesEntry
 import com.fixora.app.feature.home.ui.components.TabTitle
 import com.fixora.app.feature.income.ui.IncomeHomeCard
 import com.fixora.app.feature.payment.ui.history.PaymentHistoryEntry
@@ -31,6 +32,7 @@ fun BusinessTab(
     onOpenAgenda: () -> Unit,
     onOpenIncome: () -> Unit,
     onOpenPayments: () -> Unit,
+    onOpenEmployees: () -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -48,6 +50,8 @@ fun BusinessTab(
             // Solo la ven el dueño y el gerente.
             IncomeHomeCard(onOpen = onOpenIncome)
             PaymentHistoryEntry(asProvider = true, onOpen = onOpenPayments)
+            // Altas, bajas y cambios de sucursal (ANDROID-35); solo el dueño y el gerente.
+            EmployeesEntry(onOpen = onOpenEmployees)
         }
 
         SectionTitle(stringResource(R.string.business_reviews))
