@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -84,6 +85,7 @@ import com.fixora.app.core.designsystem.theme.White
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
 import com.fixora.app.feature.availability.location.Coordinates
 import com.fixora.app.feature.availability.location.FusedLocationSource
+import com.fixora.app.feature.map.domain.Availability
 import com.fixora.app.feature.map.domain.MapFilters
 import com.fixora.app.feature.map.domain.MapProvider
 import com.fixora.app.feature.map.domain.MapRules
@@ -435,12 +437,37 @@ private fun CountSummary(state: MapUiState) {
     val title = if (state.filters.availableNow) R.plurals.map_providers_available else R.plurals.map_providers_nearby
     Text(pluralStringResource(title, count, count), style = MaterialTheme.typography.titleLarge, color = Navy900)
     Text(stringResource(R.string.map_providers_hint), style = MaterialTheme.typography.bodyMedium, color = Slate500)
+    MarkerLegend()
     if (state.total > state.providers.size && state.query.isBlank()) {
         Text(
             text = stringResource(R.string.map_providers_limited, state.providers.size, state.total),
             style = MaterialTheme.typography.labelSmall,
             color = Slate500,
         )
+    }
+}
+
+/**
+ * Qué significa el color de los marcadores (ANDROID-46): el naranja es técnico independiente, no
+ * «disponible»; si está disponible se ve en la tarjeta al tocarlo.
+ */
+@Composable
+private fun MarkerLegend() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.padding(top = 2.dp),
+    ) {
+        LegendItem(Navy900, stringResource(R.string.map_legend_company))
+        LegendItem(Orange500, stringResource(R.string.map_legend_independent))
+    }
+}
+
+@Composable
+private fun LegendItem(color: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(12.dp).background(color, CircleShape).border(1.5.dp, White, CircleShape))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = Slate500)
     }
 }
 
@@ -491,12 +518,13 @@ private fun ProviderSummary(provider: MapProvider, category: ServiceCategory?, o
             )
         }
         InfoTag {
-            Box(Modifier.size(8.dp).background(if (provider.openNow) SuccessGreen else Slate500, CircleShape))
-            Text(
-                text = stringResource(if (provider.openNow) R.string.map_provider_open else R.string.map_provider_closed),
-                style = MaterialTheme.typography.labelLarge,
-                color = Navy900,
-            )
+            val (color, text) = when (provider.availability) {
+                Availability.AvailableNow -> SuccessGreen to R.string.map_provider_available_now
+                Availability.OpenOffline -> Orange500 to R.string.map_provider_open_offline
+                Availability.Closed -> Slate500 to R.string.map_provider_closed
+            }
+            Box(Modifier.size(8.dp).background(color, CircleShape))
+            Text(text = stringResource(text), style = MaterialTheme.typography.labelLarge, color = Navy900)
         }
         if (category != null && provider.basePrice != null) {
             InfoTag {
