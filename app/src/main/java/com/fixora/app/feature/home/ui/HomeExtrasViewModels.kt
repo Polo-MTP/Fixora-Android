@@ -7,6 +7,10 @@ import com.fixora.app.feature.home.data.ClientOriginSource
 import com.fixora.app.feature.home.data.HomeExtrasRepository
 import com.fixora.app.feature.home.domain.ActiveService
 import com.fixora.app.feature.home.domain.Recommendation
+import com.fixora.app.feature.home.domain.RecentBusiness
+import com.fixora.app.feature.home.domain.RecentBusinessRules
+import com.fixora.app.feature.history.data.HistoryRepository
+import com.fixora.app.feature.history.domain.HistoryFilter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,6 +76,35 @@ class RecommendationsViewModel @Inject constructor(
             when (val result = repository.recommendations(from)) {
                 is ApiResult.Success -> _uiState.value = RecommendationsUiState(items = result.data)
                 // Con recomendaciones en pantalla, un fallo no las quita; sin ellas, la sección no aparece.
+                is ApiResult.Failure -> Unit
+            }
+        }
+    }
+}
+
+/**
+ * Los últimos negocios a los que el cliente les pidió servicio (ANDROID-47). Salen de la primera
+ * página de su historial; si falla, la sección no aparece y el inicio sigue igual.
+ */
+@HiltViewModel
+class RecentBusinessesViewModel @Inject constructor(
+    private val history: HistoryRepository,
+) : ViewModel() {
+    private val _items = MutableStateFlow<List<RecentBusiness>>(emptyList())
+    val items: StateFlow<List<RecentBusiness>> = _items.asStateFlow()
+
+    private var job: Job? = null
+
+    init {
+        refresh()
+    }
+
+    /** Al volver al inicio: pudo terminar o pedirse otro servicio. */
+    fun refresh() {
+        if (job?.isActive == true) return
+        job = viewModelScope.launch {
+            when (val result = history.list(HistoryFilter.All, page = 1)) {
+                is ApiResult.Success -> _items.value = RecentBusinessRules.from(result.data.items)
                 is ApiResult.Failure -> Unit
             }
         }

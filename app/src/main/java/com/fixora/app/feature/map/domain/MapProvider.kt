@@ -22,7 +22,17 @@ data class MapProvider(
     /** Precio base del servicio elegido; null en la búsqueda general o si no lo tiene. */
     val basePrice: String?,
     val openNow: Boolean,
+    /** Hay al menos un técnico de la sucursal en línea ahora (API-61). */
+    val onlineNow: Boolean = false,
 ) {
+    /** Lo que se muestra en la tarjeta: disponible, abierto sin técnicos conectados o cerrado. */
+    val availability: Availability
+        get() = when {
+            !openNow -> Availability.Closed
+            onlineNow -> Availability.AvailableNow
+            else -> Availability.OpenOffline
+        }
+
     /** Dos letras para el marcador: las iniciales del negocio o, si es una palabra, sus dos primeras. */
     val initials: String
         get() {
@@ -36,6 +46,9 @@ data class MapProvider(
         return needle.isEmpty() || name.normalized().contains(needle) || businessName.normalized().contains(needle)
     }
 }
+
+/** Disponibilidad de una sucursal en el mapa (ANDROID-46). */
+enum class Availability { AvailableNow, OpenOffline, Closed }
 
 /** Servicio del catálogo (Plomería, Electricidad...). */
 data class ServiceCategory(val id: String, val name: String, val slug: String) {

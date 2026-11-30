@@ -177,6 +177,10 @@ fun FixoraNavHost(
             onOpenReports = { navController.navigate(ReportsRoute) },
             onOpenPayments = { navController.navigate(PaymentHistoryRoute(asProvider = true)) },
             onOpenEmployees = { navController.navigate(EmployeesRoute) },
+            // Las solicitudes por responder se abren donde se aceptan o rechazan.
+            onOpenRequest = { requestId, needsResponse ->
+                navController.navigate(if (needsResponse) IncomingRequestRoute(requestId) else ServiceRequestRoute(requestId))
+            },
             onOpenPhoto = { navController.navigate(TechnicianPhotoRoute) },
             onOpenVehicle = { navController.navigate(VehicleRoute) },
             onOpenPortfolio = { navController.navigate(PortfolioRoute) },

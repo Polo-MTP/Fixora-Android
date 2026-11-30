@@ -56,7 +56,7 @@ class RemoteMapRepositoryTest {
             """{"success":true,"message":"ok","pagination":{"page":1,"limit":50,"total":72,"total_pages":2},
             "data":[{"id":"2","name":"Matriz","business_name":"Plomería Prueba","supplier_type":"independiente",
             "logo_url":null,"latitude":19.4326,"longitude":-99.1332,"distance_km":0.4,"rating_avg":4.5,
-            "reviews_count":3,"base_price":"250.00","open_now":true}]}""",
+            "reviews_count":3,"base_price":"250.00","open_now":true,"online_now":true}]}""",
         )
 
         val result = (repository.search(
@@ -82,6 +82,7 @@ class RemoteMapRepositoryTest {
         assertEquals(Coordinates(19.4326, -99.1332), provider.position)
         assertEquals("250.00", provider.basePrice)
         assertEquals(3, provider.reviewsCount)
+        assertTrue(provider.onlineNow)
     }
 
     @Test
