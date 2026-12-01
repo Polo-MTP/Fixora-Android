@@ -12,7 +12,8 @@ import kotlinx.serialization.json.Json
 
 /** Proveedores cercanos y servicios para el mapa (ANDROID-10). Interfaz para probar sin red. */
 interface MapRepository {
-    suspend fun search(center: Coordinates, filters: MapFilters, categoryId: String?): ApiResult<MapSearchResult>
+    /** [name]: parte del nombre del negocio (ANDROID-56); la API busca entonces hasta 50 km. */
+    suspend fun search(center: Coordinates, filters: MapFilters, categoryId: String?, name: String? = null): ApiResult<MapSearchResult>
 
     suspend fun categories(): ApiResult<List<ServiceCategory>>
 }
@@ -22,7 +23,7 @@ class RemoteMapRepository(
     private val json: Json,
 ) : MapRepository {
 
-    override suspend fun search(center: Coordinates, filters: MapFilters, categoryId: String?) = safeApiCall(json) {
+    override suspend fun search(center: Coordinates, filters: MapFilters, categoryId: String?, name: String?) = safeApiCall(json) {
         val response = api.searchBranches(
             latitude = center.latitude,
             longitude = center.longitude,
@@ -31,6 +32,7 @@ class RemoteMapRepository(
             availableNow = true.takeIf { filters.availableNow },
             minRating = filters.minRating,
             maxPrice = filters.maxPrice,
+            name = name?.trim()?.takeIf { it.isNotEmpty() },
             // En el mapa importan los más cercanos: si hay más de 50, se quedan fuera los lejanos.
             sort = "distancia",
             limit = MapRules.MAX_RESULTS,
