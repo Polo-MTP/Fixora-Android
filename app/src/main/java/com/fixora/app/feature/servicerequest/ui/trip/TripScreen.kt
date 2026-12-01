@@ -184,6 +184,7 @@ fun TripScreen(
             onProposeAdjustment = viewModel::openAdjustment,
             onCancel = viewModel::openCancel,
             onAdvance = { if (state.nextStep == TripStep.Finish) confirmingFinish = true else viewModel.advance() },
+            onSimulate = viewModel::simulateTrip,
             onEnableLocation = { permissionLauncher.launch(FusedLocationSource.LOCATION_PERMISSIONS) },
             onOpenSettings = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
@@ -267,6 +268,7 @@ private fun TripNavigation(
     onProposeAdjustment: () -> Unit,
     onCancel: () -> Unit,
     onAdvance: () -> Unit,
+    onSimulate: () -> Unit = {},
     onEnableLocation: () -> Unit,
     onOpenSettings: () -> Unit,
     onOtherApp: () -> Unit,
@@ -368,6 +370,14 @@ private fun TripNavigation(
             if (state.needsLocation) LocationNotice(state.locationDenied, onEnableLocation, onOpenSettings)
             if (state.nextStep == TripStep.Start || state.nextStep == TripStep.Arrive) {
                 OtherAppButton(enabled = request.position != null, onClick = onOtherApp)
+            }
+            // ANDROID-62: solo en la variante dev, para probar el seguimiento sin manejar.
+            if (SHOW_TRIP_SIMULATOR && state.nextStep == TripStep.Arrive) {
+                OutlineActionButton(
+                    text = stringResource(if (state.isSimulating) R.string.trip_simulating else R.string.trip_simulate),
+                    onClick = onSimulate,
+                    enabled = !state.isSimulating,
+                )
             }
             if (state.noPosition) Text(stringResource(R.string.trip_no_position), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
             state.actionError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
@@ -838,3 +848,7 @@ private fun formatDuration(duration: Duration): String {
     val minutes = duration.toMinutes().coerceAtLeast(1)
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }
+
+/** El simulador del recorrido solo existe en la API de pruebas (API-73), así que solo se ofrece en dev. */
+private val SHOW_TRIP_SIMULATOR = BuildConfig.FLAVOR == "dev"
+

@@ -44,6 +44,9 @@ interface TripRepository {
 
     /** El técnico cancela ya aceptada: el motivo es obligatorio y la evidencia, opcional. */
     suspend fun cancel(id: String, reason: String, evidenceKeys: List<String>): ApiResult<Unit>
+
+    /** Solo en la variante dev (ANDROID-62): la API mueve al técnico por la ruta. */
+    suspend fun simulateTrip(id: String): ApiResult<Unit> = ApiResult.Success(Unit)
 }
 
 class RemoteTripRepository(
@@ -67,6 +70,8 @@ class RemoteTripRepository(
     override suspend fun cancel(id: String, reason: String, evidenceKeys: List<String>) = safeApiCall(json) {
         api.cancel(id, CancelRequest(reason = reason, evidenceKeys = evidenceKeys.takeIf { it.isNotEmpty() }))
     }
+
+    override suspend fun simulateTrip(id: String) = safeApiCall(json) { api.simulateTrip(id) }
 }
 
 /** Posición del técnico y ruta; la usan el técnico (ANDROID-20) y el cliente (ANDROID-22). */

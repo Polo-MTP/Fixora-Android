@@ -94,6 +94,12 @@ class TripViewModelTest {
             if (name in failingUploads) return ApiResult.Failure(ApiError.NoConnection)
             return ApiResult.Success("evidences/7/$name")
         }
+        var simulations = 0
+        var simulateError: ApiError? = null
+        override suspend fun simulateTrip(id: String): ApiResult<Unit> {
+            simulations++
+            return simulateError?.let { ApiResult.Failure(it) } ?: ApiResult.Success(Unit)
+        }
         override suspend fun cancel(id: String, reason: String, evidenceKeys: List<String>): ApiResult<Unit> {
             cancels += reason to evidenceKeys
             cancelError?.let { return ApiResult.Failure(it) }
@@ -569,4 +575,35 @@ class TripViewModelTest {
         assertTrue(state.canceled)
         assertFalse(state.endedElsewhere)
     }
+
+    @Test
+    fun simulatingStopsTheRealLocationAndAsksTheApi() {
+        create(RequestStatus.OnTheWay)
+        assertEquals(listOf("15"), trip.started)
+
+        viewModel.simulateTrip()
+        scheduler.runCurrent()
+
+        assertEquals(1, repository.simulations)
+        assertEquals(1, trip.stopped)
+        assertTrue(state.isSimulating)
+        // Al volver a la pantalla no se reanuda el envío real mientras se simula.
+        viewModel.onResume()
+        scheduler.runCurrent()
+        assertEquals(listOf("15"), trip.started)
+    }
+
+    @Test
+    fun ifTheSimulationFailsItSaysWhyAndSharesTheRealLocationAgain() {
+        create(RequestStatus.OnTheWay)
+        repository.simulateError = ApiError.Http(404, "ROUTE_NOT_FOUND", "No existe.")
+
+        viewModel.simulateTrip()
+        scheduler.runCurrent()
+
+        assertFalse(state.isSimulating)
+        assertEquals("ROUTE_NOT_FOUND", (state.actionError as ApiError.Http).code)
+        assertEquals(listOf("15", "15"), trip.started)
+    }
 }
+

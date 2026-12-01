@@ -32,6 +32,10 @@ interface ServiceRequestApi {
     @POST("service-requests/{id}/status")
     suspend fun changeStatus(@Path("id") id: String, @Body body: StatusChangeRequest)
 
+    /** Solo existe fuera de producción (API-73): la API mueve al técnico por la ruta. */
+    @POST("dev/service-requests/{id}/simulate-trip")
+    suspend fun simulateTrip(@Path("id") id: String, @Body body: SimulateTripRequest = SimulateTripRequest())
+
     /** Última posición del técnico y la ruta con su tiempo de llegada; solo mientras va en camino. */
     @GET("service-requests/{id}/tracking")
     suspend fun tracking(@Path("id") id: String): DataResponse<TrackingDto>
@@ -204,3 +208,11 @@ data class AttachmentDto(
     @SerialName("file_key") val fileKey: String = "",
     val url: String = "",
 )
+
+/** Lo que pide el simulador del recorrido (API-73); con lo de fábrica sale a ~2 km, 40 pasos de 4 s. */
+@Serializable
+data class SimulateTripRequest(
+    val steps: Int = 40,
+    @SerialName("interval_seconds") val intervalSeconds: Int = 4,
+)
+
