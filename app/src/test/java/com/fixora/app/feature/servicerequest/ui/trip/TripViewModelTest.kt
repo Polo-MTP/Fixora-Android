@@ -57,6 +57,8 @@ class TripViewModelTest {
         var adjustments = emptyList<PriceAdjustment>()
         var payments = emptyList<Payment>()
         var summary: PaymentSummary? = null
+        var canceledBy: String? = null
+        var canceledReason: String? = null
         override suspend fun request(id: String) = ApiResult.Success(
             ServiceRequest(
                 id = id, status = status, isEmergency = false, description = "Fuga", categoryName = "Plomería",
@@ -64,6 +66,7 @@ class TripViewModelTest {
                 basePrice = "300.00", photoUrls = emptyList(), createdAt = null, expiresAt = null, scheduledAt = null,
                 technicianName = "juan", street = "Av. Morelos 845", agreedPrice = "300.00",
                 adjustments = adjustments, payments = payments, paymentSummary = summary,
+                canceledBy = canceledBy, canceledReason = canceledReason,
             ),
         ).also { requestCalls++ }
         override suspend fun tracking(id: String): ApiResult<TripTracking> {
@@ -504,5 +507,66 @@ class TripViewModelTest {
         assertTrue(state.cancelForm.error is ApiError.Http)
         assertTrue(repository.requestCalls > loadsBefore)
         assertEquals(RequestStatus.Canceled, state.request?.status)
+    }
+
+    @Test
+    fun onTheWayNoticesWhenTheClientCancels() {
+        create(RequestStatus.OnTheWay)
+        assertEquals(listOf("15"), trip.started)
+
+        repository.status = RequestStatus.Canceled
+        repository.canceledBy = "cliente"
+        repository.canceledReason = "Ya lo arregló un familiar"
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+
+        assertTrue(state.endedElsewhere)
+        assertTrue(state.canceledByClient)
+        assertNull(state.nextStep)
+        assertEquals(1, trip.stopped)
+        // Ya no hay nada que vigilar.
+        val calls = repository.requestCalls
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS * 3)
+        scheduler.runCurrent()
+        assertEquals(calls, repository.requestCalls)
+    }
+
+    @Test
+    fun beforeLeavingItAlsoNoticesTheCancellation() {
+        create(RequestStatus.Accepted)
+        assertEquals(TripStep.Start, state.nextStep)
+
+        repository.status = RequestStatus.Canceled
+        repository.canceledBy = "cliente"
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+
+        assertTrue(state.canceledByClient)
+        assertNull(state.nextStep)
+    }
+
+    @Test
+    fun comingBackToTheScreenReloadsTheRequest() {
+        create(RequestStatus.Scheduled)
+        repository.status = RequestStatus.Canceled
+        repository.canceledBy = "sistema"
+
+        viewModel.onResume()
+        scheduler.runCurrent()
+
+        assertTrue(state.endedElsewhere)
+        assertFalse(state.canceledByClient)
+    }
+
+    @Test
+    fun cancelingItselfIsNotShownAsEndedElsewhere() {
+        create(RequestStatus.OnTheWay)
+        viewModel.openCancel()
+        viewModel.onCancelReasonChange("Se ponchó una llanta")
+        viewModel.confirmCancel()
+        scheduler.runCurrent()
+
+        assertTrue(state.canceled)
+        assertFalse(state.endedElsewhere)
     }
 }

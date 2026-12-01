@@ -732,6 +732,11 @@
     <string name="trip_cancel_penalty_title">Sin evidencia puede haber una penalización</string>
     <string name="trip_cancel_penalty_text">Si no puedes atender por algo ajeno a ti, como una falla del vehículo o un accidente, adjunta una foto o un archivo que lo muestre.</string>
     <string name="trip_cancel_confirm">Cancelar servicio</string>
+    <string name="trip_ended_client_title">El cliente canceló el servicio</string>
+    <string name="trip_ended_title">Este servicio ya no está activo</string>
+    <string name="trip_ended_reason">Motivo: %1$s</string>
+    <string name="trip_ended_text">Ya no necesitas ir al domicilio. Dejamos de compartir tu ubicación.</string>
+    <string name="trip_ended_back">Volver</string>
     <string name="trip_cancel_done">Cancelaste el servicio. Se le avisó al cliente.</string>
     <string name="trip_summary_title">Servicio finalizado</string>
     <string name="trip_summary_subtitle">Solicitud #%1$s</string>
