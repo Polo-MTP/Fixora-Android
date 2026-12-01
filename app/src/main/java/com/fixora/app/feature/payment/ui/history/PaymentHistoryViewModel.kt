@@ -32,7 +32,13 @@ data class PaymentHistoryUiState(
     /** Se llegó al tope de páginas y puede haber pagos más viejos del periodo que no se sumaron. */
     val truncated: Boolean = false,
     val debts: Debts? = null,
-)
+    /** Cuántos pagos del periodo se muestran (ANDROID-57). */
+    val visibleCount: Int = PaymentHistoryRules.ROWS_STEP,
+    val isLoadingMore: Boolean = false,
+) {
+    val visiblePayments: List<PaymentRecord> get() = payments.take(visibleCount)
+    val canShowMore: Boolean get() = payments.size > visibleCount || truncated
+}
 
 /**
  * Historial de pagos y adeudos (ANDROID-28), en ambas apps: el cliente ve lo que pagó y el
@@ -54,6 +60,8 @@ class PaymentHistoryViewModel @Inject constructor(
     private var loaded: List<PaymentRecord> = emptyList()
     private var pagesLoaded = 0
     private var hasMore = true
+    /** Tope de páginas; «Ver más» lo sube cuando ya se mostró todo lo cargado. */
+    private var maxPages = PaymentHistoryRules.MAX_PAGES
     private var job: Job? = null
 
     init {
@@ -67,7 +75,7 @@ class PaymentHistoryViewModel @Inject constructor(
 
     fun selectPeriod(period: PaymentPeriod) {
         if (period == _uiState.value.period) return
-        _uiState.update { it.copy(period = period) }
+        _uiState.update { it.copy(period = period, visibleCount = PaymentHistoryRules.ROWS_STEP) }
         job?.cancel()
         job = viewModelScope.launch { fillPeriod(showLoading = true) }
     }
@@ -79,19 +87,40 @@ class PaymentHistoryViewModel @Inject constructor(
             loaded = emptyList()
             pagesLoaded = 0
             hasMore = true
+            maxPages = PaymentHistoryRules.MAX_PAGES
             // Los adeudos van aparte; si fallan, el historial se muestra igual.
             (payments.debts() as? ApiResult.Success)?.let { result -> _uiState.update { it.copy(debts = result.data) } }
             fillPeriod(showLoading = showLoading)
         }
     }
 
+    /**
+     * «Ver más» (ANDROID-57): muestra los siguientes de lo ya cargado; si ya se veía todo y quedaron
+     * pagos más viejos del periodo sin pedir, pide más páginas y los suma al resumen.
+     */
+    fun showMore() {
+        val state = _uiState.value
+        if (state.isLoadingMore || job?.isActive == true) return
+        if (state.payments.size > state.visibleCount) {
+            _uiState.update { it.copy(visibleCount = it.visibleCount + PaymentHistoryRules.ROWS_STEP) }
+            return
+        }
+        if (!state.truncated) return
+        maxPages += PaymentHistoryRules.MAX_PAGES
+        _uiState.update { it.copy(isLoadingMore = true) }
+        job = viewModelScope.launch {
+            fillPeriod(showLoading = false)
+            _uiState.update { it.copy(isLoadingMore = false, visibleCount = it.visibleCount + PaymentHistoryRules.ROWS_STEP) }
+        }
+    }
+
     /** Pide páginas hasta cubrir el inicio del periodo y actualiza la lista y el resumen. */
     private suspend fun fillPeriod(showLoading: Boolean) {
         val range = PaymentHistoryRules.range(_uiState.value.period, today(), zone())
-        if (showLoading && PaymentHistoryRules.needsMore(loaded, hasMore, pagesLoaded, range.first)) {
+        if (showLoading && PaymentHistoryRules.needsMore(loaded, hasMore, pagesLoaded, range.first, maxPages)) {
             _uiState.update { it.copy(isLoading = true, error = null) }
         }
-        while (PaymentHistoryRules.needsMore(loaded, hasMore, pagesLoaded, range.first)) {
+        while (PaymentHistoryRules.needsMore(loaded, hasMore, pagesLoaded, range.first, maxPages)) {
             when (val result = history.page(pagesLoaded + 1)) {
                 is ApiResult.Success -> {
                     val known = loaded.map(PaymentRecord::id).toSet()
