@@ -837,6 +837,11 @@
 
     <!-- Chat de la solicitud (ANDROID-23) -->
     <string name="chat_title">Chat</string>
+    <plurals name="chat_fab_unread">
+        <item quantity="one">Chat con el técnico, %1$d mensaje sin leer</item>
+        <item quantity="many">Chat con el técnico, %1$d mensajes sin leer</item>
+        <item quantity="other">Chat con el técnico, %1$d mensajes sin leer</item>
+    </plurals>
     <string name="chat_open_technician">Enviar mensaje al técnico</string>
     <string name="chat_open_client">Enviar mensaje al cliente</string>
     <string name="chat_empty">Todavía no hay mensajes. Escribe para coordinar el servicio.</string>
