@@ -1,6 +1,7 @@
 package com.fixora.app.feature.providerprofile.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -62,4 +63,16 @@ class ProviderProfileRulesTest {
         colony = "", municipality = "", position = null, schedules = emptyList(), services = services.toList(),
         works = emptyList(), certificates = emptyList(),
     )
+
+    @Test
+    fun isOpenFollowsTheScheduleLikeTheApi() {
+        val monday = listOf(DaySchedule(1, "08:00", "18:00"))
+        assertTrue(ScheduleRules.isOpen(true, monday, dayOfWeek = 1, time = "08:00"))
+        assertTrue(ScheduleRules.isOpen(true, monday, dayOfWeek = 1, time = "17:59"))
+        // Al cierre ya está cerrado, igual que en la API.
+        assertFalse(ScheduleRules.isOpen(true, monday, dayOfWeek = 1, time = "18:00"))
+        assertFalse(ScheduleRules.isOpen(true, monday, dayOfWeek = 1, time = "07:59"))
+        assertFalse(ScheduleRules.isOpen(true, monday, dayOfWeek = 2, time = "10:00"))
+        assertFalse(ScheduleRules.isOpen(false, monday, dayOfWeek = 1, time = "10:00"))
+    }
 }

@@ -159,4 +159,24 @@ class EmployeesTest {
         assertEquals(listOf(ownerRow), vm.uiState.value.employees)
         assertEquals(EmployeeNotice.Moved("Juan Pérez", "Norte"), vm.uiState.value.notice)
     }
+
+    @Test
+    fun `el proveedor independiente no ve dar de alta`() {
+        val repository = FakeRepository().apply {
+            branches = listOf(BranchOption("2", "Matriz", canAddEmployees = false))
+            employeesByBranch["2"] = mutableListOf(ownerRow)
+        }
+        val vm = viewModel(repository)
+        assertFalse(vm.uiState.value.canAdd)
+        vm.startAdd()
+        assertNull(vm.uiState.value.adding)
+    }
+
+    @Test
+    fun `una empresa sí da de alta`() {
+        val vm = viewModel(FakeRepository())
+        assertTrue(vm.uiState.value.canAdd)
+        vm.startAdd()
+        assertTrue(vm.uiState.value.adding != null)
+    }
 }

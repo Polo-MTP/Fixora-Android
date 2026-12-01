@@ -42,7 +42,11 @@ interface EmployeesApi {
 }
 
 @Serializable
-data class BranchOptionDto(val id: String, val name: String = "")
+data class BranchOptionDto(
+    val id: String,
+    val name: String = "",
+    @SerialName("can_add_employees") val canAddEmployees: Boolean = true,
+)
 
 @Serializable
 data class EmployeeDto(
@@ -90,7 +94,7 @@ interface EmployeesRepository {
 }
 
 class RemoteEmployeesRepository(private val api: EmployeesApi, private val json: Json) : EmployeesRepository {
-    override suspend fun myBranches() = safeApiCall(json) { api.myBranches().data.map { BranchOption(it.id, it.name) } }
+    override suspend fun myBranches() = safeApiCall(json) { api.myBranches().data.map { BranchOption(it.id, it.name, it.canAddEmployees) } }
 
     override suspend fun employees(branchId: String) = safeApiCall(json) { api.employees(branchId).data.map { it.toDomain() } }
 
