@@ -87,6 +87,8 @@ import com.fixora.app.feature.payment.ui.adjustmentReasonLabel
 import com.fixora.app.feature.payment.ui.paymentMethodLabel
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
+import com.fixora.app.feature.servicerequest.domain.chatOpenAfterCompletion
+import java.time.Instant
 
 internal val EmergencyRed = Color(0xFFD32F2F)
 private val EndedSlate = Color(0xFF475569)
@@ -227,6 +229,7 @@ private fun ClientRequestContent(
                 onResend = onResend,
                 onChooseAnother = onChooseAnother,
                 onHome = onHome,
+                onOpenChat = onOpenChat,
             )
         }
     }
@@ -536,6 +539,7 @@ private fun Actions(
     onResend: () -> Unit,
     onChooseAnother: () -> Unit,
     onHome: () -> Unit,
+    onOpenChat: () -> Unit = {},
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -561,6 +565,10 @@ private fun Actions(
                     SecondaryButton(stringResource(R.string.review_rate_technician), onClick = onRate)
                 } else {
                     FixoraPrimaryButton(text = stringResource(R.string.review_rate_technician), onClick = onRate)
+                }
+                // ANDROID-61: el chat sigue abierto 48 horas después de terminar.
+                if (state.request?.chatOpenAfterCompletion(Instant.now()) == true) {
+                    SecondaryButton(stringResource(R.string.chat_open_technician), onClick = onOpenChat)
                 }
                 SecondaryButton(stringResource(R.string.client_request_home), onClick = onHome)
                 // Algo salió mal con el servicio: reporte, garantía o reclamación (ANDROID-30).
