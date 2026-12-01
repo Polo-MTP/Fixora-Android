@@ -98,7 +98,6 @@ fun ClientHomeTab(
         debts = { DebtsHomeCard(asProvider = false, onOpen = onOpenDebts, modifier = Modifier.padding(bottom = 12.dp)) },
         activeService = { ActiveServiceBanner(onOpen = onOpenRequest, modifier = Modifier.padding(bottom = 12.dp)) },
         recent = { RecentBusinessesSection(onOpenProvider = onOpenProvider, modifier = Modifier.padding(top = 28.dp)) },
-        recommended = { RecommendedSection(onOpenProvider = onOpenProvider, modifier = Modifier.padding(top = 28.dp)) },
     )
 }
 
@@ -115,7 +114,6 @@ private fun ClientHomeContent(
     debts: @Composable () -> Unit = {},
     activeService: @Composable () -> Unit = {},
     recent: @Composable () -> Unit = {},
-    recommended: @Composable () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -157,8 +155,6 @@ private fun ClientHomeContent(
         ServicesSection(state, onCategory, onRetry)
         // Los negocios a los que ya les pidió, para volver a pedirles (ANDROID-47).
         recent()
-        // Negocios y servicios recomendados cerca (ANDROID-36).
-        recommended()
 
         Spacer(Modifier.height(28.dp))
         SectionTitle(stringResource(R.string.client_home_nearby))

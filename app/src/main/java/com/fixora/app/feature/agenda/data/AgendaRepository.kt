@@ -53,7 +53,7 @@ class RemoteAgendaRepository(
 internal fun BlockDraft.toBody(zone: ZoneId) = BlockBody(
     startsAt = start.atZone(zone).toInstant().toString(),
     endsAt = end.atZone(zone).toInstant().toString(),
-    reason = reason.apiValue,
+    note = note.trim().replace(Regex("\\s+"), " "),
 )
 
 @Module

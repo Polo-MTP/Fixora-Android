@@ -260,4 +260,30 @@ class MapViewModelTest {
             openNow = true,
         )
     }
+
+    @Test
+    fun comingBackSearchesAgainWithoutMovingTheMap() {
+        create()
+        val camera = state.camera
+        viewModel.onCategorySelected("1")
+        repository.providers = listOf(provider("1", "Plomería Centro"))
+        repository.total = 1
+
+        viewModel.refresh()
+
+        assertEquals(Search(Coordinates(20.67, -103.35), MapFilters(), "1"), repository.searches.last())
+        assertEquals(1, state.visibleProviders.size)
+        assertEquals(camera?.id, state.camera?.id)
+    }
+
+    @Test
+    fun aFailedRefreshKeepsWhatWasShown() {
+        create()
+        repository.error = ApiError.NoConnection
+
+        viewModel.refresh()
+
+        assertEquals(2, state.visibleProviders.size)
+        assertNull(state.error)
+    }
 }

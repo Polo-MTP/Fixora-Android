@@ -90,6 +90,12 @@ class MapViewModel @Inject constructor(
         if (location.hasPermission()) locate() else _requestPermission.trySend(Unit)
     }
 
+    /**
+     * Al volver a la pestaña o a la app (ANDROID-52): los negocios abren, cierran y sus técnicos se
+     * conectan; se busca otra vez con lo mismo, sin mover el mapa ni mostrar la carga.
+     */
+    fun refresh() = search(quiet = true)
+
     fun onCategorySelected(categoryId: String?) {
         if (categoryId == _uiState.value.selectedCategoryId) return
         _uiState.update { it.copy(selectedCategoryId = categoryId) }
@@ -182,12 +188,13 @@ class MapViewModel @Inject constructor(
         _uiState.update { it.copy(camera = CameraRequest(center, MapRules.zoomFor(radiusKm), ++cameraIds)) }
     }
 
-    private fun search() {
+    private fun search(quiet: Boolean = false) {
         val state = _uiState.value
         val origin = state.origin ?: return
+        if (quiet && searchJob?.isActive == true) return
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            if (!quiet) _uiState.update { it.copy(isLoading = true, error = null) }
             when (val result = repository.search(origin, state.filters, state.selectedCategoryId)) {
                 is ApiResult.Success -> _uiState.update { current ->
                     val providers = result.data.providers
@@ -198,7 +205,8 @@ class MapViewModel @Inject constructor(
                         selectedProviderId = current.selectedProviderId?.takeIf { id -> providers.any { it.id == id } },
                     )
                 }
-                is ApiResult.Failure -> _uiState.update { it.copy(isLoading = false, error = result.error) }
+                // Si falla al recargar se queda lo que ya se veía.
+                is ApiResult.Failure -> if (!quiet) _uiState.update { it.copy(isLoading = false, error = result.error) }
             }
         }
     }

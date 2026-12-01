@@ -843,6 +843,11 @@
 
     <!-- Chat de la solicitud (ANDROID-23) -->
     <string name="chat_title">Chat</string>
+    <plurals name="chat_fab_unread">
+        <item quantity="one">Chat con el técnico, %1$d mensaje sin leer</item>
+        <item quantity="many">Chat con el técnico, %1$d mensajes sin leer</item>
+        <item quantity="other">Chat con el técnico, %1$d mensajes sin leer</item>
+    </plurals>
     <string name="chat_open_technician">Enviar mensaje al técnico</string>
     <string name="chat_open_client">Enviar mensaje al cliente</string>
     <string name="chat_empty">Todavía no hay mensajes. Escribe para coordinar el servicio.</string>
@@ -894,6 +899,8 @@
     <string name="agenda_block_sheet_edit">Editar bloqueo</string>
     <string name="agenda_block_sheet_hint">En ese horario no te llegarán citas. Las horas son las de la sucursal.</string>
     <string name="agenda_block_reason">Motivo</string>
+    <string name="agenda_block_reason_placeholder">Ej. Comida, junta, trámite personal</string>
+    <string name="agenda_block_error_note">Escribe el motivo del bloqueo.</string>
     <string name="agenda_block_starts">Desde</string>
     <string name="agenda_block_ends">Hasta</string>
     <string name="agenda_block_save">Guardar</string>
@@ -965,14 +972,8 @@
     <string name="active_service_arrived_named">%1$s llegó a tu domicilio</string>
     <string name="active_service_emergency">Emergencia</string>
     <string name="active_service_more">+%1$d en curso</string>
-    <string name="recommended_title">Recomendados cerca de ti</string>
     <string name="recent_businesses_title">Volver a pedir</string>
     <string name="recent_businesses_again">Pedir de nuevo</string>
-    <string name="recommended_no_origin">Activa la ubicación o agrega una dirección para ver servicios recomendados.</string>
-    <string name="recommended_new">Nuevo</string>
-    <string name="recommended_from_price">Desde %1$s</string>
-    <string name="recommended_online_now">Técnicos en línea</string>
-    <string name="recommended_closed_now">Cerrado ahora</string>
 
     <!-- Historial de servicios del cliente (ANDROID-37) -->
     <string name="history_title">Actividad</string>
