@@ -44,7 +44,8 @@ interface AgendaApi {
 data class BlockBody(
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
-    val reason: String,
+    /** Con el motivo escrito la API ya no pide el de la lista (API-67). */
+    val note: String,
 )
 
 @Serializable
@@ -94,6 +95,7 @@ data class ScheduleBlockDto(
     @SerialName("starts_at") val startsAt: String,
     @SerialName("ends_at") val endsAt: String,
     val reason: String = "",
+    val note: String? = null,
 )
 
 /** Torreón, por si la API no manda la zona de la sucursal o no se reconoce. */
@@ -146,4 +148,5 @@ fun ScheduleBlockDto.toDomain() = ScheduleBlock(
     startsAt = instant(startsAt),
     endsAt = instant(endsAt),
     reason = BlockReason.from(reason),
+    note = note?.trim()?.takeIf { it.isNotEmpty() },
 )

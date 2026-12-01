@@ -893,6 +893,8 @@
     <string name="agenda_block_sheet_edit">Editar bloqueo</string>
     <string name="agenda_block_sheet_hint">En ese horario no te llegarán citas. Las horas son las de la sucursal.</string>
     <string name="agenda_block_reason">Motivo</string>
+    <string name="agenda_block_reason_placeholder">Ej. Comida, junta, trámite personal</string>
+    <string name="agenda_block_error_note">Escribe el motivo del bloqueo.</string>
     <string name="agenda_block_starts">Desde</string>
     <string name="agenda_block_ends">Hasta</string>
     <string name="agenda_block_save">Guardar</string>
