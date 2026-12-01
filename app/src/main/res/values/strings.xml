@@ -959,14 +959,8 @@
     <string name="active_service_arrived_named">%1$s llegó a tu domicilio</string>
     <string name="active_service_emergency">Emergencia</string>
     <string name="active_service_more">+%1$d en curso</string>
-    <string name="recommended_title">Recomendados cerca de ti</string>
     <string name="recent_businesses_title">Volver a pedir</string>
     <string name="recent_businesses_again">Pedir de nuevo</string>
-    <string name="recommended_no_origin">Activa la ubicación o agrega una dirección para ver servicios recomendados.</string>
-    <string name="recommended_new">Nuevo</string>
-    <string name="recommended_from_price">Desde %1$s</string>
-    <string name="recommended_online_now">Técnicos en línea</string>
-    <string name="recommended_closed_now">Cerrado ahora</string>
 
     <!-- Historial de servicios del cliente (ANDROID-37) -->
     <string name="history_title">Actividad</string>
