@@ -1109,6 +1109,7 @@
     <!-- Gestión de empleados (ANDROID-35) -->
     <string name="employees_title">Empleados</string>
     <string name="employees_entry_subtitle">Altas, bajas y cambios de sucursal</string>
+    <string name="employees_independent">Como proveedor independiente atiendes tú mismo, así que no das de alta empleados.</string>
     <string name="employees_add">Dar de alta</string>
     <string name="employees_no_branches">Esta cuenta no administra sucursales.</string>
     <string name="employees_empty">Esta sucursal no tiene empleados activos.</string>

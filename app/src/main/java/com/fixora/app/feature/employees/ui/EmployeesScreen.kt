@@ -137,7 +137,7 @@ private fun EmployeesContent(
     AccountScaffold(
         title = stringResource(R.string.employees_title),
         onBack = onBack,
-        bottomBar = if (state.selectedBranchId != null) {
+        bottomBar = if (state.canAdd) {
             { FixoraPrimaryButton(text = stringResource(R.string.employees_add), onClick = onAdd) }
         } else {
             null
@@ -162,6 +162,9 @@ private fun EmployeesContent(
                     Text(state.branches.first().name, style = MaterialTheme.typography.bodyMedium, color = Slate500)
                 }
                 state.notice?.let { Notice(noticeText(it)) }
+                if (state.selectedBranch?.canAddEmployees == false) {
+                    Text(stringResource(R.string.employees_independent), style = MaterialTheme.typography.bodySmall, color = Slate500)
+                }
                 val employeesError = state.employeesError
                 when {
                     employeesError != null -> LoadErrorNotice(employeesError, onRetry = { state.selectedBranchId?.let(onSelectBranch) })
