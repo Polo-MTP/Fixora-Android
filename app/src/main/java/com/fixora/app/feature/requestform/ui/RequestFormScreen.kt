@@ -226,8 +226,13 @@ private fun RequestFormContent(
                     }
                     Section(stringResource(R.string.request_form_when)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Chip(stringResource(R.string.request_form_when_now), state.whenMode == WhenMode.Now) { onWhenMode(WhenMode.Now) }
+                            Chip(stringResource(R.string.request_form_when_now), state.whenMode == WhenMode.Now, enabled = state.openNow) {
+                                onWhenMode(WhenMode.Now)
+                            }
                             Chip(stringResource(R.string.request_form_when_schedule), state.whenMode == WhenMode.Scheduled) { onWhenMode(WhenMode.Scheduled) }
+                        }
+                        if (!state.openNow) {
+                            Text(stringResource(R.string.request_form_closed_now), style = MaterialTheme.typography.bodySmall, color = Slate500)
                         }
                         if (state.whenMode == WhenMode.Scheduled) Schedule(state, onDay, onSlot, onRetrySlots)
                     }
@@ -372,16 +377,16 @@ private fun Section(title: String, trailing: String? = null, content: @Composabl
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun Chip(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-        color = if (selected) White else Navy900,
+        color = if (selected) White else if (enabled) Navy900 else Slate500.copy(alpha = 0.6f),
         modifier = Modifier
             .clip(CircleShape)
             .background(if (selected) Navy900 else White)
             .border(1.dp, if (selected) Navy900 else Mist200, CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     )
 }

@@ -68,6 +68,9 @@ data class EmployeesUiState(
     val notice: EmployeeNotice? = null,
 ) {
     val selectedBranch: BranchOption? get() = branches.firstOrNull { it.id == selectedBranchId }
+
+    /** El independiente atiende él mismo: no da de alta empleados (ANDROID-51). */
+    val canAdd: Boolean get() = selectedBranch?.canAddEmployees == true
 }
 
 sealed interface EmployeeNotice {
@@ -137,7 +140,10 @@ class EmployeesViewModel @Inject constructor(
 
     // --- Alta --------------------------------------------------------------------------------
 
-    fun startAdd() = _uiState.update { it.copy(adding = AddEmployeeState(), notice = null) }
+    fun startAdd() {
+        if (!_uiState.value.canAdd) return
+        _uiState.update { it.copy(adding = AddEmployeeState(), notice = null) }
+    }
 
     fun dismissAdd() {
         if (_uiState.value.adding?.isSaving == true) return

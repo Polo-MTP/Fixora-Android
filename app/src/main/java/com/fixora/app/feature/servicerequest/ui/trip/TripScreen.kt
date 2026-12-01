@@ -161,6 +161,11 @@ fun TripScreen(
             if (error != null) LoadErrorNotice(error, onRetry = viewModel::retry)
             else CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
         }
+        state.endedElsewhere -> TripEnded(
+            byClient = state.canceledByClient,
+            reason = request.canceledReason,
+            onBack = onBack,
+        )
         request.status == RequestStatus.Completed -> TripSummary(
             state = state,
             request = request,
@@ -602,6 +607,34 @@ private fun LocationNotice(denied: Boolean, onEnable: () -> Unit, onOpenSettings
 }
 
 /** Al finalizar: el cobro (ANDROID-25), lo que se hizo, para quién y cuánto tardó. */
+/** El servicio se canceló o venció mientras el técnico lo tenía abierto (ANDROID-48). */
+@Composable
+private fun TripEnded(byClient: Boolean, reason: String?, onBack: () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Mist50)
+            .padding(24.dp),
+    ) {
+        Text(
+            stringResource(if (byClient) R.string.trip_ended_client_title else R.string.trip_ended_title),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = Navy900,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            reason?.let { stringResource(R.string.trip_ended_reason, it) } ?: stringResource(R.string.trip_ended_text),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Slate500,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        FixoraPrimaryButton(text = stringResource(R.string.trip_ended_back), onClick = onBack)
+    }
+}
+
 @Composable
 private fun TripSummary(
     state: TripUiState,

@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -193,15 +194,26 @@ private fun EmergencyContent(
                         Icon(painterResource(R.drawable.ic_info), contentDescription = null, tint = WarningText, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.emergency_warning), style = MaterialTheme.typography.bodySmall, color = WarningText)
                     }
-                    state.sendError?.let { error ->
-                        Text(error.emergencyMessage(), style = MaterialTheme.typography.bodySmall, color = EmergencyRed)
-                    }
                 }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp, top = 4.dp),
                 ) {
+                    // ANDROID-49: junto al botón, donde se ve aunque el contenido no quepa en pantalla.
+                    state.sendError?.let { error ->
+                        Text(
+                            error.emergencyMessage(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = EmergencyRed,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(EmergencyRed.copy(alpha = 0.08f))
+                                .padding(12.dp),
+                        )
+                    }
                     Button(
                         onClick = onSend,
                         enabled = state.canSend,

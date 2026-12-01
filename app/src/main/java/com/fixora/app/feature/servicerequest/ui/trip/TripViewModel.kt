@@ -86,6 +86,15 @@ data class TripUiState(
     /** El técnico lo canceló: la pantalla avisa y regresa. */
     val canceled: Boolean = false,
 ) {
+    /**
+     * Ya no se puede atender: el cliente lo canceló mientras el técnico tenía la pantalla abierta
+     * (ANDROID-48), o se canceló o venció por otro lado.
+     */
+    val endedElsewhere: Boolean
+        get() = !canceled && request?.status.let { it == RequestStatus.Canceled || it == RequestStatus.Expired }
+
+    val canceledByClient: Boolean get() = endedElsewhere && request?.canceledBy == "cliente"
+
     /** Ya aceptado y sin terminar; antes de aceptar se rechaza, no se cancela. */
     val canCancel: Boolean get() = request?.let { CancelRules.canCancel(it.status) } == true
 
@@ -188,6 +197,8 @@ class TripViewModel @Inject constructor(
 
     /** Al volver a la pantalla (por ejemplo desde los ajustes) se revisa otra vez el permiso. */
     fun onResume() {
+        // Al volver a la pantalla se recarga: mientras no estaba pudo cancelarla el cliente.
+        if (_uiState.value.request != null) load(showLoading = false)
         if (!_uiState.value.needsLocation || !location.hasPermission()) return
         onLocationPermissionResult(true)
     }
@@ -201,6 +212,8 @@ class TripViewModel @Inject constructor(
         when (val result = repository.request(requestId)) {
             is ApiResult.Success -> {
                 _uiState.update { it.copy(isLoading = false, loadError = null, request = result.data) }
+                // Cancelada o vencida: deja de compartir la ubicación aunque el servicio siga activo.
+                if (result.data.status == RequestStatus.Canceled || result.data.status == RequestStatus.Expired) trip.stop()
                 shareTripLocation()
                 if (result.data.status == RequestStatus.OnTheWay) follow() else stopFollowing()
                 if (needsWatching(result.data)) watch() else stopWatching()
@@ -380,11 +393,13 @@ class TripViewModel @Inject constructor(
         _uiState.update { it.copy(cancelForm = it.cancelForm.change()) }
 
     /**
-     * En el domicilio espera que el cliente responda los ajustes, y al terminar, que registre su
-     * pago: mientras tanto se consulta la solicitud para ver la respuesta sin recargar.
+     * Antes de llegar se vigila si el cliente canceló; en el domicilio, que responda los ajustes, y
+     * al terminar, que registre su pago: mientras tanto se consulta la solicitud cada
+     * [WATCH_INTERVAL_MS] para verlo sin recargar.
      */
     private fun needsWatching(request: ServiceRequest): Boolean = when (request.status) {
-        RequestStatus.Arrived -> true
+        // ANDROID-48: antes de llegar también, para ver si el cliente canceló.
+        RequestStatus.Accepted, RequestStatus.Scheduled, RequestStatus.OnTheWay, RequestStatus.Arrived -> true
         RequestStatus.Completed -> request.balanceCents > 0
         else -> false
     }
