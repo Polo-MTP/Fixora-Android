@@ -98,6 +98,7 @@ import com.fixora.app.feature.servicerequest.data.TripStep
 import com.fixora.app.feature.servicerequest.domain.CancelRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
+import com.fixora.app.feature.servicerequest.domain.chatOpenAfterCompletion
 import com.fixora.app.feature.servicerequest.ui.incoming.IncomingRequestViewModel
 import java.io.File
 import java.time.Duration
@@ -172,6 +173,7 @@ fun TripScreen(
             onDone = onBack,
             onRate = onRate,
             onReport = onReport,
+            onOpenChat = onOpenChat,
             onConfirmPayment = viewModel::confirmPayment,
             onRejectPayment = viewModel::openRejectPayment,
         )
@@ -642,6 +644,7 @@ private fun TripSummary(
     onDone: () -> Unit,
     onRate: () -> Unit,
     onReport: () -> Unit,
+    onOpenChat: () -> Unit = {},
     onConfirmPayment: () -> Unit,
     onRejectPayment: () -> Unit,
 ) {
@@ -705,6 +708,14 @@ private fun TripSummary(
             onClick = onRate,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
         )
+        // ANDROID-61: el chat sigue abierto 48 horas después de terminar.
+        if (request.chatOpenAfterCompletion(Instant.now())) {
+            OutlineActionButton(
+                text = stringResource(R.string.chat_open_client),
+                onClick = onOpenChat,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
+            )
+        }
         FixoraTextLink(
             text = stringResource(R.string.report_open),
             onClick = onReport,

@@ -122,3 +122,12 @@ fun parseApiInstant(value: String?): Instant? {
     return runCatching { Instant.parse(value) }.getOrNull()
         ?: runCatching { LocalDateTime.parse(value).toInstant(ZoneOffset.UTC) }.getOrNull()
 }
+
+/** Lo que dura abierto el chat después de terminar el servicio, igual que en la API (API-72). */
+val CHAT_AFTER_COMPLETION: java.time.Duration = java.time.Duration.ofHours(48)
+
+/** ANDROID-61: terminado hace menos de 48 horas, todavía se pueden escribir. */
+fun ServiceRequest.chatOpenAfterCompletion(now: Instant): Boolean =
+    status == RequestStatus.Completed &&
+        completedAt?.let { java.time.Duration.between(it, now) < CHAT_AFTER_COMPLETION } == true
+
