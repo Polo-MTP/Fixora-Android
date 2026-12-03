@@ -52,7 +52,7 @@ class EmergencyTest {
     }
 
     private val categories = object : MapRepository {
-        override suspend fun search(center: Coordinates, filters: MapFilters, categoryId: String?) =
+        override suspend fun search(center: Coordinates, filters: MapFilters, categoryId: String?, name: String?) =
             ApiResult.Success(MapSearchResult(emptyList(), 0))
 
         override suspend fun categories(): ApiResult<List<ServiceCategory>> =
