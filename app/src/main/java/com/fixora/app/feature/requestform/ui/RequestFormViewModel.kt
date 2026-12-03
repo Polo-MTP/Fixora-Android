@@ -11,6 +11,7 @@ import com.fixora.app.feature.account.domain.Address
 import com.fixora.app.feature.providerprofile.data.ProviderProfileRepository
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
+import com.fixora.app.feature.providerprofile.domain.ScheduleRules
 import com.fixora.app.feature.requestform.data.CurrentAddressResolver
 import com.fixora.app.feature.requestform.data.RequestFormRepository
 import com.fixora.app.feature.requestform.data.RequestPhotoReader
@@ -55,6 +56,8 @@ data class RequestFormUiState(
     val isResolvingCurrent: Boolean = false,
     val currentAddressFailed: Boolean = false,
     val whenMode: WhenMode = WhenMode.Now,
+    /** Fuera de su horario solo se puede agendar (ANDROID-50); la API rechaza «lo antes posible». */
+    val openNow: Boolean = true,
     val days: List<LocalDate> = emptyList(),
     val selectedDay: LocalDate? = null,
     val slots: List<TimeSlot> = emptyList(),
@@ -158,6 +161,7 @@ class RequestFormViewModel @Inject constructor(
 
     fun onWhenModeChange(mode: WhenMode) {
         if (mode == _uiState.value.whenMode) return
+        if (mode == WhenMode.Now && !_uiState.value.openNow) return
         if (mode == WhenMode.Scheduled) {
             val first = today()
             _uiState.update {
@@ -219,7 +223,14 @@ class RequestFormViewModel @Inject constructor(
             )
             when (val result = repository.create(draft)) {
                 is ApiResult.Success -> _uiState.update { it.copy(isSending = false, createdRequestId = result.data) }
-                is ApiResult.Failure -> _uiState.update { it.copy(isSending = false, sendError = result.error) }
+                is ApiResult.Failure -> {
+                    _uiState.update { it.copy(isSending = false, sendError = result.error) }
+                    // ANDROID-59: ya tiene un servicio en curso; lo que sí puede es agendar una cita.
+                    if (result.error.isActiveServiceInProgress()) {
+                        onWhenModeChange(WhenMode.Scheduled)
+                        _uiState.update { it.copy(sendError = result.error) }
+                    }
+                }
             }
         }
     }
@@ -232,11 +243,18 @@ class RequestFormViewModel @Inject constructor(
                     val services = result.data.services
                     // El servicio que venía del mapa o, si solo ofrece uno, ese.
                     val serviceId = state.serviceId?.takeIf { id -> services.any { it.id == id } } ?: services.singleOrNull()?.id
-                    state.copy(isLoading = false, provider = result.data, serviceId = serviceId)
+                    state.copy(isLoading = false, provider = result.data, serviceId = serviceId, openNow = isOpenNow(result.data))
                 }
                 is ApiResult.Failure -> _uiState.update { it.copy(isLoading = false, loadError = result.error) }
             }
+            if (!_uiState.value.openNow) onWhenModeChange(WhenMode.Scheduled)
         }
+    }
+
+    private fun isOpenNow(provider: ProviderProfile): Boolean {
+        val here = now().atZone(zone)
+        val time = "%02d:%02d".format(here.hour, here.minute)
+        return ScheduleRules.isOpen(provider.acceptingRequests, provider.schedules, here.dayOfWeek.value % 7, time)
     }
 
     /** Si se agrega una dirección nueva desde aquí, se elige sola al regresar. */
@@ -280,3 +298,10 @@ class RequestFormViewModel @Inject constructor(
         const val KEY_UUID = "clientUuid"
     }
 }
+
+/** La API no deja pedir otra inmediata con una en marcha (API-71). */
+internal fun ApiError.isActiveServiceInProgress(): Boolean =
+    this is ApiError.Http && code == ACTIVE_SERVICE_IN_PROGRESS
+
+internal const val ACTIVE_SERVICE_IN_PROGRESS = "ACTIVE_SERVICE_IN_PROGRESS"
+

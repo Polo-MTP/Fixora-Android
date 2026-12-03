@@ -37,8 +37,11 @@ data class PaymentPeriodSummary(
  * del periodo y hace las cuentas. Los pagos vienen del más reciente al más antiguo.
  */
 object PaymentHistoryRules {
-    /** Para no pedir páginas sin fin si alguien tiene años de pagos. */
+    /** Para no pedir páginas sin fin si alguien tiene años de pagos; «Ver más» sube el tope. */
     const val MAX_PAGES = 10
+
+    /** Cuántos pagos se muestran de inicio y cuántos más con «Ver más» (ANDROID-57). */
+    const val ROWS_STEP = 20
 
     /** Desde (inclusive) y hasta (exclusive), en la zona del teléfono. */
     fun range(period: PaymentPeriod, today: LocalDate, zone: ZoneId): Pair<Instant, Instant> {
@@ -56,8 +59,8 @@ object PaymentHistoryRules {
     }
 
     /** Hace falta otra página: hay más y lo más viejo que se tiene todavía cae dentro del periodo. */
-    fun needsMore(records: List<PaymentRecord>, hasMore: Boolean, pagesLoaded: Int, from: Instant): Boolean {
-        if (!hasMore || pagesLoaded >= MAX_PAGES) return false
+    fun needsMore(records: List<PaymentRecord>, hasMore: Boolean, pagesLoaded: Int, from: Instant, maxPages: Int = MAX_PAGES): Boolean {
+        if (!hasMore || pagesLoaded >= maxPages) return false
         val oldest = records.lastOrNull()?.createdAt ?: return true
         return !oldest.isBefore(from)
     }

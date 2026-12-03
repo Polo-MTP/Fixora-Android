@@ -82,6 +82,9 @@ data class ServiceRequest(
     val adjustments: List<PriceAdjustment> = emptyList(),
     val paymentSummary: PaymentSummary? = null,
     val payments: List<Payment> = emptyList(),
+    /** Quién la canceló: cliente, proveedor o sistema; y su motivo. */
+    val canceledBy: String? = null,
+    val canceledReason: String? = null,
 ) {
     /** El ajuste que espera la respuesta del cliente; la API permite uno a la vez. */
     val pendingAdjustment: PriceAdjustment?

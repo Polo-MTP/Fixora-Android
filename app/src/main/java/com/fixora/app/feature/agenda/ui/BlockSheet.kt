@@ -41,7 +41,7 @@ import com.fixora.app.core.ui.message
 import com.fixora.app.feature.agenda.domain.AgendaRules
 import com.fixora.app.feature.agenda.domain.BlockDraft
 import com.fixora.app.feature.agenda.domain.BlockReason
-import com.fixora.app.feature.payment.ui.ChoiceChip
+import com.fixora.app.feature.auth.ui.components.AuthTextField
 import com.fixora.app.feature.payment.ui.PaymentSheet
 import java.time.Instant
 import java.time.LocalDate
@@ -62,6 +62,7 @@ private enum class Picking { StartDate, StartTime, EndDate, EndTime }
 fun BlockSheet(
     isNew: Boolean,
     initial: BlockDraft,
+    previousReason: BlockReason?,
     zone: ZoneId,
     now: Instant,
     isSaving: Boolean,
@@ -69,13 +70,14 @@ fun BlockSheet(
     onDismiss: () -> Unit,
     onSave: (BlockDraft) -> Unit,
 ) {
-    var reason by rememberSaveable { mutableStateOf(initial.reason) }
+    val previousLabel = previousReason?.let { blockReasonLabel(it) }
+    var note by rememberSaveable { mutableStateOf(initial.note.ifBlank { previousLabel.orEmpty() }) }
     var start by rememberSaveable { mutableStateOf(initial.start) }
     var end by rememberSaveable { mutableStateOf(initial.end) }
     var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
     var showErrors by rememberSaveable { mutableStateOf(false) }
 
-    val draft = BlockDraft(reason, start, end)
+    val draft = BlockDraft(note, start, end)
     val problem = AgendaRules.validate(draft, zone, now)
 
     PaymentSheet(onDismiss = { if (!isSaving) onDismiss() }) {
@@ -86,17 +88,14 @@ fun BlockSheet(
         )
         Text(stringResource(R.string.agenda_block_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = Slate500)
 
-        Text(stringResource(R.string.agenda_block_reason), style = MaterialTheme.typography.labelLarge, color = Navy900)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BlockReason.entries.forEach { option ->
-                ChoiceChip(
-                    text = blockReasonLabel(option),
-                    selected = option == reason,
-                    onClick = { reason = option },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
+        // ANDROID-55: el motivo lo escribe el técnico con sus palabras.
+        AuthTextField(
+            value = note,
+            onValueChange = { note = it.take(AgendaRules.MAX_NOTE) },
+            label = stringResource(R.string.agenda_block_reason),
+            placeholder = stringResource(R.string.agenda_block_reason_placeholder),
+            error = stringResource(R.string.agenda_block_error_note).takeIf { showErrors && note.isBlank() },
+        )
 
         DateTimeRow(
             label = stringResource(R.string.agenda_block_starts),
@@ -111,7 +110,8 @@ fun BlockSheet(
             onPickTime = { picking = Picking.EndTime },
         )
 
-        val localError = problem?.takeIf { showErrors }?.let { problemText(it) }
+        // Sin motivo el aviso ya sale bajo el campo.
+        val localError = problem?.takeIf { showErrors && it != AgendaRules.DraftProblem.NoteMissing }?.let { problemText(it) }
         (localError ?: error?.message())?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = ErrorRed)
         }
@@ -215,6 +215,7 @@ private fun BlockTimePicker(initial: LocalTime, onDismiss: () -> Unit, onConfirm
 @Composable
 private fun problemText(problem: AgendaRules.DraftProblem): String = stringResource(
     when (problem) {
+        AgendaRules.DraftProblem.NoteMissing -> R.string.agenda_block_error_note
         AgendaRules.DraftProblem.EndBeforeStart -> R.string.agenda_block_error_end_before_start
         AgendaRules.DraftProblem.AlreadyOver -> R.string.agenda_block_error_already_over
         AgendaRules.DraftProblem.TooLong -> R.string.agenda_block_error_too_long

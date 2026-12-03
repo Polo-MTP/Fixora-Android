@@ -41,6 +41,8 @@ data class MapUiState(
     val categories: List<ServiceCategory> = emptyList(),
     val selectedCategoryId: String? = null,
     val query: String = "",
+    /** El nombre que se buscó en la API (ANDROID-56); null si se busca alrededor sin nombre. */
+    val nameSearch: String? = null,
     val filters: MapFilters = MapFilters(),
     val providers: List<MapProvider> = emptyList(),
     /** Cuántos hay en el radio, aunque solo se muestren los 50 más cercanos. */
@@ -90,40 +92,61 @@ class MapViewModel @Inject constructor(
         if (location.hasPermission()) locate() else _requestPermission.trySend(Unit)
     }
 
+    /**
+     * Al volver a la pestaña o a la app (ANDROID-52): los negocios abren, cierran y sus técnicos se
+     * conectan; se busca otra vez con lo mismo, sin mover el mapa ni mostrar la carga.
+     */
+    fun refresh() = search(quiet = true)
+
     fun onCategorySelected(categoryId: String?) {
         if (categoryId == _uiState.value.selectedCategoryId) return
         _uiState.update { it.copy(selectedCategoryId = categoryId) }
         search()
     }
 
-    fun onQueryChange(query: String) = _uiState.update { state ->
-        val selected = state.selectedProviderId?.takeIf { id -> state.providers.any { it.id == id && it.matches(query) } }
-        state.copy(query = query, selectedProviderId = selected)
+    fun onQueryChange(query: String) {
+        _uiState.update { state ->
+            val selected = state.selectedProviderId?.takeIf { id -> state.providers.any { it.id == id && it.matches(query) } }
+            state.copy(query = query, selectedProviderId = selected)
+        }
+        // Al borrar el nombre vuelve a buscar alrededor, sin él.
+        if (query.isBlank() && _uiState.value.nameSearch != null) {
+            _uiState.update { it.copy(nameSearch = null) }
+            search()
+        }
     }
 
     /**
      * Al buscar con el teclado: si lo escrito es un servicio (por ejemplo «plomeria»), se elige ese
-     * servicio; si no, se queda como filtro por nombre del negocio.
+     * servicio; si no, se busca en la API por nombre del negocio (ANDROID-56), aunque esté lejos.
      */
     fun onQuerySubmit() {
         val state = _uiState.value
-        val category = state.categories.firstOrNull { it.matches(state.query) } ?: return
-        _uiState.update { it.copy(query = "", selectedCategoryId = category.id) }
+        val category = state.categories.firstOrNull { it.matches(state.query) }
+        if (category != null) {
+            _uiState.update { it.copy(query = "", nameSearch = null, selectedCategoryId = category.id) }
+        } else {
+            val name = state.query.trim().takeIf { it.isNotEmpty() } ?: return
+            _uiState.update { it.copy(nameSearch = name, selectedProviderId = null) }
+        }
         search()
     }
 
     /**
      * Llega desde el Inicio. Un texto que coincide con un servicio elige ese servicio; si no, se
-     * queda como filtro por nombre del negocio sobre todos los servicios.
+     * busca en la API por nombre del negocio, sobre todos los servicios.
      */
     fun onLaunch(launch: MapLaunch) {
         val query = launch.query.trim()
         val state = _uiState.value
         val category = launch.categoryId ?: state.categories.firstOrNull { it.matches(query) }?.id
+        val byCategory = category != null && launch.categoryId == null
         _uiState.update {
             it.copy(
                 selectedCategoryId = category,
-                query = if (category != null && launch.categoryId == null) "" else query,
+                query = if (byCategory) "" else query,
+                // Un nombre que llega del Inicio se busca en la API (ANDROID-56).
+                nameSearch = query.takeIf { name -> !byCategory && name.isNotEmpty() },
                 selectedProviderId = null,
             )
         }
@@ -182,13 +205,14 @@ class MapViewModel @Inject constructor(
         _uiState.update { it.copy(camera = CameraRequest(center, MapRules.zoomFor(radiusKm), ++cameraIds)) }
     }
 
-    private fun search() {
+    private fun search(quiet: Boolean = false) {
         val state = _uiState.value
         val origin = state.origin ?: return
+        if (quiet && searchJob?.isActive == true) return
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
-            when (val result = repository.search(origin, state.filters, state.selectedCategoryId)) {
+            if (!quiet) _uiState.update { it.copy(isLoading = true, error = null) }
+            when (val result = repository.search(origin, state.filters, state.selectedCategoryId, state.nameSearch)) {
                 is ApiResult.Success -> _uiState.update { current ->
                     val providers = result.data.providers
                     current.copy(
@@ -198,7 +222,8 @@ class MapViewModel @Inject constructor(
                         selectedProviderId = current.selectedProviderId?.takeIf { id -> providers.any { it.id == id } },
                     )
                 }
-                is ApiResult.Failure -> _uiState.update { it.copy(isLoading = false, error = result.error) }
+                // Si falla al recargar se queda lo que ya se veía.
+                is ApiResult.Failure -> if (!quiet) _uiState.update { it.copy(isLoading = false, error = result.error) }
             }
         }
     }

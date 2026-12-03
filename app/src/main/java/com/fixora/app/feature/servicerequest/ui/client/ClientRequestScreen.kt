@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fixora.app.R
+import com.fixora.app.feature.chat.ui.ChatFloatingButton
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
 import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.FixoraTheme
@@ -179,6 +180,7 @@ private fun ClientRequestContent(
             onApproveAdjustment = { onRespondAdjustment(true) },
             onRejectAdjustment = { confirmRejectAdjustment = true },
             onReport = onReport,
+            chatButton = { modifier -> ChatFloatingButton(onOpen = onOpenChat, modifier = modifier) },
         )
     } else Column(
         Modifier
@@ -546,12 +548,23 @@ private fun Actions(
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 8.dp),
     ) {
         when (state.phase) {
-            ClientPhase.Waiting -> SecondaryButton(
-                stringResource(R.string.client_request_cancel),
-                onClick = onCancel,
-                loading = state.isCanceling,
-                color = EmergencyRed,
-            )
+            // ANDROID-60: no hace falta quedarse viendo la espera; el inicio muestra en qué va.
+            ClientPhase.Waiting -> {
+                Text(
+                    stringResource(R.string.client_request_waiting_home_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Slate500,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FixoraPrimaryButton(text = stringResource(R.string.client_request_home), onClick = onHome)
+                SecondaryButton(
+                    stringResource(R.string.client_request_cancel),
+                    onClick = onCancel,
+                    loading = state.isCanceling,
+                    color = EmergencyRed,
+                )
+            }
             ClientPhase.Rejected, ClientPhase.Expired -> {
                 if (state.canResend) {
                     FixoraPrimaryButton(text = stringResource(R.string.client_request_resend), onClick = onResend, loading = state.isResending)

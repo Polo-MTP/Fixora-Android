@@ -23,6 +23,9 @@ data class DebtsUiState(
     /** Servicio al que se le acaba de mandar, para avisar que salió. */
     val remindedId: String? = null,
     val reminderError: Pair<String, ApiError>? = null,
+    /** Se piden más con «Ver más» (ANDROID-57). */
+    val isLoadingMore: Boolean = false,
+    val loadMoreError: ApiError? = null,
 )
 
 /**
@@ -47,12 +50,35 @@ class DebtsViewModel @Inject constructor(
     fun refresh(showLoading: Boolean = false) {
         if (showLoading) _uiState.update { it.copy(isLoading = true, loadError = null) }
         viewModelScope.launch {
-            when (val result = repository.debts()) {
-                is ApiResult.Success -> _uiState.update { it.copy(isLoading = false, loadError = null, debts = result.data) }
+            // Al refrescar se vuelve a la primera página: lo de arriba es lo más reciente.
+            when (val result = repository.debtsPage(1)) {
+                is ApiResult.Success -> _uiState.update {
+                    it.copy(isLoading = false, loadError = null, loadMoreError = null, debts = result.data)
+                }
                 is ApiResult.Failure -> _uiState.update {
                     // Con datos ya en pantalla, un fallo al refrescar no los quita.
                     if (it.debts == null) it.copy(isLoading = false, loadError = result.error) else it.copy(isLoading = false)
                 }
+            }
+        }
+    }
+
+    /** «Ver más»: la siguiente página se agrega abajo, sin repetir los que ya están. */
+    fun loadMore() {
+        val current = _uiState.value.debts ?: return
+        if (!current.hasMore || _uiState.value.isLoadingMore) return
+        _uiState.update { it.copy(isLoadingMore = true, loadMoreError = null) }
+        viewModelScope.launch {
+            when (val result = repository.debtsPage(current.page + 1)) {
+                is ApiResult.Success -> _uiState.update { state ->
+                    val shown = state.debts ?: current
+                    val known = shown.debts.map { it.requestId }.toSet()
+                    state.copy(
+                        isLoadingMore = false,
+                        debts = result.data.copy(debts = shown.debts + result.data.debts.filterNot { it.requestId in known }),
+                    )
+                }
+                is ApiResult.Failure -> _uiState.update { it.copy(isLoadingMore = false, loadMoreError = result.error) }
             }
         }
     }

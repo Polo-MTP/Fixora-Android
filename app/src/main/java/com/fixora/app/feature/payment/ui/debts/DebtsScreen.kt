@@ -76,6 +76,7 @@ fun DebtsScreen(
         onRetry = viewModel::retry,
         onOpenRequest = onOpenRequest,
         onRemind = viewModel::remind,
+        onLoadMore = viewModel::loadMore,
     )
 }
 
@@ -87,6 +88,7 @@ private fun DebtsContent(
     onRetry: () -> Unit,
     onOpenRequest: (String) -> Unit,
     onRemind: (String) -> Unit,
+    onLoadMore: () -> Unit = {},
 ) {
     AccountScaffold(
         title = stringResource(if (asProvider) R.string.debts_title_provider else R.string.debts_title_client),
@@ -115,6 +117,11 @@ private fun DebtsContent(
                         onRemind = { onRemind(debt.requestId) },
                     )
                 }
+                // ANDROID-57: los adeudos llegan de 20 en 20.
+                if (debts.hasMore) {
+                    OutlineActionButton(text = stringResource(R.string.history_load_more), onClick = onLoadMore, loading = state.isLoadingMore)
+                }
+                state.loadMoreError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
             }
             error != null -> LoadErrorNotice(error, onRetry = onRetry)
             else -> CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
@@ -147,7 +154,7 @@ private fun TotalCard(debts: Debts, asProvider: Boolean) {
             )
         }
         Text(
-            pluralCount(debts.debts.size),
+            pluralCount(debts.count),
             style = MaterialTheme.typography.labelLarge,
             color = White.copy(alpha = 0.7f),
         )
@@ -292,7 +299,7 @@ fun DebtsHomeCard(
             stringResource(
                 if (asProvider) R.string.debts_home_provider else R.string.debts_home_client,
                 MoneyRules.format(debts.totalDue),
-            ) + " · " + pluralCount(debts.debts.size),
+            ) + " · " + pluralCount(debts.count),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = Navy900,
             modifier = Modifier.weight(1f),
