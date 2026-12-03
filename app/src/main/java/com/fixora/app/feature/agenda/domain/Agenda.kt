@@ -41,13 +41,16 @@ data class Appointment(
     val zone: String?,
 ) : AgendaEntry
 
-/** Un rato bloqueado (vacaciones, personal u ocupado) en el que no se ofrecen horarios. */
+/** Un rato bloqueado en el que no se ofrecen horarios. */
 data class ScheduleBlock(
     val id: String,
     override val employeeId: String?,
     override val startsAt: Instant,
     override val endsAt: Instant,
+    /** El de la lista; los bloqueos de antes de ANDROID-55 solo tienen este. */
     val reason: BlockReason,
+    /** Lo que escribió el técnico (ANDROID-55). */
+    val note: String? = null,
 ) : AgendaEntry
 
 data class OpeningHours(val opens: LocalTime, val closes: LocalTime)
@@ -71,7 +74,8 @@ data class Agenda(
 
 /** Lo que el técnico escribe al bloquear un horario, en la hora de la sucursal. */
 data class BlockDraft(
-    val reason: BlockReason,
+    /** El motivo con sus palabras (ANDROID-55): «Comida», «Junta con proveedores». */
+    val note: String,
     val start: LocalDateTime,
     val end: LocalDateTime,
 )
@@ -83,6 +87,9 @@ object AgendaRules {
     /** Lo mismo que acepta la API (MAX_BLOCK_DAYS). */
     const val MAX_BLOCK_DAYS = 60L
 
+    /** Largo máximo del motivo, como la columna `note` de la API. */
+    const val MAX_NOTE = 80
+
     /** La semana empieza en lunes, como el calendario en México. */
     fun startOf(view: AgendaView, date: LocalDate): LocalDate = when (view) {
         AgendaView.Day -> date
@@ -91,13 +98,14 @@ object AgendaRules {
 
     fun shift(view: AgendaView, from: LocalDate, steps: Long): LocalDate = from.plusDays(view.days * steps)
 
-    enum class DraftProblem { EndBeforeStart, AlreadyOver, TooLong }
+    enum class DraftProblem { NoteMissing, EndBeforeStart, AlreadyOver, TooLong }
 
     /** Las mismas reglas que la API, para avisar antes de mandar. */
     fun validate(draft: BlockDraft, zone: ZoneId, now: Instant): DraftProblem? {
         val start = draft.start.atZone(zone).toInstant()
         val end = draft.end.atZone(zone).toInstant()
         return when {
+            draft.note.isBlank() -> DraftProblem.NoteMissing
             !end.isAfter(start) -> DraftProblem.EndBeforeStart
             !end.isAfter(now) -> DraftProblem.AlreadyOver
             Duration.between(start, end) > Duration.ofDays(MAX_BLOCK_DAYS) -> DraftProblem.TooLong
@@ -119,7 +127,7 @@ object AgendaRules {
         } else {
             localNow.withMinute(0).withSecond(0).withNano(0).plusHours(1)
         }
-        return BlockDraft(BlockReason.Personal, start, start.plusHours(1))
+        return BlockDraft("", start, start.plusHours(1))
     }
 
     /** Citas y bloqueos de un día en orden de hora, para mostrarlos juntos. */

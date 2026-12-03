@@ -31,8 +31,13 @@ class AgendaRulesTest {
     @Test
     fun `valida lo mismo que la API`() {
         val day = LocalDate.of(2026, 12, 1)
-        fun draft(start: LocalDateTime, end: LocalDateTime) = BlockDraft(BlockReason.Personal, start, end)
+        fun draft(start: LocalDateTime, end: LocalDateTime) = BlockDraft("Comida", start, end)
         assertNull(AgendaRules.validate(draft(day.atTime(13, 0), day.atTime(14, 0)), zone, now))
+        // ANDROID-55: el motivo escrito es obligatorio.
+        assertEquals(
+            AgendaRules.DraftProblem.NoteMissing,
+            AgendaRules.validate(BlockDraft("  ", day.atTime(13, 0), day.atTime(14, 0)), zone, now),
+        )
         assertEquals(
             AgendaRules.DraftProblem.EndBeforeStart,
             AgendaRules.validate(draft(day.atTime(14, 0), day.atTime(14, 0)), zone, now),
@@ -60,17 +65,17 @@ class AgendaRulesTest {
 
     @Test
     fun `mover el inicio conserva la duracion`() {
-        val draft = BlockDraft(BlockReason.Busy, LocalDateTime.of(2026, 12, 1, 10, 0), LocalDateTime.of(2026, 12, 1, 12, 30))
+        val draft = BlockDraft("Junta", LocalDateTime.of(2026, 12, 1, 10, 0), LocalDateTime.of(2026, 12, 1, 12, 30))
         val moved = AgendaRules.moveStart(draft, LocalDateTime.of(2026, 12, 3, 16, 0))
         assertEquals(LocalDateTime.of(2026, 12, 3, 18, 30), moved.end)
     }
 
     @Test
     fun `las horas se mandan como el instante en UTC de la hora de la sucursal`() {
-        val body = BlockDraft(BlockReason.Vacation, LocalDateTime.of(2026, 12, 1, 10, 0), LocalDateTime.of(2026, 12, 1, 12, 0)).toBody(zone)
+        val body = BlockDraft("  Junta   con proveedores ", LocalDateTime.of(2026, 12, 1, 10, 0), LocalDateTime.of(2026, 12, 1, 12, 0)).toBody(zone)
         assertEquals("2026-12-01T16:00:00Z", body.startsAt)
         assertEquals("2026-12-01T18:00:00Z", body.endsAt)
-        assertEquals("vacaciones", body.reason)
+        assertEquals("Junta con proveedores", body.note)
     }
 
     @Test
@@ -84,7 +89,7 @@ class AgendaRulesTest {
                  "starts_at":"2026-12-01T19:00:00.000Z","ends_at":"2026-12-01T20:00:00.000Z",
                  "employee_id":"4","category":"Plomería","client_name":"Ana","zone":"Centro"}],
                "blocks":[{"id":"9","employee_id":"4","starts_at":"2026-12-01T17:00:00.000Z",
-                 "ends_at":"2026-12-01T18:00:00.000Z","reason":"personal","created_at":"2026-11-30T10:00:00Z"}]}]}
+                 "ends_at":"2026-12-01T18:00:00.000Z","reason":"personal","note":"Comida","created_at":"2026-11-30T10:00:00Z"}]}]}
         """.trimIndent()
         val agenda = NetworkModule.provideJson().decodeFromString(AgendaDto.serializer(), raw).toDomain()
         assertEquals(zone, agenda.zone)
@@ -93,6 +98,7 @@ class AgendaRulesTest {
         val timeline = AgendaRules.timeline(day)
         assertEquals("9", (timeline[0] as ScheduleBlock).id)
         assertEquals(BlockReason.Personal, (timeline[0] as ScheduleBlock).reason)
+        assertEquals("Comida", (timeline[0] as ScheduleBlock).note)
         assertEquals(true, (timeline[1] as Appointment).needsResponse)
     }
 

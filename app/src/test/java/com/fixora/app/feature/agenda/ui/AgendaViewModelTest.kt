@@ -107,8 +107,8 @@ class AgendaViewModelTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 13, 0), editor.initial.start)
 
         val loads = repository.requests.size
-        vm.saveBlock(editor.initial.copy(reason = BlockReason.Vacation))
-        assertEquals(BlockReason.Vacation, repository.created.single().reason)
+        vm.saveBlock(editor.initial.copy(note = "Comida"))
+        assertEquals("Comida", repository.created.single().note)
         assertNull(vm.uiState.value.editor)
         assertEquals(loads + 1, repository.requests.size)
     }
@@ -132,6 +132,9 @@ class AgendaViewModelTest {
         val editor = vm.uiState.value.editor!!
         assertEquals("9", editor.blockId)
         assertEquals(LocalDateTime.of(2026, 12, 2, 10, 0), editor.initial.start)
+        // Un bloqueo de antes sin motivo escrito: la hoja empieza con el de la lista.
+        assertEquals("", editor.initial.note)
+        assertEquals(BlockReason.Personal, editor.previousReason)
         vm.saveBlock(editor.initial.copy(end = LocalDateTime.of(2026, 12, 2, 13, 0)))
         assertEquals("9", repository.updated.single().first)
 

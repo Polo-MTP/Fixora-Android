@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fixora.app.R
+import com.fixora.app.feature.chat.ui.ChatFloatingButton
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
 import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.FixoraTheme
@@ -177,6 +178,7 @@ private fun ClientRequestContent(
             onApproveAdjustment = { onRespondAdjustment(true) },
             onRejectAdjustment = { confirmRejectAdjustment = true },
             onReport = onReport,
+            chatButton = { modifier -> ChatFloatingButton(onOpen = onOpenChat, modifier = modifier) },
         )
     } else Column(
         Modifier
