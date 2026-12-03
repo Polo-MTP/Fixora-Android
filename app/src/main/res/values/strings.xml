@@ -576,6 +576,7 @@
     <string name="request_form_when">¿Cuándo?</string>
     <string name="request_form_when_now">Lo antes posible</string>
     <string name="request_form_when_schedule">Agendar cita</string>
+    <string name="request_form_closed_now">El negocio está cerrado en este momento. Puedes agendar una cita en su horario.</string>
     <string name="request_form_today">Hoy</string>
     <string name="request_form_tomorrow">Mañana</string>
     <string name="request_form_no_slots">No hay horarios libres ese día. Prueba con otro.</string>
@@ -732,6 +733,11 @@
     <string name="trip_cancel_penalty_title">Sin evidencia puede haber una penalización</string>
     <string name="trip_cancel_penalty_text">Si no puedes atender por algo ajeno a ti, como una falla del vehículo o un accidente, adjunta una foto o un archivo que lo muestre.</string>
     <string name="trip_cancel_confirm">Cancelar servicio</string>
+    <string name="trip_ended_client_title">El cliente canceló el servicio</string>
+    <string name="trip_ended_title">Este servicio ya no está activo</string>
+    <string name="trip_ended_reason">Motivo: %1$s</string>
+    <string name="trip_ended_text">Ya no necesitas ir al domicilio. Dejamos de compartir tu ubicación.</string>
+    <string name="trip_ended_back">Volver</string>
     <string name="trip_cancel_done">Cancelaste el servicio. Se le avisó al cliente.</string>
     <string name="trip_summary_title">Servicio finalizado</string>
     <string name="trip_summary_subtitle">Solicitud #%1$s</string>
@@ -837,6 +843,11 @@
 
     <!-- Chat de la solicitud (ANDROID-23) -->
     <string name="chat_title">Chat</string>
+    <plurals name="chat_fab_unread">
+        <item quantity="one">Chat con el técnico, %1$d mensaje sin leer</item>
+        <item quantity="many">Chat con el técnico, %1$d mensajes sin leer</item>
+        <item quantity="other">Chat con el técnico, %1$d mensajes sin leer</item>
+    </plurals>
     <string name="chat_open_technician">Enviar mensaje al técnico</string>
     <string name="chat_open_client">Enviar mensaje al cliente</string>
     <string name="chat_empty">Todavía no hay mensajes. Escribe para coordinar el servicio.</string>
@@ -888,6 +899,8 @@
     <string name="agenda_block_sheet_edit">Editar bloqueo</string>
     <string name="agenda_block_sheet_hint">En ese horario no te llegarán citas. Las horas son las de la sucursal.</string>
     <string name="agenda_block_reason">Motivo</string>
+    <string name="agenda_block_reason_placeholder">Ej. Comida, junta, trámite personal</string>
+    <string name="agenda_block_error_note">Escribe el motivo del bloqueo.</string>
     <string name="agenda_block_starts">Desde</string>
     <string name="agenda_block_ends">Hasta</string>
     <string name="agenda_block_save">Guardar</string>
@@ -959,14 +972,8 @@
     <string name="active_service_arrived_named">%1$s llegó a tu domicilio</string>
     <string name="active_service_emergency">Emergencia</string>
     <string name="active_service_more">+%1$d en curso</string>
-    <string name="recommended_title">Recomendados cerca de ti</string>
     <string name="recent_businesses_title">Volver a pedir</string>
     <string name="recent_businesses_again">Pedir de nuevo</string>
-    <string name="recommended_no_origin">Activa la ubicación o agrega una dirección para ver servicios recomendados.</string>
-    <string name="recommended_new">Nuevo</string>
-    <string name="recommended_from_price">Desde %1$s</string>
-    <string name="recommended_online_now">Técnicos en línea</string>
-    <string name="recommended_closed_now">Cerrado ahora</string>
 
     <!-- Historial de servicios del cliente (ANDROID-37) -->
     <string name="history_title">Actividad</string>
@@ -1102,6 +1109,7 @@
     <!-- Gestión de empleados (ANDROID-35) -->
     <string name="employees_title">Empleados</string>
     <string name="employees_entry_subtitle">Altas, bajas y cambios de sucursal</string>
+    <string name="employees_independent">Como proveedor independiente atiendes tú mismo, así que no das de alta empleados.</string>
     <string name="employees_add">Dar de alta</string>
     <string name="employees_no_branches">Esta cuenta no administra sucursales.</string>
     <string name="employees_empty">Esta sucursal no tiene empleados activos.</string>

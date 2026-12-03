@@ -99,6 +99,7 @@ fun AgendaScreen(
         BlockSheet(
             isNew = editor.blockId == null,
             initial = editor.initial,
+            previousReason = editor.previousReason,
             zone = zone,
             now = Instant.now(),
             isSaving = editor.isSaving,
@@ -415,7 +416,7 @@ private fun BlockCard(block: ScheduleBlock, zone: ZoneId, employee: String?, onE
                 color = Slate500,
             )
             Text(
-                listOfNotNull(blockReasonLabel(block.reason), employee).joinToString(" · "),
+                listOfNotNull(block.note ?: blockReasonLabel(block.reason), employee).joinToString(" · "),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                 color = Navy900,
             )
