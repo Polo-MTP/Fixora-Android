@@ -85,6 +85,8 @@ data class TripUiState(
     val cancelForm: CancelForm = CancelForm(),
     /** El técnico lo canceló: la pantalla avisa y regresa. */
     val canceled: Boolean = false,
+    /** ANDROID-62: la API mueve al técnico; el celular deja de mandar su ubicación. */
+    val isSimulating: Boolean = false,
 ) {
     /**
      * Ya no se puede atender: el cliente lo canceló mientras el técnico tenía la pantalla abierta
@@ -227,9 +229,31 @@ class TripViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Solo en la variante dev (ANDROID-62): la API mueve al técnico hacia el domicilio para probar el
+     * seguimiento sin manejar. El celular deja de mandar su posición real para que no se mezclen.
+     */
+    fun simulateTrip() {
+        val state = _uiState.value
+        if (state.request?.status != RequestStatus.OnTheWay || state.isSimulating) return
+        trip.stop()
+        _uiState.update { it.copy(isSimulating = true, actionError = null) }
+        viewModelScope.launch {
+            when (val result = repository.simulateTrip(requestId)) {
+                is ApiResult.Success -> Unit
+                is ApiResult.Failure -> {
+                    _uiState.update { it.copy(isSimulating = false, actionError = result.error) }
+                    shareTripLocation()
+                }
+            }
+        }
+    }
+
     /** En camino: el cliente debe verlo avanzar. Si Android detuvo el envío, abrirla lo reanuda. */
     private fun shareTripLocation() {
         if (_uiState.value.request?.status != RequestStatus.OnTheWay) return
+        // Mientras se simula, la posición la pone la API (ANDROID-62).
+        if (_uiState.value.isSimulating) return
         if (location.hasPermission()) {
             trip.start(requestId)
             _uiState.update { if (it.pendingStep == null) it.copy(needsLocation = false) else it }

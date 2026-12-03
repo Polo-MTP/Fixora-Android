@@ -716,6 +716,8 @@
     <string name="trip_no_position">No pudimos leer tu ubicación. Revisa que el GPS esté encendido e inténtalo de nuevo.</string>
     <string name="trip_start">Iniciar traslado</string>
     <string name="trip_arrived">Llegué</string>
+    <string name="trip_simulate">Simular recorrido (pruebas)</string>
+    <string name="trip_simulating">Recorrido simulado en marcha…</string>
     <string name="trip_finish">Finalizar servicio</string>
     <string name="trip_finish_title">¿Terminaste el trabajo?</string>
     <string name="trip_finish_text">Al finalizar, el cliente verá el servicio como terminado.</string>
