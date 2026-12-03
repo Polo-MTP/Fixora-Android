@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fixora.app.core.network.ApiError
 import com.fixora.app.core.network.ApiResult
+import com.fixora.app.core.notifications.IncomingAlarms
 import com.fixora.app.feature.availability.location.LocationSource
 import com.fixora.app.feature.map.domain.MapRules
 import com.fixora.app.feature.servicerequest.data.IncomingRequestRepository
@@ -59,6 +60,7 @@ class IncomingRequestViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: IncomingRequestRepository,
     private val location: LocationSource,
+    alarms: IncomingAlarms,
 ) : ViewModel() {
 
     private val requestId: String = checkNotNull(savedStateHandle["requestId"])
@@ -70,9 +72,16 @@ class IncomingRequestViewModel @Inject constructor(
     val uiState: StateFlow<IncomingRequestUiState> = _uiState.asStateFlow()
 
     private var ticker: Job? = null
+    private var poller: Job? = null
 
     init {
         load()
+        // ANDROID-63: la API avisa en silencio cuando otro la aceptó, el cliente la canceló o venció.
+        viewModelScope.launch {
+            alarms.withdrawn.collect { withdrawal ->
+                if (withdrawal.requestId == requestId) close(withdrawal.status?.let(RequestStatus::from))
+            }
+        }
     }
 
     fun retry() = load()
@@ -102,7 +111,43 @@ class IncomingRequestViewModel @Inject constructor(
     /** Si ya no se podía responder (409), se recarga para mostrar en qué quedó. */
     private fun onActionFailed(error: ApiError, reset: (IncomingRequestUiState) -> IncomingRequestUiState) {
         _uiState.update { reset(it).copy(actionError = error) }
-        if (error is ApiError.Http && error.status == 409) load(showLoading = false)
+        if (error is ApiError.Http && error.status == 409) viewModelScope.launch { refresh() }
+    }
+
+    /** Ya no se puede responder: deja de sonar y muestra en qué quedó (por omisión, la tomó otro). */
+    private fun close(status: RequestStatus?) {
+        _uiState.update { state ->
+            val request = state.request ?: return@update state
+            if (request.status != RequestStatus.Pending) return@update state
+            val closed = status?.takeIf { it != RequestStatus.Pending && it != RequestStatus.Unknown }
+            state.copy(request = request.copy(status = closed ?: RequestStatus.Accepted))
+        }
+    }
+
+    /**
+     * Vuelve a consultar sin mostrar carga. Una emergencia deja de ser visible (404) para los demás
+     * técnicos en cuanto alguien la acepta, el cliente la cancela o vence: también es cerrarla.
+     */
+    private suspend fun refresh() {
+        when (val result = repository.request(requestId)) {
+            is ApiResult.Success -> _uiState.update { it.copy(request = result.data, secondsLeft = secondsLeft(result.data)) }
+            is ApiResult.Failure -> {
+                val error = result.error
+                if (error is ApiError.Http && error.status == 404) close(null)
+            }
+        }
+    }
+
+    /** Respaldo del aviso silencioso (que puede no llegar): consulta cada pocos segundos mientras suena. */
+    private fun startPolling() {
+        poller?.cancel()
+        poller = viewModelScope.launch {
+            while (_uiState.value.isRinging) {
+                delay(POLL_INTERVAL_MS)
+                if (!_uiState.value.isRinging) break
+                refresh()
+            }
+        }
     }
 
     private fun load(showLoading: Boolean = true) {
@@ -112,6 +157,7 @@ class IncomingRequestViewModel @Inject constructor(
                 is ApiResult.Success -> {
                     _uiState.update { it.copy(isLoading = false, request = result.data, secondsLeft = secondsLeft(result.data)) }
                     startCountdown()
+                    startPolling()
                     measureDistance(result.data)
                 }
                 is ApiResult.Failure -> _uiState.update { it.copy(isLoading = false, loadError = result.error) }
@@ -148,6 +194,9 @@ class IncomingRequestViewModel @Inject constructor(
     companion object {
         /** La API da 5 minutos para responder; el aro de la cuenta regresiva parte de aquí. */
         const val RESPONSE_WINDOW_SECONDS = 5 * 60L
+
+        /** Cada cuánto se revisa si la solicitud sigue disponible mientras suena. */
+        const val POLL_INTERVAL_MS = 5_000L
 
         /** Velocidad media en ciudad para estimar el traslado, igual que el respaldo de la API. */
         private const val CITY_SPEED_KMH = 25.0
