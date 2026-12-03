@@ -88,6 +88,8 @@ internal fun ClientTrackingContent(
     onApproveAdjustment: () -> Unit,
     onRejectAdjustment: () -> Unit,
     onReport: () -> Unit = {},
+    /** Botón flotante del chat (ANDROID-54); en la vista previa va sin ViewModel. */
+    chatButton: @Composable (Modifier) -> Unit = {},
 ) {
     SystemBarsAppearance(lightIcons = false)
     val context = LocalContext.current
@@ -107,6 +109,13 @@ internal fun ClientTrackingContent(
             topPadding = 120.dp,
             bottomPadding = sheetDp,
             modifier = Modifier.fillMaxSize(),
+        )
+
+        // Chat con el técnico (ANDROID-23): flota sobre el mapa, arriba de la hoja (ANDROID-54).
+        chatButton(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = sheetDp + 16.dp),
         )
 
         // Arriba: regresar y en qué va.
@@ -186,8 +195,6 @@ internal fun ClientTrackingContent(
                 state.actionError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = EmergencyRed) }
             }
             state.paymentError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = EmergencyRed) }
-            // Chat con el técnico (ANDROID-23); llamar queda como respaldo.
-            FixoraPrimaryButton(text = stringResource(R.string.chat_open_technician), onClick = onOpenChat)
             request.branchPhone?.let { phone ->
                 SecondaryButton(
                     stringResource(R.string.client_request_call),

@@ -16,7 +16,8 @@ data class Employee(
     val fullName: String get() = listOf(name, lastnameP).filter { it.isNotBlank() }.joinToString(" ")
 }
 
-data class BranchOption(val id: String, val name: String)
+/** [canAddEmployees] es falso en el negocio de un proveedor independiente (API-64). */
+data class BranchOption(val id: String, val name: String, val canAddEmployees: Boolean = true)
 
 /** Lo que se escribe para dar de alta a un empleado. */
 data class EmployeeDraft(

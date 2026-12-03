@@ -9,6 +9,7 @@ import com.fixora.app.feature.agenda.domain.Agenda
 import com.fixora.app.feature.agenda.domain.AgendaRules
 import com.fixora.app.feature.agenda.domain.AgendaView
 import com.fixora.app.feature.agenda.domain.BlockDraft
+import com.fixora.app.feature.agenda.domain.BlockReason
 import com.fixora.app.feature.agenda.domain.ScheduleBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -27,6 +28,8 @@ import javax.inject.Inject
 data class BlockEditor(
     val blockId: String?,
     val initial: BlockDraft,
+    /** Un bloqueo de antes sin motivo escrito: la hoja empieza con el nombre de este. */
+    val previousReason: BlockReason? = null,
     val isSaving: Boolean = false,
     val error: ApiError? = null,
 )
@@ -130,11 +133,11 @@ class AgendaViewModel @Inject constructor(
     fun startEditBlock(block: ScheduleBlock) {
         val zone = zone()
         val draft = BlockDraft(
-            reason = block.reason,
+            note = block.note.orEmpty(),
             start = LocalDateTime.ofInstant(block.startsAt, zone),
             end = LocalDateTime.ofInstant(block.endsAt, zone),
         )
-        _uiState.update { it.copy(editor = BlockEditor(blockId = block.id, initial = draft)) }
+        _uiState.update { it.copy(editor = BlockEditor(blockId = block.id, initial = draft, previousReason = block.reason.takeIf { block.note == null })) }
     }
 
     fun dismissEditor() {

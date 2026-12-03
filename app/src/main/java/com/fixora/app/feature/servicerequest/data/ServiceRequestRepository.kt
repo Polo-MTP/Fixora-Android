@@ -76,6 +76,8 @@ internal fun ServiceRequestDto.toServiceRequest() = ServiceRequest(
     adjustments = priceAdjustments.map { it.toDomain() },
     paymentSummary = paymentSummary?.toDomain(),
     payments = payments.map { it.toDomain() },
+    canceledBy = canceledBy,
+    canceledReason = canceledReason?.trim()?.takeIf { it.isNotEmpty() },
 )
 
 private fun AddressDto.streetLine(): String? {

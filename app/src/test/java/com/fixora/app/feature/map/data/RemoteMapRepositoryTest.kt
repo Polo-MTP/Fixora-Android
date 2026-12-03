@@ -63,6 +63,7 @@ class RemoteMapRepositoryTest {
             center,
             MapFilters(radiusKm = 5, availableNow = true, minRating = 4.5, maxPrice = 500),
             categoryId = "1",
+            name = "  Plomería Prueba ",
         ) as ApiResult.Success).data
 
         val url = take().url
@@ -74,6 +75,7 @@ class RemoteMapRepositoryTest {
         assertEquals("true", url.queryParameter("available_now"))
         assertEquals("4.5", url.queryParameter("min_rating"))
         assertEquals("500", url.queryParameter("max_price"))
+        assertEquals("Plomería Prueba", url.queryParameter("q"))
         assertEquals("distancia", url.queryParameter("sort"))
         assertEquals("50", url.queryParameter("limit"))
         assertEquals(72, result.total)

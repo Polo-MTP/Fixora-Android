@@ -8,6 +8,7 @@ import com.fixora.app.feature.account.data.AccountRepository
 import com.fixora.app.feature.account.domain.Address
 import com.fixora.app.feature.account.domain.PersonalData
 import com.fixora.app.feature.availability.location.Coordinates
+import com.fixora.app.feature.providerprofile.domain.DaySchedule
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
 import com.fixora.app.feature.requestform.data.RequestFormRepository
@@ -25,6 +26,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -84,6 +86,9 @@ class RequestFormViewModelTest {
     private var services = listOf(plumbing, electric)
     private var currentAddress: CurrentAddress? = null
     private lateinit var viewModel: RequestFormViewModel
+
+    /** Abierto todo el día salvo que la prueba diga otra cosa (ANDROID-50). */
+    private var schedules = (0..6).map { DaySchedule(it, "00:00", "24:00") }
     private val state get() = viewModel.uiState.value
 
     @Before
@@ -114,7 +119,7 @@ class RequestFormViewModelTest {
     private fun provider() = ProviderProfile(
         id = "2", name = "Matriz", businessName = "Plomería Prueba", independent = true, description = "", logoUrl = null,
         verified = true, plates = emptyList(), rating = 0.0, reviewsCount = 0, totalJobs = 0, acceptingRequests = true,
-        colony = "", municipality = "", position = null, schedules = emptyList(), services = services,
+        colony = "", municipality = "", position = null, schedules = schedules, services = services,
         works = emptyList(), certificates = emptyList(),
     )
 
@@ -241,5 +246,24 @@ class RequestFormViewModelTest {
         account.list.value = listOf(work, home, new)
 
         assertEquals(AddressChoice.Saved("16"), state.addressChoice)
+    }
+
+    @Test
+    fun aClosedBusinessOnlyAllowsScheduling() {
+        schedules = emptyList()
+        create(categoryId = "2")
+
+        assertFalse(state.openNow)
+        assertEquals(WhenMode.Scheduled, state.whenMode)
+        viewModel.onWhenModeChange(WhenMode.Now)
+        assertEquals(WhenMode.Scheduled, state.whenMode)
+    }
+
+    @Test
+    fun anOpenBusinessStartsAsSoonAsPossible() {
+        create(categoryId = "2")
+
+        assertTrue(state.openNow)
+        assertEquals(WhenMode.Now, state.whenMode)
     }
 }
