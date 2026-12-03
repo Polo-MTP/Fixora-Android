@@ -51,6 +51,7 @@ import com.fixora.app.feature.payment.domain.PaymentPeriod
 import com.fixora.app.feature.payment.domain.PaymentPeriodSummary
 import com.fixora.app.feature.payment.domain.PaymentRecord
 import com.fixora.app.feature.payment.domain.PaymentStatus
+import com.fixora.app.feature.payment.ui.OutlineActionButton
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -78,6 +79,7 @@ fun PaymentHistoryScreen(
         asProvider = asProvider,
         onBack = onBack,
         onRetry = viewModel::retry,
+        onShowMore = viewModel::showMore,
         onSelectPeriod = viewModel::selectPeriod,
         onOpenRequest = onOpenRequest,
         onOpenDebts = onOpenDebts,
@@ -90,6 +92,7 @@ private fun PaymentHistoryContent(
     asProvider: Boolean,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onShowMore: () -> Unit = {},
     onSelectPeriod: (PaymentPeriod) -> Unit,
     onOpenRequest: (String) -> Unit,
     onOpenDebts: () -> Unit,
@@ -118,9 +121,10 @@ private fun PaymentHistoryContent(
                 if (state.payments.isEmpty()) {
                     Text(stringResource(R.string.payment_history_empty), style = MaterialTheme.typography.bodyMedium, color = Slate500)
                 }
-                state.payments.forEach { PaymentRow(it, onClick = { onOpenRequest(it.requestId) }) }
-                if (state.truncated) {
-                    Text(stringResource(R.string.payment_history_truncated), style = MaterialTheme.typography.bodySmall, color = Slate500)
+                state.visiblePayments.forEach { PaymentRow(it, onClick = { onOpenRequest(it.requestId) }) }
+                // ANDROID-57: de 20 en 20; si faltan pagos viejos del periodo, se piden aquí.
+                if (state.canShowMore) {
+                    OutlineActionButton(text = stringResource(R.string.history_load_more), onClick = onShowMore, loading = state.isLoadingMore)
                 }
             }
         }

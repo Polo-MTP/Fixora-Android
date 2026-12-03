@@ -223,7 +223,14 @@ class RequestFormViewModel @Inject constructor(
             )
             when (val result = repository.create(draft)) {
                 is ApiResult.Success -> _uiState.update { it.copy(isSending = false, createdRequestId = result.data) }
-                is ApiResult.Failure -> _uiState.update { it.copy(isSending = false, sendError = result.error) }
+                is ApiResult.Failure -> {
+                    _uiState.update { it.copy(isSending = false, sendError = result.error) }
+                    // ANDROID-59: ya tiene un servicio en curso; lo que sí puede es agendar una cita.
+                    if (result.error.isActiveServiceInProgress()) {
+                        onWhenModeChange(WhenMode.Scheduled)
+                        _uiState.update { it.copy(sendError = result.error) }
+                    }
+                }
             }
         }
     }
@@ -291,3 +298,10 @@ class RequestFormViewModel @Inject constructor(
         const val KEY_UUID = "clientUuid"
     }
 }
+
+/** La API no deja pedir otra inmediata con una en marcha (API-71). */
+internal fun ApiError.isActiveServiceInProgress(): Boolean =
+    this is ApiError.Http && code == ACTIVE_SERVICE_IN_PROGRESS
+
+internal const val ACTIVE_SERVICE_IN_PROGRESS = "ACTIVE_SERVICE_IN_PROGRESS"
+

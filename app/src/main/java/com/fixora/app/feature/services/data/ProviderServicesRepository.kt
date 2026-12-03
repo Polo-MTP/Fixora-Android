@@ -26,6 +26,8 @@ interface ProviderServicesApi {
         @Query("status") status: String,
         @Query("page") page: Int,
         @Query("limit") limit: Int,
+        /** API-70: true solo citas, false solo inmediatas. */
+        @Query("scheduled") scheduled: Boolean? = null,
     ): ProviderServicesResponseDto
 }
 
@@ -36,7 +38,24 @@ data class ProviderServicesResponseDto(
 )
 
 @Serializable
-data class ProviderServicesPaginationDto(val page: Int = 1, @SerialName("total_pages") val totalPages: Int = 0)
+data class ProviderServicesPaginationDto(
+    val page: Int = 1,
+    @SerialName("total_pages") val totalPages: Int = 0,
+    val total: Int = 0,
+)
+
+/** Cuántas citas esperan que el técnico las acepte o rechace (ANDROID-58). */
+fun interface PendingAppointmentsSource {
+    suspend fun count(): ApiResult<Int>
+}
+
+class RemotePendingAppointmentsSource(
+    private val api: ProviderServicesApi,
+    private val json: Json,
+) : PendingAppointmentsSource {
+    // Con limit=1 la API solo manda una; lo que importa es el total de la paginación.
+    override suspend fun count() = safeApiCall(json) { api.list("pendiente", page = 1, limit = 1, scheduled = true).pagination.total }
+}
 
 /** Interfaz para probar la pestaña sin red. */
 fun interface ProviderServicesRepository {
@@ -69,4 +88,8 @@ object ProviderServicesModule {
     @Singleton
     fun provideProviderServicesRepository(api: ProviderServicesApi, json: Json): ProviderServicesRepository =
         RemoteProviderServicesRepository(api, json)
+
+    @Provides
+    fun providePendingAppointmentsSource(api: ProviderServicesApi, json: Json): PendingAppointmentsSource =
+        RemotePendingAppointmentsSource(api, json)
 }

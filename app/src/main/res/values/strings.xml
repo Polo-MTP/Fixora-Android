@@ -557,6 +557,11 @@
     <string name="notifications_when_minutes">Hace %1$d min</string>
     <string name="notifications_when_hours">Hace %1$d h</string>
     <string name="notifications_when_yesterday">Ayer</string>
+    <plurals name="appointments_pending_badge">
+        <item quantity="one">%d cita por aprobar. Abrir la agenda</item>
+        <item quantity="many">%d citas por aprobar. Abrir la agenda</item>
+        <item quantity="other">%d citas por aprobar. Abrir la agenda</item>
+    </plurals>
     <plurals name="notifications_bell_unread">
         <item quantity="one">Notificaciones, %d sin leer</item>
         <item quantity="other">Notificaciones, %d sin leer</item>
@@ -676,6 +681,7 @@
     <string name="client_tracking_cancel_confirm">Cancelar servicio</string>
     <string name="client_request_call">Llamar al negocio</string>
     <string name="client_request_home">Volver al inicio</string>
+    <string name="client_request_waiting_home_hint">Puedes volver al inicio: te avisamos en cuanto respondan y ahí verás en qué va.</string>
 
     <!-- Ubicación durante el traslado (ANDROID-19) -->
     <string name="trip_channel">Traslado al cliente</string>
@@ -966,6 +972,8 @@
 
     <!-- Pantalla principal del cliente (ANDROID-36) -->
     <string name="active_service_searching">Buscando técnico para tu servicio…</string>
+    <string name="active_service_waiting">Esperando respuesta a tu solicitud</string>
+    <string name="active_service_waiting_named">Esperando respuesta de %1$s</string>
     <string name="active_service_assigned">Tu técnico fue asignado</string>
     <string name="active_service_assigned_named">%1$s atenderá tu servicio</string>
     <string name="active_service_on_the_way">Tu técnico va en camino</string>
@@ -1089,7 +1097,6 @@
     <string name="payment_history_pending">Por confirmar (%1$d)</string>
     <string name="payment_history_rejected">Rechazados</string>
     <string name="payment_history_empty">No hay pagos en este periodo.</string>
-    <string name="payment_history_truncated">Se muestran los pagos más recientes; los más antiguos de este periodo no se cargaron.</string>
     <string name="payment_history_service">Servicio %1$s</string>
     <string name="payment_history_rejection">Motivo: %1$s</string>
     <string name="payment_history_status_confirmed">Confirmado</string>

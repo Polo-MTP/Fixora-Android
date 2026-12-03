@@ -68,7 +68,12 @@ fun ActiveServiceBanner(
 private fun ActiveServiceCard(service: ActiveService, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val who = service.technicianName ?: service.providerName
     val title = when (service.phase) {
-        ActivePhase.Searching -> stringResource(R.string.active_service_searching)
+        // ANDROID-60: una solicitud a un negocio espera su respuesta; solo la emergencia busca técnico.
+        ActivePhase.Searching -> when {
+            service.isEmergency -> stringResource(R.string.active_service_searching)
+            service.providerName != null -> stringResource(R.string.active_service_waiting_named, service.providerName)
+            else -> stringResource(R.string.active_service_waiting)
+        }
         ActivePhase.Assigned -> who?.let { stringResource(R.string.active_service_assigned_named, it) } ?: stringResource(R.string.active_service_assigned)
         ActivePhase.OnTheWay -> who?.let { stringResource(R.string.active_service_on_the_way_named, it) } ?: stringResource(R.string.active_service_on_the_way)
         ActivePhase.Arrived -> who?.let { stringResource(R.string.active_service_arrived_named, it) } ?: stringResource(R.string.active_service_arrived)
