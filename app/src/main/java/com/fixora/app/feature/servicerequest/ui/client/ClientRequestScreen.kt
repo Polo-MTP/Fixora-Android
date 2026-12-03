@@ -544,12 +544,23 @@ private fun Actions(
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 8.dp),
     ) {
         when (state.phase) {
-            ClientPhase.Waiting -> SecondaryButton(
-                stringResource(R.string.client_request_cancel),
-                onClick = onCancel,
-                loading = state.isCanceling,
-                color = EmergencyRed,
-            )
+            // ANDROID-60: no hace falta quedarse viendo la espera; el inicio muestra en qué va.
+            ClientPhase.Waiting -> {
+                Text(
+                    stringResource(R.string.client_request_waiting_home_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Slate500,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FixoraPrimaryButton(text = stringResource(R.string.client_request_home), onClick = onHome)
+                SecondaryButton(
+                    stringResource(R.string.client_request_cancel),
+                    onClick = onCancel,
+                    loading = state.isCanceling,
+                    color = EmergencyRed,
+                )
+            }
             ClientPhase.Rejected, ClientPhase.Expired -> {
                 if (state.canResend) {
                     FixoraPrimaryButton(text = stringResource(R.string.client_request_resend), onClick = onResend, loading = state.isResending)

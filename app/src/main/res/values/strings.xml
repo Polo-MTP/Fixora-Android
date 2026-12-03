@@ -681,6 +681,7 @@
     <string name="client_tracking_cancel_confirm">Cancelar servicio</string>
     <string name="client_request_call">Llamar al negocio</string>
     <string name="client_request_home">Volver al inicio</string>
+    <string name="client_request_waiting_home_hint">Puedes volver al inicio: te avisamos en cuanto respondan y ahí verás en qué va.</string>
 
     <!-- Ubicación durante el traslado (ANDROID-19) -->
     <string name="trip_channel">Traslado al cliente</string>
@@ -969,6 +970,8 @@
 
     <!-- Pantalla principal del cliente (ANDROID-36) -->
     <string name="active_service_searching">Buscando técnico para tu servicio…</string>
+    <string name="active_service_waiting">Esperando respuesta a tu solicitud</string>
+    <string name="active_service_waiting_named">Esperando respuesta de %1$s</string>
     <string name="active_service_assigned">Tu técnico fue asignado</string>
     <string name="active_service_assigned_named">%1$s atenderá tu servicio</string>
     <string name="active_service_on_the_way">Tu técnico va en camino</string>
