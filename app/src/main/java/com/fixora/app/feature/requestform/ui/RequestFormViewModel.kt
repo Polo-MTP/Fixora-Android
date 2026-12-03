@@ -58,6 +58,8 @@ data class RequestFormUiState(
     val whenMode: WhenMode = WhenMode.Now,
     /** Fuera de su horario solo se puede agendar (ANDROID-50); la API rechaza «lo antes posible». */
     val openNow: Boolean = true,
+    /** Todos sus técnicos atienden otro servicio: tampoco hay «lo antes posible» (ANDROID-65). */
+    val busyNow: Boolean = false,
     val days: List<LocalDate> = emptyList(),
     val selectedDay: LocalDate? = null,
     val slots: List<TimeSlot> = emptyList(),
@@ -230,6 +232,12 @@ class RequestFormViewModel @Inject constructor(
                         onWhenModeChange(WhenMode.Scheduled)
                         _uiState.update { it.copy(sendError = result.error) }
                     }
+                    // ANDROID-65: el negocio se ocupó mientras llenaba el formulario; solo agendar.
+                    if (result.error.isBranchBusy()) {
+                        _uiState.update { it.copy(openNow = false, busyNow = true) }
+                        onWhenModeChange(WhenMode.Scheduled)
+                        _uiState.update { it.copy(sendError = result.error) }
+                    }
                 }
             }
         }
@@ -243,7 +251,14 @@ class RequestFormViewModel @Inject constructor(
                     val services = result.data.services
                     // El servicio que venía del mapa o, si solo ofrece uno, ese.
                     val serviceId = state.serviceId?.takeIf { id -> services.any { it.id == id } } ?: services.singleOrNull()?.id
-                    state.copy(isLoading = false, provider = result.data, serviceId = serviceId, openNow = isOpenNow(result.data))
+                    val busy = result.data.busyNow
+                    state.copy(
+                        isLoading = false,
+                        provider = result.data,
+                        serviceId = serviceId,
+                        openNow = isOpenNow(result.data) && !busy,
+                        busyNow = busy,
+                    )
                 }
                 is ApiResult.Failure -> _uiState.update { it.copy(isLoading = false, loadError = result.error) }
             }
@@ -304,4 +319,9 @@ internal fun ApiError.isActiveServiceInProgress(): Boolean =
     this is ApiError.Http && code == ACTIVE_SERVICE_IN_PROGRESS
 
 internal const val ACTIVE_SERVICE_IN_PROGRESS = "ACTIVE_SERVICE_IN_PROGRESS"
+
+/** Todos los técnicos del negocio atienden otro servicio (API-75). */
+internal fun ApiError.isBranchBusy(): Boolean = this is ApiError.Http && code == BRANCH_BUSY
+
+internal const val BRANCH_BUSY = "BRANCH_BUSY"
 

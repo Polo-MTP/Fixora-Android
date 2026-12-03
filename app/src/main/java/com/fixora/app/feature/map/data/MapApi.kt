@@ -49,6 +49,7 @@ data class BranchResultDto(
     @SerialName("base_price") val basePrice: String? = null,
     @SerialName("open_now") val openNow: Boolean = false,
     @SerialName("online_now") val onlineNow: Boolean = false,
+    @SerialName("busy_now") val busyNow: Boolean = false,
 )
 
 @Serializable

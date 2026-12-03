@@ -232,7 +232,9 @@ private fun RequestFormContent(
                             Chip(stringResource(R.string.request_form_when_schedule), state.whenMode == WhenMode.Scheduled) { onWhenMode(WhenMode.Scheduled) }
                         }
                         if (!state.openNow) {
-                            Text(stringResource(R.string.request_form_closed_now), style = MaterialTheme.typography.bodySmall, color = Slate500)
+                            // ANDROID-65: abierto pero con todos sus técnicos atendiendo otro servicio.
+                            val reason = if (state.busyNow) R.string.request_form_busy_now else R.string.request_form_closed_now
+                            Text(stringResource(reason), style = MaterialTheme.typography.bodySmall, color = Slate500)
                         }
                         if (state.whenMode == WhenMode.Scheduled) Schedule(state, onDay, onSlot, onRetrySlots)
                     }
