@@ -557,6 +557,11 @@
     <string name="notifications_when_minutes">Hace %1$d min</string>
     <string name="notifications_when_hours">Hace %1$d h</string>
     <string name="notifications_when_yesterday">Ayer</string>
+    <plurals name="appointments_pending_badge">
+        <item quantity="one">%d cita por aprobar. Abrir la agenda</item>
+        <item quantity="many">%d citas por aprobar. Abrir la agenda</item>
+        <item quantity="other">%d citas por aprobar. Abrir la agenda</item>
+    </plurals>
     <plurals name="notifications_bell_unread">
         <item quantity="one">Notificaciones, %d sin leer</item>
         <item quantity="other">Notificaciones, %d sin leer</item>
@@ -1087,7 +1092,6 @@
     <string name="payment_history_pending">Por confirmar (%1$d)</string>
     <string name="payment_history_rejected">Rechazados</string>
     <string name="payment_history_empty">No hay pagos en este periodo.</string>
-    <string name="payment_history_truncated">Se muestran los pagos más recientes; los más antiguos de este periodo no se cargaron.</string>
     <string name="payment_history_service">Servicio %1$s</string>
     <string name="payment_history_rejection">Motivo: %1$s</string>
     <string name="payment_history_status_confirmed">Confirmado</string>

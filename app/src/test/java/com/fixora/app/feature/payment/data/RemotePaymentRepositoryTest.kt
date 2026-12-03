@@ -115,6 +115,27 @@ class RemotePaymentRepositoryTest {
     }
 
     @Test
+    fun asksForAPageOfDebts() = runBlocking {
+        respond(
+            """{"success":true,"data":{"total_due":"8900.00","count":29,"debts":[
+            {"request_id":"62","category":"Plomería","completed_at":null,"total_amount":"470.00","paid":"0.00",
+             "pending_confirmation":"0.00","balance_due":"470.00","has_debt":true,"reminders_sent":0,
+             "last_reminder_at":null,"next_reminder_at":null}]},
+            "pagination":{"page":2,"limit":20,"total":29,"total_pages":2}}""",
+        )
+
+        val debts = (repository.debtsPage(2) as ApiResult.Success).data
+
+        val url = taken().url
+        assertEquals("2", url.queryParameter("page"))
+        assertEquals("20", url.queryParameter("limit"))
+        assertEquals(29, debts.count)
+        assertEquals(2, debts.page)
+        assertEquals(false, debts.hasMore)
+        assertEquals("8900.00", debts.totalDue)
+    }
+
+    @Test
     fun aReminderTooSoonComesBackWithItsCode() = runBlocking {
         respond(
             """{"success":false,"error":{"code":"REMINDER_TOO_SOON","message":"Ya se le recordó en las últimas 24 horas."}}""",

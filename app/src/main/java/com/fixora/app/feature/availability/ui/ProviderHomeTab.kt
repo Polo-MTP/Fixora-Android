@@ -48,6 +48,7 @@ import com.fixora.app.feature.home.ui.components.TabTitle
 import com.fixora.app.feature.notifications.ui.NotificationBell
 import com.fixora.app.feature.agenda.ui.AgendaHomeCard
 import com.fixora.app.feature.income.ui.IncomeHomeCard
+import com.fixora.app.feature.services.ui.PendingAppointmentsButton
 import com.fixora.app.feature.payment.ui.history.PaymentHistoryEntry
 import com.fixora.app.feature.reports.ui.RecentReportsCard
 import com.fixora.app.feature.payment.ui.debts.DebtsHomeCard
@@ -82,6 +83,8 @@ fun ProviderHomeTab(
         onToggle = viewModel::onToggle,
         onRetry = viewModel::refresh,
         bell = { NotificationBell(onClick = onOpenNotifications) },
+        // Citas que esperan respuesta; abre la agenda, donde se ven con «Por responder» (ANDROID-58).
+        appointments = { PendingAppointmentsButton(onOpen = onOpenAgenda) },
         debts = { DebtsHomeCard(asProvider = true, onOpen = onOpenDebts) },
         agenda = { AgendaHomeCard(onOpen = onOpenAgenda) },
         income = { IncomeHomeCard(onOpen = onOpenIncome) },
@@ -97,6 +100,7 @@ private fun ProviderHomeContent(
     onToggle: (Boolean) -> Unit,
     onRetry: () -> Unit,
     bell: @Composable () -> Unit = {},
+    appointments: @Composable () -> Unit = {},
     debts: @Composable () -> Unit = {},
     agenda: @Composable () -> Unit = {},
     income: @Composable () -> Unit = {},
@@ -113,6 +117,7 @@ private fun ProviderHomeContent(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TabTitle(stringResource(R.string.home_greeting), Modifier.weight(1f))
+            appointments()
             bell()
         }
         if (state.isVisible) {

@@ -16,6 +16,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /** Ajustes de precio (API-36), pagos y adeudos (API-37) y recordatorio manual (API-53). */
 interface PaymentApi {
@@ -41,6 +42,10 @@ interface PaymentApi {
 
     @GET("me/debts")
     suspend fun debts(): DataResponse<DebtsDto>
+
+    /** Por páginas (API-69): `total_due` y `count` siguen siendo de todos los adeudos. */
+    @GET("me/debts")
+    suspend fun debtsPage(@Query("page") page: Int, @Query("limit") limit: Int): DebtsPageDto
 
     /** Uno cada 24 horas por servicio, contando los automáticos (API-53). */
     @POST("service-requests/{id}/debt-reminders")
@@ -125,7 +130,17 @@ data class PaymentSummaryDto(
 data class DebtsDto(
     @SerialName("total_due") val totalDue: String = "0.00",
     val debts: List<DebtDto> = emptyList(),
+    val count: Int? = null,
 )
+
+@Serializable
+data class DebtsPageDto(
+    val data: DebtsDto = DebtsDto(),
+    val pagination: DebtsPaginationDto = DebtsPaginationDto(),
+)
+
+@Serializable
+data class DebtsPaginationDto(val page: Int = 1, @SerialName("total_pages") val totalPages: Int = 0)
 
 @Serializable
 data class DebtDto(

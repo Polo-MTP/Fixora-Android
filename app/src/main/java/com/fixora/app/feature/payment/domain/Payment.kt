@@ -110,7 +110,15 @@ data class Debt(
     val canRemind: Boolean get() = nextReminderAt == null && !summary.awaitsConfirmation
 }
 
-data class Debts(val totalDue: String, val debts: List<Debt>)
+data class Debts(
+    val totalDue: String,
+    val debts: List<Debt>,
+    /** Cuántos hay en total, aunque solo se haya cargado una página (API-69). */
+    val count: Int = debts.size,
+    /** Quedan más páginas por pedir (ANDROID-57). */
+    val hasMore: Boolean = false,
+    val page: Int = 1,
+)
 
 /** Montos en pesos como los maneja la API: texto con hasta 2 decimales. */
 object MoneyRules {

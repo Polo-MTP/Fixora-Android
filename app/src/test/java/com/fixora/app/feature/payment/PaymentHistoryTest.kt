@@ -7,6 +7,7 @@ import com.fixora.app.feature.payment.data.PaymentHistoryRepository
 import com.fixora.app.feature.payment.data.PaymentHistoryResponseDto
 import com.fixora.app.feature.payment.data.PaymentRepository
 import com.fixora.app.feature.payment.domain.AdjustmentReason
+import com.fixora.app.feature.payment.domain.Debt
 import com.fixora.app.feature.payment.domain.Debts
 import com.fixora.app.feature.payment.domain.PaymentHistoryPage
 import com.fixora.app.feature.payment.domain.PaymentHistoryRules
@@ -14,6 +15,8 @@ import com.fixora.app.feature.payment.domain.PaymentMethod
 import com.fixora.app.feature.payment.domain.PaymentPeriod
 import com.fixora.app.feature.payment.domain.PaymentRecord
 import com.fixora.app.feature.payment.domain.PaymentStatus
+import com.fixora.app.feature.payment.domain.PaymentSummary
+import com.fixora.app.feature.payment.ui.debts.DebtsViewModel
 import com.fixora.app.feature.payment.ui.history.PaymentHistoryViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -139,5 +142,61 @@ class PaymentHistoryTest {
         vm.selectPeriod(PaymentPeriod.LastMonth)
         assertEquals(listOf(3), asked)
         assertEquals(listOf("4"), vm.uiState.value.payments.map { it.id })
+    }
+
+    @Test
+    fun `ver mas muestra de 20 en 20 y pide mas paginas al llegar al tope`() {
+        // 12 páginas de 5 pagos, todas de noviembre: el tope inicial (10 páginas) deja 10 pagos fuera.
+        val pages = (1..12).associateWith { page ->
+            (1..5).map { n -> record("$page-$n", "2026-11-${(28 - page).toString().padStart(2, '0')}T18:00:00Z") }
+        }
+        val history = PaymentHistoryRepository { page -> ApiResult.Success(PaymentHistoryPage(pages.getValue(page), page, totalPages = 12)) }
+        val vm = PaymentHistoryViewModel(history, FakePayments(ApiResult.Failure(ApiError.NoConnection))).apply {
+            today = { this@PaymentHistoryTest.today }
+            zone = { this@PaymentHistoryTest.zone }
+            retry()
+        }
+        assertEquals(50, vm.uiState.value.payments.size)
+        assertEquals(20, vm.uiState.value.visiblePayments.size)
+        assertTrue(vm.uiState.value.truncated)
+
+        vm.showMore()
+        vm.showMore()
+        assertEquals(50, vm.uiState.value.visiblePayments.size)
+        assertTrue(vm.uiState.value.canShowMore)
+
+        // Ya se ve todo lo cargado: ahora pide las páginas que faltaban y las suma al resumen.
+        vm.showMore()
+        assertEquals(60, vm.uiState.value.payments.size)
+        assertEquals(60, vm.uiState.value.summary!!.confirmedCount)
+        assertFalse(vm.uiState.value.truncated)
+        assertFalse(vm.uiState.value.canShowMore)
+    }
+
+    private fun debt(id: String) = Debt(id, "Plomería", null, PaymentSummary("100.00", "0.00", "0.00", "100.00", true), 0, null, null)
+
+    private class PagedDebts(private val pages: Map<Int, Debts>) : PaymentRepository by FakePayments(ApiResult.Failure(ApiError.NoConnection)) {
+        val asked = mutableListOf<Int>()
+        override suspend fun debtsPage(page: Int): ApiResult<Debts> {
+            asked += page
+            return ApiResult.Success(pages.getValue(page))
+        }
+    }
+
+    @Test
+    fun `los adeudos llegan de 20 en 20 con ver mas`() {
+        val first = Debts("4000.00", (1..20).map { debt("$it") }, count = 40, hasMore = true, page = 1)
+        val second = Debts("4000.00", (21..40).map { debt("$it") } + debt("20"), count = 40, hasMore = false, page = 2)
+        val repository = PagedDebts(mapOf(1 to first, 2 to second))
+        val vm = DebtsViewModel(repository)
+        assertEquals(20, vm.uiState.value.debts!!.debts.size)
+        assertEquals(40, vm.uiState.value.debts!!.count)
+
+        vm.loadMore()
+        val debts = vm.uiState.value.debts!!
+        assertEquals(listOf(1, 2), repository.asked)
+        // El repetido de la página anterior no se duplica.
+        assertEquals(40, debts.debts.size)
+        assertFalse(debts.hasMore)
     }
 }
