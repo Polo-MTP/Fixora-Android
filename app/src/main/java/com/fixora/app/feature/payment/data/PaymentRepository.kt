@@ -44,6 +44,9 @@ interface PaymentRepository {
 
     suspend fun debts(): ApiResult<Debts>
 
+    /** Una página de adeudos (ANDROID-57); sin la API nueva, todos de una vez. */
+    suspend fun debtsPage(page: Int): ApiResult<Debts> = debts()
+
     suspend fun sendReminder(requestId: String): ApiResult<Unit>
 }
 
@@ -109,6 +112,18 @@ class RemotePaymentRepository(
         Debts(totalDue = data.totalDue, debts = data.debts.map { it.toDomain() })
     }
 
+    override suspend fun debtsPage(page: Int) = safeApiCall(json) {
+        val response = api.debtsPage(page, DEBTS_PAGE_SIZE)
+        val items = response.data.debts.map { it.toDomain() }
+        Debts(
+            totalDue = response.data.totalDue,
+            debts = items,
+            count = response.data.count ?: items.size,
+            hasMore = response.pagination.page < response.pagination.totalPages,
+            page = response.pagination.page,
+        )
+    }
+
     override suspend fun sendReminder(requestId: String) = safeApiCall(json) { api.sendReminder(requestId) }
 }
 
@@ -122,3 +137,6 @@ object PaymentModule {
     @Provides
     fun providePaymentRepository(api: PaymentApi, json: Json): PaymentRepository = RemotePaymentRepository(api, json)
 }
+
+/** Adeudos por página en la pantalla de Adeudos (ANDROID-57). */
+const val DEBTS_PAGE_SIZE = 20

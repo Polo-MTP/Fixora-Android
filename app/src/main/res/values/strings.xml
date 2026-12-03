@@ -1087,7 +1087,6 @@
     <string name="payment_history_pending">Por confirmar (%1$d)</string>
     <string name="payment_history_rejected">Rechazados</string>
     <string name="payment_history_empty">No hay pagos en este periodo.</string>
-    <string name="payment_history_truncated">Se muestran los pagos más recientes; los más antiguos de este periodo no se cargaron.</string>
     <string name="payment_history_service">Servicio %1$s</string>
     <string name="payment_history_rejection">Motivo: %1$s</string>
     <string name="payment_history_status_confirmed">Confirmado</string>
