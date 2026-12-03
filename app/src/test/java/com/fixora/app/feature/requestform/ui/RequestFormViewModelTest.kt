@@ -59,6 +59,7 @@ class RequestFormViewModelTest {
         val slotDays = mutableListOf<LocalDate>()
         var uploads = 0
         var slots: List<TimeSlot> = emptyList()
+        var createError: ApiError? = null
         override suspend fun uploadPhotos(photos: List<ByteArray>): ApiResult<List<String>> {
             uploads += photos.size
             return ApiResult.Success(photos.indices.map { "photos/30/$it.jpg" })
@@ -69,6 +70,7 @@ class RequestFormViewModelTest {
         }
         override suspend fun create(draft: RequestDraft): ApiResult<String> {
             drafts += draft
+            createError?.let { return ApiResult.Failure(it) }
             return ApiResult.Success("31")
         }
     }
@@ -265,5 +267,18 @@ class RequestFormViewModelTest {
 
         assertTrue(state.openNow)
         assertEquals(WhenMode.Now, state.whenMode)
+    }
+
+    @Test
+    fun withAServiceInProgressItSwitchesToSchedulingAndSaysWhy() {
+        create(categoryId = "1")
+        viewModel.onProblemSelected("Fuga de agua")
+        form.createError = ApiError.Http(409, "ACTIVE_SERVICE_IN_PROGRESS", "Ya tienes un servicio en curso (#408).")
+
+        viewModel.send()
+
+        assertEquals(WhenMode.Scheduled, state.whenMode)
+        assertEquals("ACTIVE_SERVICE_IN_PROGRESS", (state.sendError as ApiError.Http).code)
+        assertNull(state.createdRequestId)
     }
 }
