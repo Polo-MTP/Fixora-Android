@@ -593,6 +593,7 @@
     <string name="request_form_current_location">Mi ubicación actual</string>
     <string name="request_form_current_hint">Usa la dirección donde estás ahora</string>
     <string name="request_form_current_failed">No pudimos saber tu dirección. Prende la ubicación o elige una guardada.</string>
+    <string name="request_form_far_address">Esta dirección está a %1$s km de donde estás. Revisa que sea la correcta.</string>
     <string name="request_form_locating">Buscando tu dirección…</string>
     <string name="request_form_no_address">Elige a dónde va el técnico</string>
     <string name="request_form_add_address">Agregar dirección</string>

@@ -8,6 +8,8 @@ import com.fixora.app.core.network.ApiError
 import com.fixora.app.core.network.ApiResult
 import com.fixora.app.feature.account.data.AccountRepository
 import com.fixora.app.feature.account.domain.Address
+import com.fixora.app.feature.availability.location.Coordinates
+import com.fixora.app.feature.map.domain.MapRules
 import com.fixora.app.feature.providerprofile.data.ProviderProfileRepository
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
@@ -55,6 +57,8 @@ data class RequestFormUiState(
     val currentAddress: CurrentAddress? = null,
     val isResolvingCurrent: Boolean = false,
     val currentAddressFailed: Boolean = false,
+    /** Dónde está el celular al abrir el formulario; null sin permiso o sin señal (ANDROID-64). */
+    val here: Coordinates? = null,
     val whenMode: WhenMode = WhenMode.Now,
     /** Fuera de su horario solo se puede agendar (ANDROID-50); la API rechaza «lo antes posible». */
     val openNow: Boolean = true,
@@ -76,6 +80,17 @@ data class RequestFormUiState(
     val selectedAddress: Address? get() = (addressChoice as? AddressChoice.Saved)?.let { choice -> addresses.firstOrNull { it.id == choice.id } }
     val canAddPhoto: Boolean get() = photos.size < RequestFormRules.MAX_PHOTOS
 
+    /**
+     * Kilómetros a los que está la dirección guardada elegida, solo si está lejos de donde está el
+     * celular (ANDROID-64): así no se manda sin querer a una dirección de otra ciudad.
+     */
+    val farAddressKm: Double?
+        get() {
+            val target = selectedAddress?.location ?: return null
+            val from = here ?: return null
+            return MapRules.distanceKm(from, target).takeIf { it > FAR_ADDRESS_KM }
+        }
+
     val missing: MissingField?
         get() = when {
             service == null -> MissingField.Service
@@ -86,6 +101,11 @@ data class RequestFormUiState(
             whenMode == WhenMode.Scheduled && selectedSlot == null -> MissingField.Slot
             else -> null
         }
+
+    companion object {
+        /** A partir de aquí la dirección ya no es de la misma zona y se avisa. */
+        const val FAR_ADDRESS_KM = 50.0
+    }
 }
 
 /** Formulario de solicitud y agendar cita (ANDROID-15, Figma «Fixora - Solicitar servicio»). */
@@ -120,9 +140,16 @@ class RequestFormViewModel @Inject constructor(
 
     private var slotsJob: Job? = null
 
+    /** Sin dirección principal se intenta una sola vez con la ubicación actual (ANDROID-64). */
+    private var triedCurrentByDefault = false
+
     init {
         loadProvider()
         watchAddresses()
+        viewModelScope.launch {
+            val here = currentAddress.here()
+            _uiState.update { it.copy(here = here) }
+        }
     }
 
     fun retry() = loadProvider()
@@ -283,9 +310,29 @@ class RequestFormViewModel @Inject constructor(
                     val choice = when {
                         added?.id != null -> AddressChoice.Saved(added.id)
                         stillThere != null || state.addressChoice == AddressChoice.Current -> state.addressChoice
-                        else -> (addresses.firstOrNull { it.isMain } ?: addresses.firstOrNull())?.id?.let(AddressChoice::Saved)
+                        // ANDROID-64: sin principal ya no se elige la primera guardada (podía ser de
+                        // otra ciudad); se intenta con la ubicación actual y, si no, que la elija.
+                        else -> addresses.firstOrNull { it.isMain }?.id?.let(AddressChoice::Saved)
                     }
                     state.copy(addresses = addresses, addressChoice = choice)
+                }
+                if (_uiState.value.addressChoice == null && !triedCurrentByDefault) useCurrentByDefault()
+            }
+        }
+    }
+
+    /** Como «Mi ubicación actual», pero sin avisar si falla: solo queda sin dirección elegida. */
+    private fun useCurrentByDefault() {
+        triedCurrentByDefault = true
+        _uiState.update { it.copy(isResolvingCurrent = true) }
+        viewModelScope.launch {
+            val resolved = currentAddress.resolve()
+            _uiState.update {
+                when {
+                    resolved == null -> it.copy(isResolvingCurrent = false)
+                    // Mientras se buscaba, eligió otra.
+                    it.addressChoice != null -> it.copy(isResolvingCurrent = false, currentAddress = resolved)
+                    else -> it.copy(isResolvingCurrent = false, currentAddress = resolved, addressChoice = AddressChoice.Current)
                 }
             }
         }

@@ -19,6 +19,10 @@ data class PushMessage(
         const val KEY_ENTITY_TYPE = "entity_type"
         const val KEY_ENTITY_ID = "entity_id"
         const val KEY_IS_ALARM = "is_alarm"
+        const val KEY_STATUS = "status"
+
+        /** Aviso silencioso: la solicitud ya no se puede responder y hay que quitar su alarma. */
+        const val TYPE_ALARM_WITHDRAWN = "solicitud_retirada"
 
         /** null si no trae tipo (por ejemplo, una prueba enviada desde la consola de Firebase). */
         fun fromData(data: Map<String, String?>): PushMessage? {

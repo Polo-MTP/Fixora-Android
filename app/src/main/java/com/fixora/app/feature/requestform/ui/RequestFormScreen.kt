@@ -95,6 +95,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToLong
 
 private val Spanish = Locale.forLanguageTag("es-MX")
 private val SlotFormat = DateTimeFormatter.ofPattern("H:mm", Spanish)
@@ -245,6 +246,10 @@ private fun RequestFormContent(
                         }
                         if (state.currentAddressFailed) {
                             Text(stringResource(R.string.request_form_current_failed), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
+                        }
+                        // ANDROID-64: una dirección de otra ciudad se elige sin querer; se avisa.
+                        state.farAddressKm?.let { km ->
+                            Text(stringResource(R.string.request_form_far_address, formatKm(km)), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
                         }
                     }
                 }
@@ -685,3 +690,6 @@ private fun RequestFormPreview() {
         )
     }
 }
+
+/** «1,050»: kilómetros enteros con separador de miles. */
+internal fun formatKm(km: Double): String = String.format(java.util.Locale.US, "%,d", km.roundToLong())

@@ -244,6 +244,54 @@ class RequestFormViewModelTest {
     }
 
     @Test
+    fun withoutAMainAddressItUsesTheCurrentLocationInsteadOfTheFirstSaved() {
+        account.list.value = listOf(work, home.copy(isMain = false))
+        currentAddress = CurrentAddress("Colón", "100", "Centro", "Torreón", "Coahuila", "27000", Coordinates(25.5428, -103.4068))
+
+        create(categoryId = "1")
+
+        assertEquals(AddressChoice.Current, state.addressChoice)
+        assertEquals("27000", state.currentAddress?.postalCode)
+        assertFalse(state.isResolvingCurrent)
+    }
+
+    @Test
+    fun withoutAMainAddressNorLocationItAsksToChooseOne() {
+        account.list.value = listOf(work, home.copy(isMain = false))
+
+        create(categoryId = "1")
+        viewModel.onProblemSelected("Sin agua")
+
+        assertNull(state.addressChoice)
+        assertEquals(MissingField.Address, state.missing)
+        // Fue automático: no se muestra el error de «Mi ubicación actual».
+        assertFalse(state.currentAddressFailed)
+    }
+
+    @Test
+    fun aSavedAddressFarFromWhereThePhoneIsGetsAWarning() {
+        // El celular en Torreón y la dirección principal en la CDMX.
+        currentAddress = CurrentAddress("Colón", "100", "Centro", "Torreón", "Coahuila", "27000", Coordinates(25.5428, -103.4068))
+
+        create(categoryId = "1")
+
+        assertEquals(AddressChoice.Saved("14"), state.addressChoice)
+        val km = checkNotNull(state.farAddressKm)
+        assertTrue(km > 800)
+
+        // Cerca de la dirección no hay aviso.
+        currentAddress = CurrentAddress("Av. Juárez", "10", "Centro", "Cuauhtémoc", "CDMX", "06000", Coordinates(19.43, -99.13))
+        create(categoryId = "1")
+        assertNull(state.farAddressKm)
+    }
+
+    @Test
+    fun theDistanceIsWrittenWithThousands() {
+        assertEquals("1,050", formatKm(1050.4))
+        assertEquals("63", formatKm(62.6))
+    }
+
+    @Test
     fun anAddressAddedFromHereGetsChosen() {
         create(categoryId = "1")
         val new = Address("16", "Mamá", "Insurgentes", "5", "", "Roma", "06700", "Cuauhtémoc", "CDMX", "", isMain = false)
