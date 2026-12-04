@@ -30,13 +30,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,6 +66,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.fixora.app.BuildConfig
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
+import com.fixora.app.core.designsystem.component.FixoraSlideButton
 import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.ErrorRed
 import com.fixora.app.core.designsystem.theme.Mist200
@@ -123,7 +122,6 @@ fun TripScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    var confirmingFinish by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { results -> viewModel.onLocationPermissionResult(results.values.any { it }) }
@@ -186,7 +184,7 @@ fun TripScreen(
             onReport = onReport,
             onProposeAdjustment = viewModel::openAdjustment,
             onCancel = viewModel::openCancel,
-            onAdvance = { if (state.nextStep == TripStep.Finish) confirmingFinish = true else viewModel.advance() },
+            onAdvance = viewModel::advance,
             onSimulate = viewModel::simulateTrip,
             onEnableLocation = { permissionLauncher.launch(FusedLocationSource.LOCATION_PERMISSIONS) },
             onOpenSettings = {
@@ -203,24 +201,6 @@ fun TripScreen(
                     }
                 }
             },
-        )
-    }
-
-    if (confirmingFinish) {
-        AlertDialog(
-            onDismissRequest = { confirmingFinish = false },
-            title = { Text(stringResource(R.string.trip_finish_title)) },
-            text = { Text(stringResource(R.string.trip_finish_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmingFinish = false
-                    viewModel.advance()
-                }) { Text(stringResource(R.string.trip_finish_confirm), color = Orange500) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingFinish = false }) { Text(stringResource(R.string.trip_finish_cancel), color = Navy800) }
-            },
-            containerColor = White,
         )
     }
 
@@ -401,20 +381,21 @@ private fun TripNavigation(
                     )
                 }
             }
+            // ANDROID-70: los pasos se confirman deslizando, para no activarlos con un toque accidental.
             state.nextStep?.let { step ->
-                FixoraPrimaryButton(
+                FixoraSlideButton(
                     text = if (lockedUntil != null) {
                         stringResource(R.string.trip_start_from, AppointmentFormats.hours(lockedUntil, null, ZoneId.systemDefault()))
                     } else {
                         stringResource(
                             when (step) {
-                                TripStep.Start -> R.string.trip_start
-                                TripStep.Arrive -> R.string.trip_arrived
-                                TripStep.Finish -> R.string.trip_finish
+                                TripStep.Start -> R.string.trip_slide_start
+                                TripStep.Arrive -> R.string.trip_slide_arrived
+                                TripStep.Finish -> R.string.trip_slide_finish
                             },
                         )
                     },
-                    onClick = onAdvance,
+                    onConfirm = onAdvance,
                     loading = state.isAdvancing,
                     enabled = lockedUntil == null && !(step == TripStep.Finish && state.waitsAdjustmentAnswer),
                 )
