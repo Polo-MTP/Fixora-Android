@@ -671,11 +671,8 @@
     <string name="client_request_accepted_title">¡Aceptaron tu solicitud!</string>
     <string name="client_request_completed_title">Servicio terminado</string>
     <string name="client_request_completed_hint">Gracias por usar Fixora.</string>
-    <string name="client_request_your_technician">Tu técnico</string>
     <!-- ANDROID-27: tarjeta del técnico -->
     <string name="technician_card_verified">Datos verificados por Fixora</string>
-    <string name="technician_card_vehicle">Llega en</string>
-    <string name="technician_card_vehicle_unknown">Vehículo registrado</string>
     <string name="technician_card_plate">Placas %1$s</string>
     <string name="client_request_technician_pending">Por asignar</string>
     <string name="client_request_step_accepted">Aceptada</string>
@@ -700,6 +697,9 @@
     <string name="client_tracking_cancel_placeholder">Por ejemplo: ya se resolvió el problema</string>
     <string name="client_tracking_cancel_confirm">Cancelar servicio</string>
     <string name="client_request_call">Llamar al negocio</string>
+    <string name="client_tracking_call">Llamar</string>
+    <string name="client_tracking_more">Más opciones</string>
+    <string name="client_tracking_step_of">Paso %1$d de %2$d</string>
     <string name="client_request_home">Volver al inicio</string>
     <string name="client_request_waiting_home_hint">Puedes volver al inicio: te avisamos en cuanto respondan y ahí verás en qué va.</string>
 
