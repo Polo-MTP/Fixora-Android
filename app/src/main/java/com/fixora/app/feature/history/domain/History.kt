@@ -43,9 +43,13 @@ data class HistoryItem(
 
 data class HistoryPage(val items: List<HistoryItem>, val page: Int, val totalPages: Int)
 
-/** Los filtros de la lista; cada uno manda a la API los estados que agrupa. */
-enum class HistoryFilter(val statuses: String?) {
+/**
+ * Los filtros de la lista; cada uno manda a la API los estados que agrupa. «Citas» (ANDROID-68)
+ * pide solo las que tienen fecha, con las próximas primero.
+ */
+enum class HistoryFilter(val statuses: String?, val scheduled: Boolean? = null) {
     All(null),
+    Appointments(null, scheduled = true),
     InProgress("pendiente,aceptada,agendada,en_camino,llegado"),
     Completed("completada"),
     Canceled("cancelada,expirada"),

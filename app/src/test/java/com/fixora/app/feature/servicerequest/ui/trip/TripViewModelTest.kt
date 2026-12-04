@@ -59,11 +59,14 @@ class TripViewModelTest {
         var summary: PaymentSummary? = null
         var canceledBy: String? = null
         var canceledReason: String? = null
+        var scheduledAt: java.time.Instant? = null
+        var startAvailableAt: java.time.Instant? = null
         override suspend fun request(id: String) = ApiResult.Success(
             ServiceRequest(
                 id = id, status = status, isEmergency = false, description = "Fuga", categoryName = "Plomería",
                 clientName = "Carla Prueba", clientRating = 0.0, zone = "Torreón Jardín", position = Coordinates(25.6054, -103.3593),
-                basePrice = "300.00", photoUrls = emptyList(), createdAt = null, expiresAt = null, scheduledAt = null,
+                basePrice = "300.00", photoUrls = emptyList(), createdAt = null, expiresAt = null, scheduledAt = scheduledAt,
+                startAvailableAt = startAvailableAt,
                 technicianName = "juan", street = "Av. Morelos 845", agreedPrice = "300.00",
                 adjustments = adjustments, payments = payments, paymentSummary = summary,
                 canceledBy = canceledBy, canceledReason = canceledReason,
@@ -164,12 +167,54 @@ class TripViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun create(status: RequestStatus) {
-        repository = FakeRepository(status)
+    private fun create(status: RequestStatus, setup: FakeRepository.() -> Unit = {}) {
+        repository = FakeRepository(status).apply(setup)
         viewModel = TripViewModel(SavedStateHandle(mapOf("requestId" to "15")), repository, location, trip, payments) { _, _ ->
             error("En las pruebas la evidencia se agrega con addEvidence")
         }
         scheduler.runCurrent()
+    }
+
+    @Test
+    fun anAppointmentCannotStartUntilAnHourBefore() {
+        // ANDROID-67: cita para pasado mañana; la API deja empezarla una hora antes.
+        val start = java.time.Instant.now().plus(java.time.Duration.ofDays(2))
+        create(RequestStatus.Scheduled) {
+            scheduledAt = start
+            startAvailableAt = start.minus(java.time.Duration.ofHours(1))
+        }
+
+        assertEquals(TripStep.Start, state.nextStep)
+        assertEquals(start.minus(java.time.Duration.ofHours(1)), state.startLockedUntil)
+        viewModel.advance()
+        scheduler.runCurrent()
+        assertTrue(repository.steps.isEmpty())
+
+        // Llega la hora previa: con la siguiente revisión ya se puede.
+        viewModel.now = { start.minus(java.time.Duration.ofMinutes(59)) }
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+        assertNull(state.startLockedUntil)
+        viewModel.advance()
+        scheduler.runCurrent()
+        assertEquals(listOf(TripStep.Start to here), repository.steps)
+    }
+
+    @Test
+    fun withoutTheApiFieldTheAppointmentStillWaitsAnHourBefore() {
+        val start = java.time.Instant.now().plus(java.time.Duration.ofHours(3))
+        create(RequestStatus.Scheduled) { scheduledAt = start }
+
+        assertEquals(start.minus(java.time.Duration.ofHours(1)), state.startLockedUntil)
+    }
+
+    @Test
+    fun anAppointmentWithinTheHourOrAnImmediateRequestStartsRightAway() {
+        create(RequestStatus.Scheduled) { scheduledAt = java.time.Instant.now().plus(java.time.Duration.ofMinutes(30)) }
+        assertNull(state.startLockedUntil)
+
+        create(RequestStatus.Accepted)
+        assertNull(state.startLockedUntil)
     }
 
     @Test

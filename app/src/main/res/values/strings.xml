@@ -541,6 +541,8 @@
     <string name="incoming_accept_for">Aceptar por $%1$s</string>
     <string name="incoming_accept">Aceptar</string>
     <string name="incoming_reject">Rechazar</string>
+    <string name="trip_appointment_later">Tu cita es el %1$s a las %2$s. Podrás empezarla una hora antes.</string>
+    <string name="trip_start_from">Podrás empezarla desde las %1$s</string>
     <string name="appointment_approve_for">Aprobar cita por $%1$s</string>
     <string name="appointment_approve">Aprobar cita</string>
     <string name="appointment_reject">Rechazar cita</string>
@@ -687,6 +689,8 @@
     <!-- ANDROID-22: seguimiento del técnico -->
     <string name="client_tracking_preparing">Tu técnico se prepara para salir. Aquí lo verás en camino.</string>
     <string name="client_tracking_scheduled_for">Tu cita es el %1$s. Aquí verás al técnico cuando salga.</string>
+    <string name="client_tracking_appointment_title">Cita confirmada</string>
+    <string name="client_tracking_appointment_hint">Te avisaremos una hora antes y cuando el técnico vaya en camino. Aquí lo verás llegar.</string>
     <string name="client_tracking_on_the_way">Tu técnico va en camino.</string>
     <string name="client_tracking_arrived_title">Tu técnico llegó</string>
     <string name="client_tracking_arrived_text">Ya está en tu domicilio.</string>
@@ -1004,6 +1008,9 @@
     <!-- Historial de servicios del cliente (ANDROID-37) -->
     <string name="history_title">Actividad</string>
     <string name="history_filter_all">Todos</string>
+    <string name="history_filter_appointments">Citas</string>
+    <string name="history_appointment_on">Cita: %1$s</string>
+    <string name="history_empty_appointments">No tienes citas. Puedes agendar una desde la ficha de un negocio.</string>
     <string name="history_filter_in_progress">En curso</string>
     <string name="history_filter_completed">Completados</string>
     <string name="history_filter_canceled">Cancelados</string>

@@ -123,6 +123,7 @@ data class ServiceRequestDto(
     @SerialName("expires_at") val expiresAt: String? = null,
     @SerialName("scheduled_at") val scheduledAt: String? = null,
     @SerialName("scheduled_end") val scheduledEnd: String? = null,
+    @SerialName("start_available_at") val startAvailableAt: String? = null,
     /** Quién la canceló (cliente, proveedor o sistema) y por qué. */
     @SerialName("canceled_by") val canceledBy: String? = null,
     @SerialName("canceled_reason") val canceledReason: String? = null,

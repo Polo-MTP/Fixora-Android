@@ -99,6 +99,7 @@ import com.fixora.app.feature.servicerequest.domain.CancelRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
 import com.fixora.app.feature.servicerequest.domain.chatOpenAfterCompletion
+import com.fixora.app.feature.servicerequest.ui.AppointmentFormats
 import com.fixora.app.feature.servicerequest.ui.incoming.IncomingRequestViewModel
 import java.io.File
 import java.time.Duration
@@ -383,18 +384,39 @@ private fun TripNavigation(
             }
             if (state.noPosition) Text(stringResource(R.string.trip_no_position), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
             state.actionError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
+            // ANDROID-67: la cita todavía no se puede empezar; se dice desde cuándo.
+            val lockedUntil = state.startLockedUntil
+            if (lockedUntil != null) {
+                val zone = ZoneId.systemDefault()
+                request.scheduledAt?.let { start ->
+                    Text(
+                        stringResource(
+                            R.string.trip_appointment_later,
+                            // A media frase va en minúscula: «el martes 8 de diciembre».
+                            AppointmentFormats.day(start, zone).replaceFirstChar { it.lowercase() },
+                            AppointmentFormats.hours(start, null, zone),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Navy900,
+                    )
+                }
+            }
             state.nextStep?.let { step ->
                 FixoraPrimaryButton(
-                    text = stringResource(
-                        when (step) {
-                            TripStep.Start -> R.string.trip_start
-                            TripStep.Arrive -> R.string.trip_arrived
-                            TripStep.Finish -> R.string.trip_finish
-                        },
-                    ),
+                    text = if (lockedUntil != null) {
+                        stringResource(R.string.trip_start_from, AppointmentFormats.hours(lockedUntil, null, ZoneId.systemDefault()))
+                    } else {
+                        stringResource(
+                            when (step) {
+                                TripStep.Start -> R.string.trip_start
+                                TripStep.Arrive -> R.string.trip_arrived
+                                TripStep.Finish -> R.string.trip_finish
+                            },
+                        )
+                    },
                     onClick = onAdvance,
                     loading = state.isAdvancing,
-                    enabled = !(step == TripStep.Finish && state.waitsAdjustmentAnswer),
+                    enabled = lockedUntil == null && !(step == TripStep.Finish && state.waitsAdjustmentAnswer),
                 )
             }
             // Algo salió mal con el cliente o el servicio (ANDROID-30).
