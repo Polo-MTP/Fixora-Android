@@ -18,13 +18,13 @@ interface RequestFormApi {
     @POST("service-requests")
     suspend fun create(@Body body: CreateRequestBody): DataResponse<CreatedRequestDto>
 
-    /** Horarios libres de un día (YYYY-MM-DD) para ese servicio, ya sin los ocupados. */
-    @GET("branches/{id}/availability")
-    suspend fun freeSlots(
+    /** Los próximos [days] días desde hoy con sus horarios libres para ese servicio (API-80). */
+    @GET("branches/{id}/availability/days")
+    suspend fun availabilityDays(
         @Path("id") branchId: String,
         @Query("category_id") categoryId: String,
-        @Query("date") date: String,
-    ): DataResponse<List<SlotDto>>
+        @Query("days") days: Int,
+    ): DataResponse<AvailabilityDaysDto>
 
     @Multipart
     @POST("files/upload")
@@ -61,6 +61,19 @@ data class NewAddressDto(
 
 @Serializable
 data class CreatedRequestDto(val id: String)
+
+@Serializable
+data class AvailabilityDaysDto(
+    val timezone: String,
+    val days: List<AvailabilityDayDto> = emptyList(),
+)
+
+@Serializable
+data class AvailabilityDayDto(
+    val date: String,
+    val open: Boolean = false,
+    val slots: List<SlotDto> = emptyList(),
+)
 
 @Serializable
 data class SlotDto(
