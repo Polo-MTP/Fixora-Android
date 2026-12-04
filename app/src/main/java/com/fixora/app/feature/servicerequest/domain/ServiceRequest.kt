@@ -55,6 +55,8 @@ data class ServiceRequest(
     val expiresAt: Instant?,
     val scheduledAt: Instant?,
     val technicianName: String?,
+    /** Fin de la cita según la duración del servicio (API-76); null si no es cita. */
+    val scheduledEnd: Instant? = null,
     val categoryId: String? = null,
     val branchId: String? = null,
     val branchName: String? = null,

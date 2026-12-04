@@ -305,7 +305,8 @@ private fun DaySection(
                     appointment = entry,
                     zone = agenda.zone,
                     employee = employeeName(agenda.employees, entry.employeeId),
-                    onClick = { onOpenRequest(entry.requestId, entry.needsResponse) },
+                    // Una cita nunca abre la alarma: se aprueba desde su detalle (ANDROID-66).
+                    onClick = { onOpenRequest(entry.requestId, false) },
                 )
                 is ScheduleBlock -> BlockCard(
                     block = entry,

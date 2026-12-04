@@ -21,6 +21,14 @@ class NotificationNavigationTest {
     }
 
     @Test
+    fun aNewAppointmentOpensItsDetailNotTheAlarm() {
+        // ANDROID-66: la API la manda sin is_alarm; se aprueba desde el detalle.
+        val message = PushMessage(type = "nueva_cita", entityType = "service_request", entityId = "335")
+
+        assertEquals(ServiceRequestRoute("335"), notificationRoute(message))
+    }
+
+    @Test
     fun clientStatusChangesAlsoOpenTheRequest() {
         val message = PushMessage(type = "solicitud_aceptada", entityType = "service_request", entityId = "8")
 

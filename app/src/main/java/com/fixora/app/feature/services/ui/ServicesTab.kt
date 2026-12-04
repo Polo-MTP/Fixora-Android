@@ -72,7 +72,7 @@ fun ServicesTab(
         onSelect = viewModel::select,
         onRetry = viewModel::retry,
         onLoadMore = viewModel::loadMore,
-        onOpen = { onOpenRequest(it.id, ServiceRules.needsResponse(it)) },
+        onOpen = { onOpenRequest(it.id, ServiceRules.opensAlarm(it)) },
     )
 }
 

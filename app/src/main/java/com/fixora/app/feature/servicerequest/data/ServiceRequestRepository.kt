@@ -52,6 +52,7 @@ internal fun ServiceRequestDto.toServiceRequest() = ServiceRequest(
     createdAt = parseApiInstant(createdAt),
     expiresAt = parseApiInstant(expiresAt),
     scheduledAt = parseApiInstant(scheduledAt),
+    scheduledEnd = parseApiInstant(scheduledEnd),
     technicianName = technician?.name?.takeIf { it.isNotBlank() },
     categoryId = category?.id,
     branchId = branch?.id,

@@ -22,8 +22,12 @@ enum class ServiceGroup(val statuses: String) {
 data class ServicesPage(val items: List<ServiceRequest>, val page: Int, val totalPages: Int)
 
 object ServiceRules {
-    /** Por responder: se abre donde se acepta o rechaza; las demás, en su pantalla de seguimiento. */
-    fun needsResponse(request: ServiceRequest): Boolean = request.status == RequestStatus.Pending
+    /**
+     * Inmediata por responder: se abre en la alarma. Una cita pendiente no suena (ANDROID-66): se
+     * abre en su detalle, donde también se aprueba o rechaza; las demás, en su seguimiento.
+     */
+    fun opensAlarm(request: ServiceRequest): Boolean =
+        request.status == RequestStatus.Pending && request.scheduledAt == null
 
     /** Las pendientes que ya vencieron no se pueden responder aunque la API aún no las cierre. */
     fun stillPending(request: ServiceRequest, now: Instant): Boolean =
