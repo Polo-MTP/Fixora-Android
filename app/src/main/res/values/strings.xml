@@ -734,15 +734,11 @@
     <string name="trip_reference">Referencia: %1$s</string>
     <string name="trip_other_app">Abrir en otra app de mapas</string>
     <string name="trip_no_position">No pudimos leer tu ubicación. Revisa que el GPS esté encendido e inténtalo de nuevo.</string>
-    <string name="trip_start">Iniciar traslado</string>
-    <string name="trip_arrived">Llegué</string>
+    <string name="trip_slide_start">Desliza para iniciar el traslado</string>
+    <string name="trip_slide_arrived">Desliza cuando llegues</string>
+    <string name="trip_slide_finish">Desliza para finalizar el servicio</string>
     <string name="trip_simulate">Simular recorrido (pruebas)</string>
     <string name="trip_simulating">Recorrido simulado en marcha…</string>
-    <string name="trip_finish">Finalizar servicio</string>
-    <string name="trip_finish_title">¿Terminaste el trabajo?</string>
-    <string name="trip_finish_text">Al finalizar, el cliente verá el servicio como terminado.</string>
-    <string name="trip_finish_confirm">Finalizar</string>
-    <string name="trip_finish_cancel">Todavía no</string>
     <!-- ANDROID-21: el técnico cancela un servicio ya aceptado -->
     <string name="trip_cancel_open">Cancelar servicio</string>
     <string name="trip_cancel_title">Cancelar servicio</string>
