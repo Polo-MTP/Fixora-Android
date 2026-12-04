@@ -13,8 +13,10 @@ import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
 import com.fixora.app.feature.requestform.data.RequestFormRepository
 import com.fixora.app.feature.requestform.domain.AddressChoice
+import com.fixora.app.feature.requestform.domain.AvailabilityDay
 import com.fixora.app.feature.requestform.domain.CurrentAddress
 import com.fixora.app.feature.requestform.domain.RequestDraft
+import com.fixora.app.feature.requestform.domain.ScheduleAvailability
 import com.fixora.app.feature.requestform.domain.TimeSlot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -56,17 +58,17 @@ class RequestFormViewModelTest {
 
     private class FakeForm : RequestFormRepository {
         val drafts = mutableListOf<RequestDraft>()
-        val slotDays = mutableListOf<LocalDate>()
+        val availabilityCalls = mutableListOf<Pair<String, Int>>()
         var uploads = 0
-        var slots: List<TimeSlot> = emptyList()
+        var days: List<AvailabilityDay> = emptyList()
         var createError: ApiError? = null
         override suspend fun uploadPhotos(photos: List<ByteArray>): ApiResult<List<String>> {
             uploads += photos.size
             return ApiResult.Success(photos.indices.map { "photos/30/$it.jpg" })
         }
-        override suspend fun freeSlots(branchId: String, categoryId: String, date: LocalDate): ApiResult<List<TimeSlot>> {
-            slotDays += date
-            return ApiResult.Success(slots)
+        override suspend fun availability(branchId: String, categoryId: String, days: Int): ApiResult<ScheduleAvailability> {
+            availabilityCalls += categoryId to days
+            return ApiResult.Success(ScheduleAvailability(ZoneId.of("America/Mexico_City"), this.days))
         }
         override suspend fun create(draft: RequestDraft): ApiResult<String> {
             drafts += draft
@@ -113,7 +115,6 @@ class RequestFormViewModelTest {
             photoReader = { byteArrayOf(9) },
             currentAddress = { currentAddress },
         )
-        viewModel.today = { today }
         viewModel.zone = zone
         viewModel.now = { now }
     }
@@ -194,20 +195,28 @@ class RequestFormViewModelTest {
         assertEquals(1, form.drafts.map { it.clientUuid }.toSet().size)
     }
 
+    private fun slot(start: String) = Instant.parse(start).let { TimeSlot(it, it.plusSeconds(3600)) }
+
     @Test
-    fun schedulingShowsOnlyFreeSlotsOfThatDayStillAhead() {
+    fun schedulingLoadsTheNextDaysAtOnceAndPicksTheFirstWithRoom() {
         create(categoryId = "1")
         viewModel.onProblemSelected("Sin agua")
-        val past = TimeSlot(Instant.parse("2026-11-21T16:00:00Z"), Instant.parse("2026-11-21T17:00:00Z"))
-        val later = TimeSlot(Instant.parse("2026-11-21T20:00:00Z"), Instant.parse("2026-11-21T21:00:00Z"))
-        val nextDay = TimeSlot(Instant.parse("2026-11-22T07:00:00Z"), Instant.parse("2026-11-22T08:00:00Z"))
-        form.slots = listOf(past, later, nextDay)
+        val past = slot("2026-11-21T16:00:00Z")
+        val later = slot("2026-11-23T16:00:00Z")
+        form.days = listOf(
+            AvailabilityDay(today, open = true, slots = listOf(past)),
+            AvailabilityDay(today.plusDays(1), open = false, slots = emptyList()),
+            AvailabilityDay(today.plusDays(2), open = true, slots = listOf(later)),
+        )
 
         viewModel.onWhenModeChange(WhenMode.Scheduled)
 
-        assertEquals(7, state.days.size)
-        assertEquals(listOf(today), form.slotDays)
+        assertEquals(listOf("1" to 14), form.availabilityCalls)
+        // Hoy solo tenía un horario que ya pasó: queda apagado y se elige el siguiente día con lugar.
+        assertFalse(state.days.first().available)
+        assertEquals(today.plusDays(2), state.selectedDay)
         assertEquals(listOf(later), state.slots)
+        assertEquals(ZoneId.of("America/Mexico_City"), state.scheduleZone)
         assertEquals(MissingField.Slot, state.missing)
 
         viewModel.onSlotSelected(later)
@@ -216,13 +225,78 @@ class RequestFormViewModelTest {
     }
 
     @Test
-    fun changingTheDayAsksForThatDay() {
+    fun closedOrFullDaysCantBeChosenAndChangingDayDoesNotCallTheApi() {
         create(categoryId = "1")
+        val first = slot("2026-11-22T16:00:00Z")
+        val second = slot("2026-11-24T16:00:00Z")
+        form.days = listOf(
+            AvailabilityDay(today.plusDays(1), open = true, slots = listOf(first)),
+            AvailabilityDay(today.plusDays(2), open = false, slots = emptyList()),
+            AvailabilityDay(today.plusDays(3), open = true, slots = listOf(second)),
+        )
         viewModel.onWhenModeChange(WhenMode.Scheduled)
+        viewModel.onSlotSelected(first)
 
         viewModel.onDaySelected(today.plusDays(2))
+        assertEquals(today.plusDays(1), state.selectedDay)
+        assertEquals(first, state.selectedSlot)
 
-        assertEquals(listOf(today, today.plusDays(2)), form.slotDays)
+        viewModel.onDaySelected(today.plusDays(3))
+        assertEquals(today.plusDays(3), state.selectedDay)
+        assertEquals(listOf(second), state.slots)
+        assertNull(state.selectedSlot)
+        assertEquals(1, form.availabilityCalls.size)
+    }
+
+    @Test
+    fun aTakenSlotReloadsTheDaysWithoutIt() {
+        create(categoryId = "1")
+        viewModel.onProblemSelected("Sin agua")
+        val taken = slot("2026-11-22T16:00:00Z")
+        val other = slot("2026-11-22T17:00:00Z")
+        form.days = listOf(AvailabilityDay(today.plusDays(1), open = true, slots = listOf(taken, other)))
+        viewModel.onWhenModeChange(WhenMode.Scheduled)
+        viewModel.onSlotSelected(taken)
+
+        form.days = listOf(AvailabilityDay(today.plusDays(1), open = true, slots = listOf(other)))
+        form.createError = ApiError.Http(409, "SLOT_TAKEN", "El horario seleccionado ya no está libre.")
+        viewModel.send()
+
+        assertEquals(2, form.availabilityCalls.size)
+        assertEquals(listOf(other), state.slots)
+        assertNull(state.selectedSlot)
+        assertEquals("SLOT_TAKEN", (state.sendError as ApiError.Http).code)
+    }
+
+    @Test
+    fun aChosenSlotSurvivesAReloadIfItIsStillFree() {
+        create(categoryId = "1")
+        val chosen = slot("2026-11-24T16:00:00Z")
+        form.days = listOf(
+            AvailabilityDay(today.plusDays(1), open = true, slots = listOf(slot("2026-11-22T16:00:00Z"))),
+            AvailabilityDay(today.plusDays(3), open = true, slots = listOf(chosen)),
+        )
+        viewModel.onWhenModeChange(WhenMode.Scheduled)
+        viewModel.onDaySelected(today.plusDays(3))
+        viewModel.onSlotSelected(chosen)
+
+        viewModel.retrySlots()
+
+        assertEquals(today.plusDays(3), state.selectedDay)
+        assertEquals(chosen, state.selectedSlot)
+    }
+
+    @Test
+    fun noRoomInTheNextDaysLeavesNothingSelected() {
+        create(categoryId = "1")
+        viewModel.onProblemSelected("Sin agua")
+        form.days = listOf(AvailabilityDay(today, open = false, slots = emptyList()))
+
+        viewModel.onWhenModeChange(WhenMode.Scheduled)
+
+        assertNull(state.selectedDay)
+        assertTrue(state.slots.isEmpty())
+        assertEquals(MissingField.Slot, state.missing)
     }
 
     @Test

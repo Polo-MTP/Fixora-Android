@@ -3,6 +3,8 @@ package com.fixora.app.feature.requestform.domain
 import com.fixora.app.feature.availability.location.Coordinates
 import com.fixora.app.feature.map.domain.normalized
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Dirección armada con la ubicación actual (no está en la libreta de direcciones). */
 data class CurrentAddress(
@@ -19,6 +21,17 @@ data class CurrentAddress(
 
 /** Un horario libre para agendar. */
 data class TimeSlot(val startsAt: Instant, val endsAt: Instant)
+
+/** Un día de la tira para agendar (API-80): sin horario (`open = false`) o lleno se ve apagado. */
+data class AvailabilityDay(val date: LocalDate, val open: Boolean, val slots: List<TimeSlot>) {
+    val available: Boolean get() = slots.isNotEmpty()
+}
+
+/** Los próximos días del negocio y su zona horaria, en la que se muestran las horas. */
+data class ScheduleAvailability(val zone: ZoneId, val days: List<AvailabilityDay>)
+
+/** Cómo se agrupan las horas en el selector. */
+enum class DayPeriod { Morning, Afternoon, Evening }
 
 /** A dónde va el técnico: una dirección guardada o la ubicación actual. */
 sealed interface AddressChoice {
@@ -41,7 +54,21 @@ data class RequestDraft(
 object RequestFormRules {
     const val MAX_PHOTOS = 5
     const val MAX_DESCRIPTION = 2000
-    const val SCHEDULE_DAYS = 7
+    /** Días que se ofrecen para agendar (ANDROID-69). */
+    const val SCHEDULE_DAYS = 14
+
+    /** Mañana antes de las 12:00, tarde hasta las 18:59 y noche desde las 19:00. */
+    fun period(hour: Int): DayPeriod = when {
+        hour < 12 -> DayPeriod.Morning
+        hour < 19 -> DayPeriod.Afternoon
+        else -> DayPeriod.Evening
+    }
+
+    /** Las horas agrupadas por mañana, tarde y noche, en ese orden y sin grupos vacíos. */
+    fun byPeriod(slots: List<TimeSlot>, zone: ZoneId): Map<DayPeriod, List<TimeSlot>> {
+        val grouped = slots.sortedBy { it.startsAt }.groupBy { period(it.startsAt.atZone(zone).hour) }
+        return DayPeriod.entries.mapNotNull { period -> grouped[period]?.let { period to it } }.toMap()
+    }
 
     /** La opción que no agrega texto a la descripción. */
     const val OTHER = "Otro"
