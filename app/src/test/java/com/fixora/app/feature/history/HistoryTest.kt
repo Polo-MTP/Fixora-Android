@@ -126,6 +126,20 @@ class HistoryTest {
     }
 
     @Test
+    fun `el filtro Citas pide solo las citas y no filtra por estado`() {
+        // ANDROID-68: «Mis citas» del cliente, con las próximas primero (lo ordena la API).
+        val repository = FakeRepository()
+        val vm = HistoryListViewModel(repository)
+        vm.selectFilter(HistoryFilter.Appointments)
+        assertEquals(HistoryFilter.Appointments to 1, repository.calls.last())
+        assertEquals(true, HistoryFilter.Appointments.scheduled)
+        assertNull(HistoryFilter.Appointments.statuses)
+        assertNull(HistoryFilter.All.scheduled)
+        // Va justo después de «Todos».
+        assertEquals(HistoryFilter.Appointments, HistoryFilter.entries[1])
+    }
+
+    @Test
     fun `el detalle lee el id de la ruta y muestra el error de la API`() {
         val repository = FakeRepository()
         val vm = HistoryDetailViewModel(SavedStateHandle(mapOf("requestId" to "170")), repository)

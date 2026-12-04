@@ -59,6 +59,7 @@ import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
 import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.Mist200
 import com.fixora.app.core.designsystem.theme.Mist50
+import com.fixora.app.core.designsystem.theme.Navy800
 import com.fixora.app.core.designsystem.theme.Navy900
 import com.fixora.app.core.designsystem.theme.Slate500
 import com.fixora.app.core.designsystem.theme.White
@@ -69,9 +70,11 @@ import com.fixora.app.feature.payment.ui.PaymentSheet
 import com.fixora.app.feature.servicerequest.domain.CancelRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
+import com.fixora.app.feature.servicerequest.ui.AppointmentFormats
 import com.fixora.app.feature.servicerequest.ui.trip.RouteEta
 import com.fixora.app.feature.servicerequest.ui.trip.TripMap
 import com.fixora.app.feature.servicerequest.ui.trip.formatDateTime
+import java.time.ZoneId
 
 /**
  * Seguimiento del cliente (ANDROID-22), en lugar de «Solicitud aceptada»: el mapa con el técnico
@@ -242,7 +245,21 @@ private fun TrackingHeadline(state: ClientRequestUiState, request: ServiceReques
                 )
                 Text(stringResource(R.string.client_tracking_arrived_text), style = MaterialTheme.typography.bodyMedium, color = Slate500)
             }
-            else -> {
+            // ANDROID-68: una cita confirmada dice en grande para cuándo es.
+            else -> request.scheduledAt?.let { scheduled ->
+                val zone = ZoneId.systemDefault()
+                Text(
+                    stringResource(R.string.client_tracking_appointment_title),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Navy900,
+                )
+                Text(
+                    "${AppointmentFormats.day(scheduled, zone)}, ${AppointmentFormats.hours(scheduled, request.scheduledEnd, zone)}",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = Navy800,
+                )
+                Text(stringResource(R.string.client_tracking_appointment_hint), style = MaterialTheme.typography.bodyMedium, color = Slate500)
+            } ?: run {
                 Text(
                     stringResource(R.string.client_request_accepted_title),
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),

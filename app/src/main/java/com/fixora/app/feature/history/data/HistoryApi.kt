@@ -39,6 +39,8 @@ interface HistoryApi {
         @Query("status") status: String?,
         @Query("page") page: Int,
         @Query("limit") limit: Int,
+        /** «Mis citas» (API-79): true = solo citas, con las próximas primero. */
+        @Query("scheduled") scheduled: Boolean? = null,
     ): HistoryListResponseDto
 
     @GET("me/services/{id}")
@@ -230,7 +232,7 @@ interface HistoryRepository {
 
 class RemoteHistoryRepository(private val api: HistoryApi, private val json: Json) : HistoryRepository {
     override suspend fun list(filter: HistoryFilter, page: Int) = safeApiCall(json) {
-        val response = api.list(filter.statuses, page, PAGE_SIZE)
+        val response = api.list(filter.statuses, page, PAGE_SIZE, filter.scheduled)
         HistoryPage(response.data.map { it.toDomain() }, response.pagination.page, response.pagination.totalPages)
     }
 
