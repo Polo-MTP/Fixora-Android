@@ -34,6 +34,14 @@ class FixoraMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        // ANDROID-63: la solicitud ya no se puede responder; se quita su alarma sin mostrar nada.
+        // No queda en el centro de notificaciones, así que la campana no cambia.
+        if (message.data[PushMessage.KEY_TYPE] == PushMessage.TYPE_ALARM_WITHDRAWN) {
+            val requestId = message.data[PushMessage.KEY_ENTITY_ID] ?: return
+            notifier.cancelAlarm(PushNotifier.alarmNotificationId(requestId))
+            incomingAlarms.withdraw(AlarmWithdrawal(requestId, message.data[PushMessage.KEY_STATUS]))
+            return
+        }
         // Cada aviso también queda en el centro de notificaciones: se actualiza la campana.
         scope.launch { notifications.refreshUnread() }
         // Solicitud entrante (ANDROID-13): la API la manda solo con datos para que llegue aquí

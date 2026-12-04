@@ -3,6 +3,8 @@ package com.fixora.app.feature.servicerequest.ui.incoming
 import androidx.lifecycle.SavedStateHandle
 import com.fixora.app.core.network.ApiError
 import com.fixora.app.core.network.ApiResult
+import com.fixora.app.core.notifications.AlarmWithdrawal
+import com.fixora.app.core.notifications.IncomingAlarms
 import com.fixora.app.feature.availability.location.Coordinates
 import com.fixora.app.feature.availability.location.LocationSource
 import com.fixora.app.feature.servicerequest.data.IncomingRequestRepository
@@ -36,9 +38,11 @@ class IncomingRequestViewModelTest {
         val accepted = mutableListOf<String>()
         val rejected = mutableListOf<Pair<String, String>>()
         var loads = 0
+        var requestError: ApiError? = null
 
         override suspend fun request(id: String): ApiResult<ServiceRequest> {
             loads++
+            requestError?.let { return ApiResult.Failure(it) }
             return ApiResult.Success(request)
         }
 
@@ -61,6 +65,7 @@ class IncomingRequestViewModelTest {
     }
 
     private lateinit var repository: FakeRepository
+    private val alarms = IncomingAlarms()
     private lateinit var viewModel: IncomingRequestViewModel
     private val state get() = viewModel.uiState.value
 
@@ -83,7 +88,7 @@ class IncomingRequestViewModelTest {
 
     private fun create(request: ServiceRequest = request()) {
         repository = FakeRepository(request)
-        viewModel = IncomingRequestViewModel(SavedStateHandle(mapOf("requestId" to "23")), repository, FakeLocation())
+        viewModel = IncomingRequestViewModel(SavedStateHandle(mapOf("requestId" to "23")), repository, FakeLocation(), alarms)
         viewModel.now = { start.plusMillis(scheduler.currentTime) }
         scheduler.runCurrent()
     }
@@ -147,6 +152,68 @@ class IncomingRequestViewModelTest {
         assertTrue(state.isClosed)
         assertNull(state.outcome)
         assertFalse(state.isAccepting)
+    }
+
+    @Test
+    fun ifTheTakenEmergencyIsNoLongerVisibleItShowsItClosed() {
+        create()
+        repository.acceptError = ApiError.Http(409, "REQUEST_NOT_PENDING", "Otro técnico ya aceptó la solicitud.")
+        repository.requestError = ApiError.Http(404, "NOT_FOUND", "No encontrada.")
+
+        viewModel.accept()
+        scheduler.runCurrent()
+
+        assertTrue(state.isClosed)
+        assertEquals(RequestStatus.Accepted, state.request?.status)
+        assertNull(state.loadError)
+    }
+
+    @Test
+    fun theSilentNoticeStopsTheAlarmOfThatRequestOnly() {
+        create()
+
+        alarms.withdraw(AlarmWithdrawal(requestId = "99", status = "aceptada"))
+        scheduler.runCurrent()
+        assertTrue(state.isRinging)
+
+        alarms.withdraw(AlarmWithdrawal(requestId = "23", status = "cancelada"))
+        scheduler.runCurrent()
+        assertFalse(state.isRinging)
+        assertEquals(RequestStatus.Canceled, state.request?.status)
+    }
+
+    @Test
+    fun withoutTheNoticeItFindsOutByAskingAgain() {
+        create()
+        val loads = repository.loads
+
+        scheduler.advanceTimeBy(IncomingRequestViewModel.POLL_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+        assertEquals(loads + 1, repository.loads)
+        assertTrue(state.isRinging)
+
+        repository.requestError = ApiError.Http(404, "NOT_FOUND", "No encontrada.")
+        scheduler.advanceTimeBy(IncomingRequestViewModel.POLL_INTERVAL_MS)
+        scheduler.runCurrent()
+        assertFalse(state.isRinging)
+
+        // Ya cerrada, deja de consultar.
+        val closedLoads = repository.loads
+        scheduler.advanceTimeBy(IncomingRequestViewModel.POLL_INTERVAL_MS * 3)
+        scheduler.runCurrent()
+        assertEquals(closedLoads, repository.loads)
+    }
+
+    @Test
+    fun aFailedCheckWithoutConnectionKeepsRinging() {
+        create()
+        repository.requestError = ApiError.NoConnection
+
+        scheduler.advanceTimeBy(IncomingRequestViewModel.POLL_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+
+        assertTrue(state.isRinging)
+        assertEquals(RequestStatus.Pending, state.request?.status)
     }
 
     @Test
