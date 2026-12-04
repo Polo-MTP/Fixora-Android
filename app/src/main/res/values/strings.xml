@@ -541,6 +541,8 @@
     <string name="incoming_accept_for">Aceptar por $%1$s</string>
     <string name="incoming_accept">Aceptar</string>
     <string name="incoming_reject">Rechazar</string>
+    <string name="trip_appointment_later">Tu cita es el %1$s a las %2$s. Podrás empezarla una hora antes.</string>
+    <string name="trip_start_from">Podrás empezarla desde las %1$s</string>
     <string name="appointment_approve_for">Aprobar cita por $%1$s</string>
     <string name="appointment_approve">Aprobar cita</string>
     <string name="appointment_reject">Rechazar cita</string>
