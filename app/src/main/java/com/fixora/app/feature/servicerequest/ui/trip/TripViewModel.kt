@@ -33,6 +33,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import java.time.Instant
+import java.time.Duration
 
 /**
  * Lo que escribe el técnico para cancelar (ANDROID-21). Se conserva al cerrar la hoja, por si la
@@ -87,7 +89,21 @@ data class TripUiState(
     val canceled: Boolean = false,
     /** ANDROID-62: la API mueve al técnico; el celular deja de mandar su ubicación. */
     val isSimulating: Boolean = false,
+    /** Hora de la última revisión; con ella se sabe si ya se puede empezar la cita (ANDROID-67). */
+    val clock: Instant = Instant.EPOCH,
 ) {
+    /**
+     * ANDROID-67: una cita no se empieza hasta una hora antes (la API responde 409 si se intenta).
+     * Hasta cuándo hay que esperar; null si ya se puede o si no es cita.
+     */
+    val startLockedUntil: Instant?
+        get() {
+            if (nextStep != TripStep.Start) return null
+            val request = request ?: return null
+            val from = request.startAvailableAt ?: request.scheduledAt?.minus(START_LEAD) ?: return null
+            return from.takeIf { clock.isBefore(it) }
+        }
+
     /**
      * Ya no se puede atender: el cliente lo canceló mientras el técnico tenía la pantalla abierta
      * (ANDROID-48), o se canceló o venció por otro lado.
@@ -135,6 +151,9 @@ class TripViewModel @Inject constructor(
 
     private val requestId: String = checkNotNull(savedStateHandle["requestId"])
 
+    /** Reloj para saber si ya se puede empezar la cita; las pruebas lo cambian. */
+    internal var now: () -> Instant = Instant::now
+
     private val _uiState = MutableStateFlow(TripUiState())
     val uiState: StateFlow<TripUiState> = _uiState.asStateFlow()
 
@@ -160,6 +179,7 @@ class TripViewModel @Inject constructor(
         val step = state.nextStep ?: return
         if (state.isAdvancing) return
         if (step == TripStep.Finish && state.waitsAdjustmentAnswer) return
+        if (state.startLockedUntil != null) return
         if (!location.hasPermission()) {
             _uiState.update { it.copy(needsLocation = true, pendingStep = step) }
             return
@@ -213,7 +233,7 @@ class TripViewModel @Inject constructor(
         if (showLoading) _uiState.update { it.copy(isLoading = true, loadError = null) }
         when (val result = repository.request(requestId)) {
             is ApiResult.Success -> {
-                _uiState.update { it.copy(isLoading = false, loadError = null, request = result.data) }
+                _uiState.update { it.copy(isLoading = false, loadError = null, request = result.data, clock = now()) }
                 // Cancelada o vencida: deja de compartir la ubicación aunque el servicio siga activo.
                 if (result.data.status == RequestStatus.Canceled || result.data.status == RequestStatus.Expired) trip.stop()
                 shareTripLocation()
@@ -457,3 +477,6 @@ class TripViewModel @Inject constructor(
         const val WATCH_INTERVAL_MS = 5_000L
     }
 }
+
+/** Margen con que la API deja empezar una cita si no manda `start_available_at` (API-77). */
+private val START_LEAD: Duration = Duration.ofHours(1)

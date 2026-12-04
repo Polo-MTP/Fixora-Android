@@ -57,6 +57,8 @@ data class ServiceRequest(
     val technicianName: String?,
     /** Fin de la cita según la duración del servicio (API-76); null si no es cita. */
     val scheduledEnd: Instant? = null,
+    /** Desde cuándo el técnico puede empezar la cita (una hora antes, API-77); null si no es cita. */
+    val startAvailableAt: Instant? = null,
     val categoryId: String? = null,
     val branchId: String? = null,
     val branchName: String? = null,
