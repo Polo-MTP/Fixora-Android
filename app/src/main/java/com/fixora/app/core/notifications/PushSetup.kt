@@ -28,6 +28,9 @@ object PushSetup {
      */
     const val ALARM_CHANNEL_ID = "emergency_alarms"
 
+    /** Canal de las citas nuevas (ANDROID-66): suena una vez, sin vibrar. La API manda este id. */
+    const val APPOINTMENTS_CHANNEL_ID = "citas"
+
     /** Inicia Firebase y crea el canal. Se llama una vez, en FixoraApplication. */
     fun initialize(context: Context) {
         createChannels(context)
@@ -83,6 +86,14 @@ object PushSetup {
             vibrationPattern = longArrayOf(0, 600, 250, 600, 250, 1000)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
-        manager.createNotificationChannels(listOf(general, alarm))
+        val appointments = NotificationChannel(
+            APPOINTMENTS_CHANNEL_ID,
+            context.getString(R.string.push_channel_appointments),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = context.getString(R.string.push_channel_appointments_description)
+            enableVibration(false)
+        }
+        manager.createNotificationChannels(listOf(general, alarm, appointments))
     }
 }

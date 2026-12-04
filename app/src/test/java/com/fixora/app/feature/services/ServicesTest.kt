@@ -82,8 +82,10 @@ class ServicesTest {
     @Test
     fun `solo las pendientes se responden y las vencidas ya no cuentan`() {
         val now = Instant.parse("2026-11-28T10:00:00Z")
-        assertTrue(ServiceRules.needsResponse(request("1", RequestStatus.Pending)))
-        assertFalse(ServiceRules.needsResponse(request("2", RequestStatus.Accepted)))
+        assertTrue(ServiceRules.opensAlarm(request("1", RequestStatus.Pending)))
+        assertFalse(ServiceRules.opensAlarm(request("2", RequestStatus.Accepted)))
+        // ANDROID-66: una cita pendiente se aprueba en su detalle, sin alarma.
+        assertFalse(ServiceRules.opensAlarm(request("6", RequestStatus.Pending, scheduledAt = now.plusSeconds(86_400))))
         assertTrue(ServiceRules.stillPending(request("3", RequestStatus.Pending, expiresAt = now.plusSeconds(60)), now))
         assertFalse(ServiceRules.stillPending(request("4", RequestStatus.Pending, expiresAt = now.minusSeconds(1)), now))
         assertTrue(ServiceRules.stillPending(request("5", RequestStatus.Pending, expiresAt = null), now))

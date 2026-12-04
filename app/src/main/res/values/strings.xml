@@ -260,6 +260,8 @@
     <string name="push_channel_alarm_description">Alarma con sonido cuando te llega una solicitud de servicio o una emergencia cercana.</string>
     <string name="push_alarm_open">Ver solicitud</string>
     <string name="push_channel_general_description">Cambios en tus solicitudes, servicios y cuenta.</string>
+    <string name="push_channel_appointments">Citas</string>
+    <string name="push_channel_appointments_description">Citas nuevas por aprobar. Suenan una vez y no vibran.</string>
 
     <!-- En línea / Fuera de línea (ANDROID-9) -->
     <string name="availability_online">En línea</string>
@@ -495,6 +497,7 @@
 
     <!-- Solicitud abierta desde un aviso (ANDROID-13) -->
     <string name="request_title">Solicitud #%1$s</string>
+    <string name="request_title_appointment">Cita #%1$s</string>
     <string name="request_title_loading">Solicitud</string>
     <string name="request_urgent">Urgente</string>
     <string name="request_service">Servicio</string>
@@ -538,6 +541,9 @@
     <string name="incoming_accept_for">Aceptar por $%1$s</string>
     <string name="incoming_accept">Aceptar</string>
     <string name="incoming_reject">Rechazar</string>
+    <string name="appointment_approve_for">Aprobar cita por $%1$s</string>
+    <string name="appointment_approve">Aprobar cita</string>
+    <string name="appointment_reject">Rechazar cita</string>
     <string name="incoming_close">Cerrar</string>
     <string name="incoming_closed_expired">Esta solicitud ya venció.</string>
     <string name="incoming_closed_canceled">El cliente canceló esta solicitud.</string>
