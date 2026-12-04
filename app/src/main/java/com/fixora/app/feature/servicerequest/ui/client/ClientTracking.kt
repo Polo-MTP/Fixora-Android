@@ -9,7 +9,9 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -27,6 +30,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -49,6 +55,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
@@ -56,12 +64,12 @@ import androidx.core.net.toUri
 import com.fixora.app.BuildConfig
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
-import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.Mist200
 import com.fixora.app.core.designsystem.theme.Mist50
 import com.fixora.app.core.designsystem.theme.Navy800
 import com.fixora.app.core.designsystem.theme.Navy900
 import com.fixora.app.core.designsystem.theme.Slate500
+import com.fixora.app.core.designsystem.theme.SuccessGreen
 import com.fixora.app.core.designsystem.theme.White
 import com.fixora.app.core.ui.SystemBarsAppearance
 import com.fixora.app.core.ui.message
@@ -183,8 +191,8 @@ internal fun ClientTrackingContent(
                     .verticalScroll(rememberScrollState()),
             ) {
                 TrackingHeadline(state, request)
+                StatusProgress(request.status)
                 TechnicianCard(request)
-                StatusSteps(request.status)
                 if (request.adjustments.isNotEmpty()) {
                     AdjustmentSection(
                         request = request,
@@ -198,30 +206,134 @@ internal fun ClientTrackingContent(
                 state.actionError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = EmergencyRed) }
             }
             state.paymentError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = EmergencyRed) }
-            request.branchPhone?.let { phone ->
-                SecondaryButton(
-                    stringResource(R.string.client_request_call),
+            // ANDROID-71: llamar y lo demás (reportar, cancelar) en una sola fila, en lugar de tres enlaces.
+            TrackingActions(
+                phone = request.branchPhone,
+                onCall = { phone ->
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
+                    } catch (_: ActivityNotFoundException) {
+                        // Sin app de teléfono (por ejemplo una tableta) no hay a dónde llamar.
+                    }
+                },
+                onReport = onReport,
+                onCancel = { if (!state.isCanceling) onCancel() },
+            )
+        }
+    }
+}
+
+/**
+ * En qué va el servicio como una barra de cuatro tramos (aceptada, en camino, llegó, terminado) con
+ * el paso actual escrito debajo (ANDROID-71). Ocupa menos que la lista de pasos.
+ */
+@Composable
+internal fun StatusProgress(status: RequestStatus) {
+    val steps = TrackingSteps.labels
+    val current = TrackingSteps.current(status)
+    val description = stringResource(R.string.client_tracking_step_of, current + 1, steps.size) + ": " + stringResource(steps[current])
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            steps.indices.forEach { index ->
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(6.dp)
+                        .background(if (index <= current) SuccessGreen else Mist200, CircleShape),
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(steps[current]),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = Navy900,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                stringResource(R.string.client_tracking_step_of, current + 1, steps.size),
+                style = MaterialTheme.typography.labelMedium,
+                color = Slate500,
+            )
+        }
+    }
+}
+
+/** Los cuatro pasos del servicio y en cuál va; una cita agendada cuenta como aceptada. */
+internal object TrackingSteps {
+    val labels = listOf(
+        R.string.client_request_step_accepted,
+        R.string.client_request_step_on_the_way,
+        R.string.client_request_step_arrived,
+        R.string.client_request_step_completed,
+    )
+
+    fun current(status: RequestStatus): Int = when (status) {
+        RequestStatus.OnTheWay -> 1
+        RequestStatus.Arrived -> 2
+        RequestStatus.Completed -> 3
+        else -> 0
+    }
+}
+
+@Composable
+private fun TrackingActions(phone: String?, onCall: (String) -> Unit, onReport: () -> Unit, onCancel: () -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (phone != null) {
+            ActionPill(
+                icon = R.drawable.ic_phone,
+                text = stringResource(R.string.client_tracking_call),
+                onClick = { onCall(phone) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Box(Modifier.weight(1f)) {
+            ActionPill(
+                icon = R.drawable.ic_more_horiz,
+                text = stringResource(R.string.client_tracking_more),
+                onClick = { menuOpen = true },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = White) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.report_open), color = Navy900) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_flag), contentDescription = null, tint = Navy800) },
                     onClick = {
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
-                        } catch (_: ActivityNotFoundException) {
-                            // Sin app de teléfono (por ejemplo una tableta) no hay a dónde llamar.
-                        }
+                        menuOpen = false
+                        onReport()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.client_tracking_cancel), color = EmergencyRed) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = EmergencyRed) },
+                    onClick = {
+                        menuOpen = false
+                        onCancel()
                     },
                 )
             }
-            FixoraTextLink(
-                text = stringResource(R.string.report_open),
-                onClick = onReport,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-            FixoraTextLink(
-                text = stringResource(R.string.client_tracking_cancel),
-                onClick = { if (!state.isCanceling) onCancel() },
-                color = EmergencyRed,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
         }
+    }
+}
+
+@Composable
+private fun ActionPill(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Mist50)
+            .border(1.dp, Mist200, RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = Navy900, modifier = Modifier.size(20.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = Navy900)
     }
 }
 
