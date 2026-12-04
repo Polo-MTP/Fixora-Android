@@ -81,6 +81,7 @@ import com.fixora.app.core.designsystem.theme.Navy800
 import com.fixora.app.core.designsystem.theme.Navy900
 import com.fixora.app.core.designsystem.theme.Orange500
 import com.fixora.app.core.designsystem.theme.Slate500
+import com.fixora.app.core.designsystem.theme.ErrorRed
 import com.fixora.app.core.designsystem.theme.SuccessGreen
 import com.fixora.app.core.designsystem.theme.White
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
@@ -525,6 +526,7 @@ private fun ProviderSummary(provider: MapProvider, category: ServiceCategory?, o
         InfoTag {
             val (color, text) = when (provider.availability) {
                 Availability.AvailableNow -> SuccessGreen to R.string.map_provider_available_now
+                Availability.Busy -> ErrorRed to R.string.map_provider_busy
                 Availability.OpenOffline -> Orange500 to R.string.map_provider_open_offline
                 Availability.Closed -> Slate500 to R.string.map_provider_closed
             }

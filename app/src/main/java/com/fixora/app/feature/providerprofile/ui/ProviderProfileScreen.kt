@@ -235,9 +235,11 @@ private fun ProfilePanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 8.dp),
         ) {
-            if (!profile.acceptingRequests) {
+            if (!profile.acceptingRequests || profile.busyNow) {
                 Text(
-                    text = stringResource(R.string.provider_profile_not_accepting),
+                    text = stringResource(
+                        if (profile.acceptingRequests) R.string.provider_profile_busy else R.string.provider_profile_not_accepting,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Slate500,
                     textAlign = TextAlign.Center,

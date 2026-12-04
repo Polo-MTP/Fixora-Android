@@ -384,6 +384,7 @@
     <string name="map_legend_company">Empresa</string>
     <string name="map_legend_independent">Técnico independiente</string>
     <string name="map_provider_closed">Cerrado</string>
+    <string name="map_provider_busy">Ocupado, solo citas</string>
     <string name="map_provider_price">Desde $%1$s en %2$s</string>
 
     <!-- Ficha pública del proveedor (ANDROID-11) -->
@@ -454,6 +455,7 @@
     <string name="provider_profile_certificate_no_app">No hay una aplicación para abrir el PDF.</string>
     <string name="provider_profile_request">Solicitar servicio</string>
     <string name="provider_profile_not_accepting">Por ahora no está recibiendo solicitudes.</string>
+    <string name="provider_profile_busy">Está atendiendo otro servicio. Puedes agendar una cita para más tarde.</string>
     <string-array name="week_days_short">
         <item>Dom</item>
         <item>Lun</item>
@@ -588,6 +590,7 @@
     <string name="request_form_when_now">Lo antes posible</string>
     <string name="request_form_when_schedule">Agendar cita</string>
     <string name="request_form_closed_now">El negocio está cerrado en este momento. Puedes agendar una cita en su horario.</string>
+    <string name="request_form_busy_now">El negocio está atendiendo otro servicio. Puedes agendar una cita para más tarde.</string>
     <string name="request_form_today">Hoy</string>
     <string name="request_form_tomorrow">Mañana</string>
     <string name="request_form_no_slots">No hay horarios libres ese día. Prueba con otro.</string>
@@ -596,6 +599,7 @@
     <string name="request_form_current_location">Mi ubicación actual</string>
     <string name="request_form_current_hint">Usa la dirección donde estás ahora</string>
     <string name="request_form_current_failed">No pudimos saber tu dirección. Prende la ubicación o elige una guardada.</string>
+    <string name="request_form_far_address">Esta dirección está a %1$s km de donde estás. Revisa que sea la correcta.</string>
     <string name="request_form_locating">Buscando tu dirección…</string>
     <string name="request_form_no_address">Elige a dónde va el técnico</string>
     <string name="request_form_add_address">Agregar dirección</string>

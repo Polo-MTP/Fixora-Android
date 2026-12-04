@@ -60,5 +60,6 @@ class RemoteMapRepository(
         basePrice = basePrice,
         openNow = openNow,
         onlineNow = onlineNow,
+        busyNow = busyNow,
     )
 }
