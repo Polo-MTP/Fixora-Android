@@ -52,7 +52,13 @@ class MapRulesTest {
         assertEquals(Availability.Closed, provider("X").availability)
     }
 
-    private fun provider(business: String, openNow: Boolean = false, onlineNow: Boolean = false) = MapProvider(
+    @Test
+    fun aBusyBusinessShowsAsBusyWhileOpen() {
+        assertEquals(Availability.Busy, provider("X", openNow = true, onlineNow = true, busyNow = true).availability)
+        assertEquals(Availability.Closed, provider("X", openNow = false, busyNow = true).availability)
+    }
+
+    private fun provider(business: String, openNow: Boolean = false, onlineNow: Boolean = false, busyNow: Boolean = false) = MapProvider(
         id = "1",
         name = "Matriz",
         businessName = business,
@@ -65,5 +71,6 @@ class MapRulesTest {
         basePrice = null,
         openNow = openNow,
         onlineNow = onlineNow,
+        busyNow = busyNow,
     )
 }

@@ -28,6 +28,8 @@ data class ProviderProfile(
     val certificates: List<PublicCertificate>,
     /** Las más recientes primero; la API manda como máximo 5 aunque [reviewsCount] sea mayor. */
     val latestReviews: List<Review> = emptyList(),
+    /** Todos sus técnicos atienden otro servicio: solo se puede agendar (API-75). */
+    val busyNow: Boolean = false,
 ) {
     val title: String get() = businessName.ifBlank { name }
     val hasReviews: Boolean get() = reviewsCount > 0

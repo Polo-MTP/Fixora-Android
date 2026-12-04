@@ -24,11 +24,14 @@ data class MapProvider(
     val openNow: Boolean,
     /** Hay al menos un técnico de la sucursal en línea ahora (API-61). */
     val onlineNow: Boolean = false,
+    /** Todos sus técnicos atienden otro servicio: solo se puede agendar (API-75). */
+    val busyNow: Boolean = false,
 ) {
-    /** Lo que se muestra en la tarjeta: disponible, abierto sin técnicos conectados o cerrado. */
+    /** Lo que se muestra en la tarjeta: disponible, ocupado, abierto sin técnicos conectados o cerrado. */
     val availability: Availability
         get() = when {
             !openNow -> Availability.Closed
+            busyNow -> Availability.Busy
             onlineNow -> Availability.AvailableNow
             else -> Availability.OpenOffline
         }
@@ -48,7 +51,7 @@ data class MapProvider(
 }
 
 /** Disponibilidad de una sucursal en el mapa (ANDROID-46). */
-enum class Availability { AvailableNow, OpenOffline, Closed }
+enum class Availability { AvailableNow, Busy, OpenOffline, Closed }
 
 /** Servicio del catálogo (Plomería, Electricidad...). */
 data class ServiceCategory(val id: String, val name: String, val slug: String) {

@@ -43,6 +43,7 @@ class RemoteProviderProfileRepository(
         reviewsCount = reviewsCount,
         totalJobs = totalJobs,
         acceptingRequests = acceptingRequest,
+        busyNow = busyNow,
         colony = location.colony,
         municipality = location.municipality,
         position = location.latitude?.let { lat -> location.longitude?.let { lng -> Coordinates(lat, lng) } },

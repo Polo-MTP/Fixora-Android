@@ -118,11 +118,14 @@ class RequestFormViewModelTest {
         viewModel.now = { now }
     }
 
+    /** Todos sus técnicos atienden otro servicio (ANDROID-65). */
+    private var busy = false
+
     private fun provider() = ProviderProfile(
         id = "2", name = "Matriz", businessName = "Plomería Prueba", independent = true, description = "", logoUrl = null,
         verified = true, plates = emptyList(), rating = 0.0, reviewsCount = 0, totalJobs = 0, acceptingRequests = true,
         colony = "", municipality = "", position = null, schedules = schedules, services = services,
-        works = emptyList(), certificates = emptyList(),
+        works = emptyList(), certificates = emptyList(), busyNow = busy,
     )
 
     @Test
@@ -307,6 +310,33 @@ class RequestFormViewModelTest {
         assertEquals(WhenMode.Scheduled, state.whenMode)
         viewModel.onWhenModeChange(WhenMode.Now)
         assertEquals(WhenMode.Scheduled, state.whenMode)
+    }
+
+    @Test
+    fun aBusyBusinessOnlyAllowsSchedulingAndSaysWhy() {
+        busy = true
+        create(categoryId = "2")
+
+        assertFalse(state.openNow)
+        assertTrue(state.busyNow)
+        assertEquals(WhenMode.Scheduled, state.whenMode)
+        viewModel.onWhenModeChange(WhenMode.Now)
+        assertEquals(WhenMode.Scheduled, state.whenMode)
+    }
+
+    @Test
+    fun ifItGetsBusyWhileFillingTheFormItSwitchesToScheduling() {
+        create(categoryId = "1")
+        viewModel.onProblemSelected("Fuga de agua")
+        form.createError = ApiError.Http(409, "BRANCH_BUSY", "El negocio está atendiendo otro servicio en este momento.")
+
+        viewModel.send()
+
+        assertEquals(WhenMode.Scheduled, state.whenMode)
+        assertFalse(state.openNow)
+        assertTrue(state.busyNow)
+        assertEquals("BRANCH_BUSY", (state.sendError as ApiError.Http).code)
+        assertNull(state.createdRequestId)
     }
 
     @Test
