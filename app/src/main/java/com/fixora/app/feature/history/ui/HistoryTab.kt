@@ -106,7 +106,13 @@ private fun HistoryContent(
                 CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
             }
             state.items.isEmpty() -> Text(
-                stringResource(if (state.filter == HistoryFilter.All) R.string.history_empty else R.string.history_empty_filter),
+                stringResource(
+                    when (state.filter) {
+                        HistoryFilter.All -> R.string.history_empty
+                        HistoryFilter.Appointments -> R.string.history_empty_appointments
+                        else -> R.string.history_empty_filter
+                    },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Slate500,
             )
@@ -140,6 +146,7 @@ private fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
 private fun filterLabel(filter: HistoryFilter): String = stringResource(
     when (filter) {
         HistoryFilter.All -> R.string.history_filter_all
+        HistoryFilter.Appointments -> R.string.history_filter_appointments
         HistoryFilter.InProgress -> R.string.history_filter_in_progress
         HistoryFilter.Completed -> R.string.history_filter_completed
         HistoryFilter.Canceled -> R.string.history_filter_canceled
@@ -170,6 +177,14 @@ private fun HistoryCard(item: HistoryItem, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = Slate500,
                 )
+                // ANDROID-68: una cita dice para cuándo es, con la hora.
+                item.scheduledAt?.let { scheduled ->
+                    Text(
+                        stringResource(R.string.history_appointment_on, historyDateTime(scheduled)),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = Navy800,
+                    )
+                }
             }
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = Slate500, modifier = Modifier.size(20.dp))
         }
