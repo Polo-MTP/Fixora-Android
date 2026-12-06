@@ -25,6 +25,18 @@ fun envProperties(flavor: String): Map<String, String> {
     }
 }
 
+// ANDROID-76: la versión vive en gradle.properties (fixora.version, semver) y el versionCode sale
+// de ella, para que nunca se desincronicen. 1.2.3 → 10203.
+val appVersion: String = providers.gradleProperty("fixora.version").get()
+
+fun versionCodeOf(version: String): Int {
+    val parts = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(version)?.destructured?.toList()
+        ?: error("fixora.version debe tener el formato MAYOR.MENOR.PARCHE y es «$version»")
+    val (major, minor, patch) = parts.map(String::toInt)
+    require(minor < 100 && patch < 100) { "Menor y parche deben ser menores a 100 en «$version»" }
+    return major * 10_000 + minor * 100 + patch
+}
+
 android {
     namespace = "com.fixora.app"
     compileSdk {
@@ -35,8 +47,8 @@ android {
         applicationId = "com.fixora.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = versionCodeOf(appVersion)
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
