@@ -14,11 +14,11 @@ Automatización de pruebas de la app Android con GitHub Actions (rúbrica de la 
 ## Pasos de Android CI
 
 1. Descarga el código y prepara Java 25 y Gradle, con la caché de Gradle entre ejecuciones.
-2. **Pruebas unitarias:** `./gradlew :app:testDevDebugUnitTest`. Si una falla, el workflow se detiene y el PR queda en rojo.
+2. **Pruebas unitarias y cobertura:** `./gradlew :app:testDevDebugUnitTest :app:createDevDebugUnitTestCoverageReport`. Si una prueba falla, el workflow se detiene y el PR queda en rojo; si pasan, queda el reporte de cobertura de Jacoco ([Cobertura](cobertura.md)).
 3. **Lint:** `./gradlew :app:lintDevDebug`. Falla si hay errores de lint.
 4. **Compilación:** `./gradlew :app:assembleDevDebug`.
-5. **Resumen:** escribe en la página del workflow cuántas pruebas corrieron, cuántas fallaron y los errores y avisos de lint.
-6. **Artefactos:** guarda los reportes HTML de pruebas y de lint (30 días) y el APK de dev (14 días).
+5. **Resumen:** escribe en la página del workflow cuántas pruebas corrieron, cuántas fallaron, los errores y avisos de lint y la cobertura por capa.
+6. **Artefactos:** guarda los reportes HTML de pruebas, lint y cobertura (30 días) y el APK de dev (14 días).
 
 Si llega otro commit al mismo PR, la ejecución anterior se cancela para no gastar tiempo en código viejo.
 
@@ -26,14 +26,14 @@ Si llega otro commit al mismo PR, la ejecución anterior se cancela para no gast
 
 - **En el pull request:** al final aparece la revisión «Pruebas, lint y compilación» en verde o en rojo.
 - **En la pestaña Actions:** cada ejecución muestra la tabla de resumen y, abajo, los artefactos para descargar:
-  - `reportes-pruebas-y-lint`: abre `reports/tests/testDevDebugUnitTest/index.html` para ver cada prueba con su resultado y `lint-results-devDebug.html` para el lint.
+  - `reportes-pruebas-lint-y-cobertura`: abre `reports/tests/testDevDebugUnitTest/index.html` para ver cada prueba con su resultado, `lint-results-devDebug.html` para el lint y `reports/coverage/test/dev/debug/index.html` para la cobertura.
   - `apk-dev`: el APK del PR, listo para instalar en un celular de pruebas.
 
 ## Cómo correr lo mismo en local
 
 ```bash
 export JAVA_HOME=<ruta del JDK 25, por ejemplo el de Android Studio>
-./gradlew :app:testDevDebugUnitTest :app:lintDevDebug :app:assembleDevDebug
+./gradlew :app:testDevDebugUnitTest :app:createDevDebugUnitTestCoverageReport :app:lintDevDebug :app:assembleDevDebug
 ```
 
 Los reportes quedan en `app/build/reports/`.
