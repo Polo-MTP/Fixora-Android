@@ -385,10 +385,14 @@
     <string name="map_legend_independent">Técnico independiente</string>
     <string name="map_provider_closed">Cerrado</string>
     <string name="map_provider_busy">Ocupado, solo citas</string>
-    <string name="map_provider_price">Desde $%1$s en %2$s</string>
 
     <!-- Ficha pública del proveedor (ANDROID-11) -->
-    <string name="map_provider_open_profile">Ver negocio</string>
+    <string name="map_provider_open_profile">Ver perfil</string>
+    <string name="map_provider_request">Solicitar</string>
+    <string name="map_provider_schedule">Agendar</string>
+    <string name="map_provider_stat_rating">Calificación</string>
+    <string name="map_provider_stat_distance">Distancia</string>
+    <string name="map_provider_price_from">Desde $%1$s</string>
     <string name="provider_profile_verified">Verificado por Fixora</string>
     <string name="provider_profile_distance">a %1$s km</string>
     <plurals name="provider_profile_reviews">
