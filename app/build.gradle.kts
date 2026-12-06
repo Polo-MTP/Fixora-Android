@@ -73,6 +73,10 @@ android {
     }
 
     buildTypes {
+        // ANDROID-74: cobertura de las pruebas unitarias con Jacoco (createDevDebugUnitTestCoverageReport).
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             optimization {
                 enable = true
