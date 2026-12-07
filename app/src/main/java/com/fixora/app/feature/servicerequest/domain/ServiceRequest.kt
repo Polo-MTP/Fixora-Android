@@ -94,6 +94,16 @@ data class ServiceRequest(
     val pendingAdjustment: PriceAdjustment?
         get() = adjustments.firstOrNull { it.status == AdjustmentStatus.Pending }
 
+    /**
+     * Cómo queda el total si el cliente acepta el ajuste que espera su respuesta (ANDROID-80); null si
+     * no hay ninguno.
+     */
+    val adjustmentPreview: AdjustmentPreview?
+        get() = pendingAdjustment?.let { adjustment ->
+            val difference = MoneyRules.toCents(adjustment.amount)
+            AdjustmentPreview(currentCents = totalCents, newCents = totalCents + difference, differenceCents = difference)
+        }
+
     /** Precio del servicio sin ajustes: el acordado al aceptar o, si no, el de la sucursal. */
     val baseCents: Long get() = MoneyRules.toCents(agreedPrice ?: basePrice)
 
@@ -135,3 +145,5 @@ fun ServiceRequest.chatOpenAfterCompletion(now: Instant): Boolean =
     status == RequestStatus.Completed &&
         completedAt?.let { java.time.Duration.between(it, now) < CHAT_AFTER_COMPLETION } == true
 
+/** El total de ahora, el que quedaría al aceptar un ajuste y la diferencia entre los dos. */
+data class AdjustmentPreview(val currentCents: Long, val newCents: Long, val differenceCents: Long)
