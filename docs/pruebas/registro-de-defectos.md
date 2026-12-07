@@ -48,7 +48,7 @@ Cada defecto lleva un ID `DEF-AND-NN` y se le da seguimiento con una tarea en Pl
 | DEF-AND-19 | Deja empezar una cita con «En línea» apagado | — | Simulación | Descartado | — | — |
 | DEF-AND-20 | El campo de detalles solo responde al tocar su primera línea | Media | Manual | Resuelto | ANDROID-85 | [#74](https://github.com/Polo-MTP/Fixora-Android/pull/74) |
 | DEF-AND-21 | Una cita pendiente con la fecha vencida sigue «Buscando técnico» | Media | Manual | Abierto | — | — |
-| DEF-AND-22 | El resumen del servicio terminado muestra el precio base, no el total | Media | Manual | Resuelto | ANDROID-86 | Este PR |
+| DEF-AND-22 | El resumen del servicio terminado muestra el precio base, no el total | Media | Manual | Resuelto | ANDROID-86 | [#75](https://github.com/Polo-MTP/Fixora-Android/pull/75) |
 
 **Totales:** 22 registrados · 17 resueltos · 1 mitigado · 2 abiertos · 2 descartados. Por severidad: 3 altas, 13 medias y 4 bajas (sin contar los descartados).
 
