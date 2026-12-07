@@ -40,6 +40,7 @@ fun ClientHomeScreen(
     onEmergency: () -> Unit,
     onOpenDebts: () -> Unit,
     onOpenProvider: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
+    onRequestService: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
     onOpenRequest: (requestId: String) -> Unit,
     onOpenHistory: (requestId: String) -> Unit,
     onOpenPhoto: () -> Unit,
@@ -78,7 +79,12 @@ fun ClientHomeScreen(
             )
         },
         mapTab = {
-            MapTab(launch = mapLaunch, onLaunchHandled = { mapLaunch = null }, onOpenProvider = onOpenProvider)
+            MapTab(
+                launch = mapLaunch,
+                onLaunchHandled = { mapLaunch = null },
+                onOpenProvider = onOpenProvider,
+                onRequestService = onRequestService,
+            )
         },
         activityTab = { HistoryTab(onOpen = onOpenHistory) },
         accountTab = {

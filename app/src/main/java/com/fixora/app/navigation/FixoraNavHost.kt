@@ -160,6 +160,10 @@ fun FixoraNavHost(
             onOpenProvider = { branchId, distanceKm, categoryId ->
                 navController.navigate(ProviderProfileRoute(branchId, distanceKm, categoryId))
             },
+            // ANDROID-81: «Solicitar» o «Agendar» en la tarjeta del mapa abre el formulario directo.
+            onRequestService = { branchId, distanceKm, categoryId ->
+                navController.navigate(RequestServiceRoute(branchId, categoryId, distanceKm))
+            },
             onOpenRequest = { requestId -> navController.navigate(ClientRequestRoute(requestId)) },
             onOpenHistory = { requestId -> navController.navigate(HistoryDetailRoute(requestId)) },
             onOpenPhoto = { navController.navigate(AccountPhotoRoute) },

@@ -80,11 +80,9 @@ import com.fixora.app.feature.map.ui.serviceIcon
 import com.fixora.app.feature.payment.domain.MoneyRules
 import com.fixora.app.feature.payment.domain.PaymentStatus
 import com.fixora.app.feature.payment.ui.NoticeTone
-import com.fixora.app.feature.payment.ui.OutlineActionButton
 import com.fixora.app.feature.payment.ui.PaymentNotice
 import com.fixora.app.feature.payment.ui.PriceBreakdownCard
 import com.fixora.app.feature.payment.ui.RegisterPaymentSheet
-import com.fixora.app.feature.payment.ui.adjustmentReasonLabel
 import com.fixora.app.feature.payment.ui.paymentMethodLabel
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
@@ -275,40 +273,6 @@ private fun ClientRequestContent(
  * El técnico propone cobrar de más (ANDROID-24): el cliente ve cuánto, por qué y cómo queda el total,
  * y lo aprueba o lo rechaza. Sin respuesta, el técnico no puede finalizar.
  */
-@Composable
-internal fun AdjustmentSection(
-    request: ServiceRequest,
-    responding: Boolean,
-    onApprove: () -> Unit,
-    onReject: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        request.pendingAdjustment?.let { adjustment ->
-            val newTotal = request.totalCents + MoneyRules.toCents(adjustment.amount)
-            PaymentNotice(
-                icon = R.drawable.ic_payments,
-                title = stringResource(R.string.client_adjustment_title, MoneyRules.format(adjustment.amount)),
-                text = listOfNotNull(adjustmentReasonLabel(adjustment.reason), adjustment.description).joinToString(" · ") +
-                    "\n" + stringResource(R.string.client_adjustment_new_total, MoneyRules.format(newTotal)),
-                tone = NoticeTone.Warning,
-            ) {
-                FixoraPrimaryButton(
-                    text = stringResource(R.string.client_adjustment_approve),
-                    onClick = onApprove,
-                    loading = responding,
-                )
-                OutlineActionButton(
-                    text = stringResource(R.string.client_adjustment_reject),
-                    onClick = onReject,
-                    enabled = !responding,
-                    color = EmergencyRed,
-                )
-            }
-        }
-        PriceBreakdownCard(request, totalLabel = stringResource(R.string.client_payment_total))
-    }
-}
-
 /**
  * Servicio terminado (ANDROID-24): el resumen con base, ajustes y total, y en qué va el pago. El
  * cliente lo registra y el proveedor confirma que lo recibió; lo que falte queda como adeudo.

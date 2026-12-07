@@ -51,7 +51,15 @@ data class MapProvider(
 }
 
 /** Disponibilidad de una sucursal en el mapa (ANDROID-46). */
-enum class Availability { AvailableNow, Busy, OpenOffline, Closed }
+enum class Availability {
+    AvailableNow, Busy, OpenOffline, Closed;
+
+    /**
+     * Si se le puede pedir un servicio inmediato (ANDROID-81). Cerrado u ocupado solo aceptan citas,
+     * así que el botón de la tarjeta dice «Agendar» en lugar de «Solicitar».
+     */
+    val acceptsImmediate: Boolean get() = this == AvailableNow || this == OpenOffline
+}
 
 /** Servicio del catálogo (Plomería, Electricidad...). */
 data class ServiceCategory(val id: String, val name: String, val slug: String) {

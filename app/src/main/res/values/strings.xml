@@ -385,10 +385,14 @@
     <string name="map_legend_independent">Técnico independiente</string>
     <string name="map_provider_closed">Cerrado</string>
     <string name="map_provider_busy">Ocupado, solo citas</string>
-    <string name="map_provider_price">Desde $%1$s en %2$s</string>
 
     <!-- Ficha pública del proveedor (ANDROID-11) -->
-    <string name="map_provider_open_profile">Ver negocio</string>
+    <string name="map_provider_open_profile">Ver perfil</string>
+    <string name="map_provider_request">Solicitar</string>
+    <string name="map_provider_schedule">Agendar</string>
+    <string name="map_provider_stat_rating">Calificación</string>
+    <string name="map_provider_stat_distance">Distancia</string>
+    <string name="map_provider_price_from">Desde $%1$s</string>
     <string name="provider_profile_verified">Verificado por Fixora</string>
     <string name="provider_profile_distance">a %1$s km</string>
     <plurals name="provider_profile_reviews">
@@ -844,9 +848,14 @@
     <string name="payment_register_reference">Referencia de la transferencia (opcional)</string>
     <string name="payment_register_reference_placeholder">Ej. clave de rastreo</string>
     <string name="payment_register_send">Registrar pago</string>
-    <string name="client_adjustment_title">El técnico propone cobrar %1$s más</string>
-    <string name="client_adjustment_new_total">Si lo apruebas, el total queda en %1$s.</string>
-    <string name="client_adjustment_approve">Aprobar ajuste</string>
+    <string name="client_adjustment_card_title">El técnico propone un ajuste</string>
+    <string name="client_adjustment_difference">+%1$s</string>
+    <string name="client_adjustment_current_total">Total actual</string>
+    <string name="client_adjustment_new_total_label">Nuevo total</string>
+    <string name="client_adjustment_totals_description">El total pasaría de %1$s a %2$s</string>
+    <string name="client_adjustment_approve">Aceptar</string>
+    <string name="client_price_breakdown_show">Ver desglose</string>
+    <string name="client_price_breakdown_hide">Ocultar</string>
     <string name="client_adjustment_reject">Rechazar</string>
     <string name="client_adjustment_reject_title">¿Rechazar el ajuste?</string>
     <string name="client_adjustment_reject_message">No se sumará al total. Si tienes dudas, coméntalo con el técnico antes de rechazarlo.</string>

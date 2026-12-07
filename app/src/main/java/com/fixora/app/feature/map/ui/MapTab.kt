@@ -100,6 +100,7 @@ fun MapTab(
     launch: MapLaunch?,
     onLaunchHandled: () -> Unit,
     onOpenProvider: (branchId: String, distanceKm: String, categoryId: String?) -> Unit,
+    onRequestService: (branchId: String, distanceKm: String, categoryId: String?) -> Unit,
     viewModel: MapViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -144,6 +145,7 @@ fun MapTab(
             onMyLocation = viewModel::onMyLocation,
             onCloseProvider = { viewModel.onProviderSelected(null) },
             onOpenProvider = { onOpenProvider(it.id, formatDecimal(it.distanceKm), state.selectedCategoryId) },
+            onRequestService = { onRequestService(it.id, formatDecimal(it.distanceKm), state.selectedCategoryId) },
             onRetry = viewModel::retry,
             onBottomPanelHeight = { bottomPanelHeight = it },
         )
@@ -162,6 +164,7 @@ private fun MapOverlay(
     onMyLocation: () -> Unit,
     onCloseProvider: () -> Unit,
     onOpenProvider: (MapProvider) -> Unit,
+    onRequestService: (MapProvider) -> Unit,
     onRetry: () -> Unit,
     onBottomPanelHeight: (Int) -> Unit,
 ) {
@@ -204,6 +207,7 @@ private fun MapOverlay(
                 state = state,
                 onClose = onCloseProvider,
                 onOpenProvider = onOpenProvider,
+                onRequestService = onRequestService,
                 onRetry = onRetry,
                 onEnableLocation = onMyLocation,
                 modifier = Modifier.onSizeChanged { onBottomPanelHeight(it.height) },
@@ -376,6 +380,7 @@ private fun BottomPanel(
     state: MapUiState,
     onClose: () -> Unit,
     onOpenProvider: (MapProvider) -> Unit,
+    onRequestService: (MapProvider) -> Unit,
     onRetry: () -> Unit,
     onEnableLocation: () -> Unit,
     modifier: Modifier = Modifier,
@@ -399,11 +404,23 @@ private fun BottomPanel(
         when {
             selected != null -> {
                 ProviderSummary(selected, state.selectedCategory, onClose)
-                FixoraPrimaryButton(
-                    text = stringResource(R.string.map_provider_open_profile),
-                    onClick = { onOpenProvider(selected) },
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+                // ANDROID-81: pedir directo desde el mapa, o ver el perfil completo antes.
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp)) {
+                    SecondaryAction(
+                        text = stringResource(R.string.map_provider_open_profile),
+                        onClick = { onOpenProvider(selected) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    FixoraPrimaryButton(
+                        text = stringResource(
+                            if (selected.availability.acceptsImmediate) R.string.map_provider_request else R.string.map_provider_schedule,
+                        ),
+                        onClick = { onRequestService(selected) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp),
+                    )
+                }
             }
             state.error != null && state.providers.isEmpty() -> LoadErrorNotice(state.error, onRetry = onRetry)
             state.isLoading && state.providers.isEmpty() -> Row(
@@ -478,14 +495,18 @@ private fun LegendItem(color: Color, text: String) {
 }
 
 /** Datos del negocio tocado en el mapa. */
+/**
+ * Tarjeta del negocio elegido en el mapa (ANDROID-81): foto, nombre y disponibilidad arriba, y abajo
+ * calificación, distancia y precio en tres columnas.
+ */
 @Composable
 private fun ProviderSummary(provider: MapProvider, category: ServiceCategory?, onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         ProviderAvatar(provider)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 text = provider.businessName.ifBlank { provider.name },
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = Navy900,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -497,64 +518,98 @@ private fun ProviderSummary(provider: MapProvider, category: ServiceCategory?, o
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-        IconTapTarget(R.drawable.ic_close, stringResource(R.string.map_provider_close), onClick = onClose)
-    }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        InfoTag {
-            Icon(painterResource(R.drawable.ic_star), contentDescription = null, tint = Orange500, modifier = Modifier.size(16.dp))
-            Text(
-                text = if (provider.reviewsCount == 0) {
-                    stringResource(R.string.map_provider_no_reviews)
-                } else {
-                    stringResource(R.string.map_provider_rating, formatDecimal(provider.rating), provider.reviewsCount)
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = Navy900,
-            )
-        }
-        InfoTag {
-            Text(
-                stringResource(R.string.map_provider_distance, formatDecimal(provider.distanceKm)),
-                style = MaterialTheme.typography.labelLarge,
-                color = Navy900,
-            )
-        }
-        InfoTag {
             val (color, text) = when (provider.availability) {
                 Availability.AvailableNow -> SuccessGreen to R.string.map_provider_available_now
                 Availability.Busy -> ErrorRed to R.string.map_provider_busy
                 Availability.OpenOffline -> Orange500 to R.string.map_provider_open_offline
                 Availability.Closed -> Slate500 to R.string.map_provider_closed
             }
-            Box(Modifier.size(8.dp).background(color, CircleShape))
-            Text(text = stringResource(text), style = MaterialTheme.typography.labelLarge, color = Navy900)
-        }
-        if (category != null && provider.basePrice != null) {
-            InfoTag {
-                Text(
-                    stringResource(R.string.map_provider_price, provider.basePrice, category.name),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Navy900,
-                )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(8.dp).background(color, CircleShape))
+                Text(stringResource(text), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = color)
             }
+        }
+        IconTapTarget(R.drawable.ic_close, stringResource(R.string.map_provider_close), onClick = onClose)
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Mist50)
+            .padding(vertical = 12.dp),
+    ) {
+        ProviderStat(
+            label = stringResource(R.string.map_provider_stat_rating),
+            value = if (provider.reviewsCount == 0) {
+                stringResource(R.string.map_provider_no_reviews)
+            } else {
+                stringResource(R.string.map_provider_rating, formatDecimal(provider.rating), provider.reviewsCount)
+            },
+            icon = R.drawable.ic_star.takeIf { provider.reviewsCount > 0 },
+            modifier = Modifier.weight(1f),
+        )
+        StatDivider()
+        ProviderStat(
+            label = stringResource(R.string.map_provider_stat_distance),
+            value = stringResource(R.string.map_provider_distance, formatDecimal(provider.distanceKm)),
+            modifier = Modifier.weight(1f),
+        )
+        if (category != null && provider.basePrice != null) {
+            StatDivider()
+            ProviderStat(
+                label = category.name,
+                value = stringResource(R.string.map_provider_price_from, provider.basePrice.removeSuffix(".00")),
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
 
 @Composable
-private fun InfoTag(content: @Composable () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(Mist50)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-    ) { content() }
+private fun ProviderStat(label: String, value: String, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = modifier.semantics(mergeDescendants = true) {},
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Slate500, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = Orange500, modifier = Modifier.size(14.dp))
+            Text(
+                value,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = Navy900,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatDivider() {
+    Box(
+        Modifier
+            .width(1.dp)
+            .height(28.dp)
+            .background(Mist200),
+    )
+}
+
+/** Botón secundario con borde, del mismo alto que el principal. */
+@Composable
+private fun SecondaryAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .height(52.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .border(1.dp, Mist200, RoundedCornerShape(20.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Text(text, style = MaterialTheme.typography.titleMedium, color = Navy900)
+    }
 }
 
 @Composable
@@ -731,7 +786,7 @@ private fun MapOverlayPreview() {
                     selectedProviderId = "1",
                 ),
                 onQueryChange = {}, onQuerySubmit = {}, onCategorySelected = {}, onFiltersApplied = {},
-                onSearchHere = {}, onMyLocation = {}, onCloseProvider = {}, onOpenProvider = {}, onRetry = {},
+                onSearchHere = {}, onMyLocation = {}, onCloseProvider = {}, onOpenProvider = {}, onRequestService = {}, onRetry = {},
                 onBottomPanelHeight = {},
             )
         }
