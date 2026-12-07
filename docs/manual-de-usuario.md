@@ -2,7 +2,7 @@
 
 Cómo usar la app Android de Fixora como **cliente** y como **proveedor** (rúbrica de la Unidad 4, «Documentación de usuario / manual»).
 
-**Versión:** 1.2.0 · **Actualizado:** 6 de diciembre de 2026
+**Versión:** 1.2.0 · **Actualizado:** 7 de diciembre de 2026
 
 ## Contenido
 
@@ -59,6 +59,10 @@ Las contraseñas se entregan al profesor por separado; no se publican en el repo
 5. **Paso 3 de 3:** escribe el código de 6 dígitos que te llega al correo. Si no llega, puedes pedir otro después de 60 segundos.
 6. Verás «¡Tu cuenta está lista!».
 
+<p>
+  <img src="imagenes/manual/02-registro.png" alt="Paso 1 del registro: correo y contraseña con sus reglas" width="240">
+</p>
+
 ### Iniciar sesión
 
 1. En la landing toca **Inicia sesión**.
@@ -67,12 +71,20 @@ Las contraseñas se entregan al profesor por separado; no se publican en el repo
 
 La sesión queda guardada de forma segura en el celular: no tienes que iniciar sesión cada vez que abres la app.
 
+<p>
+  <img src="imagenes/manual/01-login.png" alt="Pantalla para iniciar sesión" width="240">
+</p>
+
 ### Recuperar la contraseña
 
 1. En el inicio de sesión toca **¿Olvidaste tu contraseña?**
 2. Escribe tu correo y toca **Enviar código**.
 3. Escribe el código de 6 dígitos que te llega y tu contraseña nueva.
 4. Por seguridad, se cierran las sesiones que tenías abiertas en otros celulares.
+
+<p>
+  <img src="imagenes/manual/03-recuperar.png" alt="Pantalla para recuperar la contraseña" width="240">
+</p>
 
 ### Permisos
 
@@ -95,6 +107,10 @@ El cliente tiene cuatro pestañas abajo: **Inicio**, **Mapa**, **Actividad** y *
 - **Últimos negocios:** los negocios a los que les has pedido, para repetir rápido.
 - **Pagos pendientes:** si debes algo de un servicio, aparece el total por pagar.
 
+<p>
+  <img src="imagenes/manual/04-inicio.png" alt="Inicio del cliente con el servicio en curso, el pago pendiente, el buscador y el botón de emergencia" width="240">
+</p>
+
 ### 5.2 Buscar en el mapa
 
 1. Abre la pestaña **Mapa**. Verás los negocios cercanos con un color según su disponibilidad:
@@ -108,6 +124,11 @@ El cliente tiene cuatro pestañas abajo: **Inicio**, **Mapa**, **Actividad** y *
    - **Ver perfil:** su ficha completa.
    - **Solicitar** (o **Agendar**, si está cerrado u ocupado): abre directo el formulario.
 5. Si mueves el mapa, toca **Buscar en esta zona** para ver los negocios de ahí.
+
+<p>
+  <img src="imagenes/manual/05-mapa.png" alt="Mapa con los negocios cercanos y los filtros por servicio" width="240">
+  <img src="imagenes/manual/06-tarjeta-negocio.png" alt="Tarjeta de un negocio con los botones Ver perfil y Solicitar" width="240">
+</p>
 
 ### 5.3 Ficha del negocio
 
@@ -127,6 +148,10 @@ Muestra los servicios con su precio base, el horario, la calificación con sus r
 
 **Una solicitud inmediata a la vez:** si ya tienes un servicio en curso, solo puedes agendar citas hasta que termine.
 
+<p>
+  <img src="imagenes/manual/07-solicitar.png" alt="Formulario para pedir un servicio" width="240">
+</p>
+
 ### 5.5 Emergencia
 
 1. Toca el **botón de emergencia** en el inicio.
@@ -134,6 +159,10 @@ Muestra los servicios con su precio base, el horario, la calificación con sus r
 3. Toca **Enviar emergencia**.
 
 La emergencia llega con alarma a todos los técnicos disponibles a menos de 10 km, sin formulario, y el primero que acepta la atiende. Úsala solo para emergencias reales: usarla sin necesidad afecta tu calificación como cliente.
+
+<p>
+  <img src="imagenes/manual/08-emergencia.png" alt="Confirmación de una emergencia" width="240">
+</p>
 
 ### 5.6 Agendar una cita
 
@@ -144,6 +173,10 @@ La emergencia llega con alarma a todos los técnicos disponibles a menos de 10 k
 5. El negocio aprueba o rechaza la cita. Te llega un aviso cuando la aprueba, otro **una hora antes** y otro cuando el técnico va en camino.
 
 Si otra persona ganó ese horario mientras llenabas el formulario, la app te avisa y te muestra los horarios que siguen libres.
+
+<p>
+  <img src="imagenes/manual/09-agendar.png" alt="Tira de días y horarios disponibles para agendar una cita" width="240">
+</p>
 
 ### 5.7 Seguimiento del servicio
 
@@ -159,6 +192,10 @@ Cuando el técnico acepta:
 
 Cuando el técnico llega, el celular suena y vibra, y verás «Tu técnico llegó».
 
+<p>
+  <img src="imagenes/manual/10-seguimiento.png" alt="Seguimiento con el técnico en camino, su vehículo y sus placas" width="240">
+</p>
+
 ### 5.8 Ajustes de precio
 
 Si el trabajo resulta mayor, el técnico puede proponer un ajuste. Aparece una tarjeta con:
@@ -168,6 +205,10 @@ Si el trabajo resulta mayor, el técnico puede proponer un ajuste. Aparece una t
 
 Toca **Aceptar** o **Rechazar**. Si lo rechazas, el total no cambia. Con **Ver desglose** ves el precio base y cada ajuste.
 
+<p>
+  <img src="imagenes/manual/11-ajuste.png" alt="Tarjeta de un ajuste de precio de +$150 con los botones Aceptar y Rechazar" width="240">
+</p>
+
 ### 5.9 Pagar y calificar
 
 1. Cuando el técnico termina, toca **Registrar pago**, elige **efectivo** o **transferencia** y el monto que pagaste.
@@ -176,13 +217,26 @@ Toca **Aceptar** o **Rechazar**. Si lo rechazas, el total no cambia. Con **Ver d
 
 El chat sigue abierto 48 horas después de terminar, por si necesitas comunicarte con el técnico.
 
+<p>
+  <img src="imagenes/manual/12-pagar.png" alt="Registro del pago en efectivo o por transferencia" width="240">
+  <img src="imagenes/manual/13-calificar.png" alt="Calificación del técnico con estrellas y comentario" width="240">
+</p>
+
 ### 5.10 Reportar un problema
 
 Desde un servicio, toca **Más** y luego **Reportar un problema**. Elige el motivo, descríbelo y adjunta evidencia. El reporte llega al equipo de soporte, y puedes ver su estado en **Cuenta → Mis reportes**.
 
+<p>
+  <img src="imagenes/manual/14-reportar.png" alt="Formulario para reportar un problema" width="240">
+</p>
+
 ### 5.11 Actividad (historial y citas)
 
 La pestaña **Actividad** muestra todos tus servicios. Arriba puedes filtrar por **Todos**, **Citas**, **En curso**, **Completados** y **Cancelados**. En **Citas** aparecen primero las próximas, la más cercana arriba. Toca uno para ver su detalle: negocio, técnico, precio, pagos y calificación.
+
+<p>
+  <img src="imagenes/manual/15-actividad.png" alt="Pestaña Actividad con los filtros y el historial" width="240">
+</p>
 
 ### 5.12 Cuenta
 
@@ -191,6 +245,10 @@ La pestaña **Actividad** muestra todos tus servicios. Arriba puedes filtrar por
 - **Mis direcciones:** agrega, edita o borra direcciones, marca su punto en el mapa y elige la principal.
 - **Cambiar contraseña**, **Pagos**, **Pagos pendientes** y **Mis reportes**.
 - **Cerrar sesión.**
+
+<p>
+  <img src="imagenes/manual/16-cuenta.png" alt="Pestaña Cuenta del cliente" width="240">
+</p>
 
 ## 6. Manual del proveedor
 
@@ -204,6 +262,10 @@ El proveedor tiene cuatro pestañas abajo: **Inicio**, **Servicios**, **Mi negoc
 
 Para atender una **cita** no hace falta estar en línea.
 
+<p>
+  <img src="imagenes/manual/18-proveedor-inicio.png" alt="Inicio del proveedor con el interruptor En línea y su zona de trabajo" width="240">
+</p>
+
 ### 6.2 Recibir una solicitud
 
 Cuando un cliente te pide un servicio inmediato o manda una emergencia:
@@ -214,12 +276,20 @@ Cuando un cliente te pide un servicio inmediato o manda una emergencia:
 
 Si otro técnico acepta primero, el cliente cancela o se acaba el tiempo, la alarma se detiene sola y la pantalla te dice por qué.
 
+<p>
+  <img src="imagenes/manual/21-proveedor-solicitud.png" alt="Solicitud entrante con la cuenta regresiva y los botones Aceptar y Rechazar" width="240">
+</p>
+
 ### 6.3 Citas
 
 1. Una cita nueva llega como **aviso normal**, sin alarma. Al abrirla ves «Cita #N» con el día y la hora en grande.
 2. Toca **Aprobar cita** o **Rechazar cita**.
 3. **Una hora antes** te llega un recordatorio.
 4. No puedes empezarla antes de tiempo: el botón dice «Podrás empezarla desde las 9:00» y se activa solo una hora antes.
+
+<p>
+  <img src="imagenes/manual/20-proveedor-citas.png" alt="Agenda del día con una cita por responder" width="240">
+</p>
 
 ### 6.4 Traslado
 
@@ -230,11 +300,21 @@ Si otro técnico acepta primero, el cliente cancela o se acaba el tiempo, la ala
 
 Mientras vas en camino, la app comparte tu ubicación con el cliente aunque la tengas en segundo plano.
 
+<p>
+  <img src="imagenes/manual/23-proveedor-traslado.png" alt="Traslado con la ruta hacia el cliente y la barra Desliza cuando llegues" width="240">
+</p>
+
 ### 6.5 En el domicilio
 
 - **Chat:** para coordinar con el cliente.
 - **Proponer ajuste de precio:** si el trabajo resulta mayor, escribe el monto y el motivo. No puedes finalizar hasta que el cliente lo acepte o lo rechace.
 - **Reportar un problema:** si algo sale mal con el cliente o el servicio.
+
+<p>
+  <img src="imagenes/manual/24-proveedor-domicilio.png" alt="Pantalla en el domicilio con las opciones de ajuste y finalizar" width="240">
+  <img src="imagenes/manual/25-proveedor-ajuste.png" alt="Formulario para proponer un ajuste de precio" width="240">
+  <img src="imagenes/manual/30-proveedor-chat.png" alt="Chat con el cliente" width="240">
+</p>
 
 ### 6.6 Finalizar y cobrar
 
@@ -242,13 +322,26 @@ Mientras vas en camino, la app comparte tu ubicación con el cliente aunque la t
 2. En **Cobro** ves el total. Cuando el cliente registra su pago, **confírmalo**. Si pagó menos, lo que falta queda en **Adeudos**.
 3. Toca **Calificar al cliente**. Tu calificación la verán otros técnicos cuando ese cliente les pida un servicio.
 
+<p>
+  <img src="imagenes/manual/26-proveedor-finalizar.png" alt="Servicio finalizado con el total a cobrar" width="240">
+  <img src="imagenes/manual/19-proveedor-cobro.png" alt="Confirmación de un pago registrado por el cliente" width="240">
+</p>
+
 ### 6.7 Cancelar un servicio aceptado
 
 Toca **Cancelar servicio**, escribe el motivo y, si fue por algo ajeno a ti (una falla del vehículo, un accidente), adjunta una foto, un PDF o un video como evidencia. Sin evidencia puede haber una penalización. El cliente ve el motivo.
 
+<p>
+  <img src="imagenes/manual/22-proveedor-cancelar.png" alt="Cancelación de un servicio con el motivo y la evidencia" width="240">
+</p>
+
 ### 6.8 Servicios
 
 La pestaña **Servicios** agrupa tus solicitudes en **Por atender**, **En curso** (incluidas las citas agendadas) e **Historial**. Toca una para abrirla.
+
+<p>
+  <img src="imagenes/manual/27-proveedor-servicios.png" alt="Pestaña Servicios con Por atender, En curso e Historial" width="240">
+</p>
 
 ### 6.9 Mi negocio
 
@@ -259,6 +352,10 @@ La pestaña **Servicios** agrupa tus solicitudes en **Por atender**, **En curso*
 - **Reportes:** los reportes que has levantado y su estado.
 - **Empleados** (solo gerentes de un negocio con sucursales): dar de alta técnicos, **cambiarlos de sucursal** o **darlos de baja**. Un técnico independiente no ve esta opción.
 
+<p>
+  <img src="imagenes/manual/28-proveedor-negocio.png" alt="Pestaña Mi negocio con estadísticas y accesos" width="240">
+</p>
+
 ### 6.10 Perfil
 
 - **Foto y biografía:** usa una foto de frente y con buena luz; el cliente la verá para reconocerte.
@@ -267,6 +364,10 @@ La pestaña **Servicios** agrupa tus solicitudes en **Por atender**, **En curso*
 - **Cuenta:** datos, contraseña y **Cerrar sesión**.
 
 Durante un servicio no puedes cambiar tu nombre, foto ni vehículo: el cliente los usa para reconocerte.
+
+<p>
+  <img src="imagenes/manual/29-proveedor-perfil.png" alt="Perfil del proveedor con foto, vehículo, trabajos y certificados" width="240">
+</p>
 
 ## 7. Avisos y notificaciones
 
@@ -282,6 +383,10 @@ Durante un servicio no puedes cambiar tu nombre, foto ni vehículo: el cliente l
 | Servicio cancelado | Los dos | Aviso con el motivo |
 
 Cada aviso abre la pantalla de lo que trata. Todos quedan en la **campana** del inicio, donde puedes **marcarlos como leídos**.
+
+<p>
+  <img src="imagenes/manual/17-notificaciones.png" alt="Centro de avisos del cliente" width="240">
+</p>
 
 ## 8. Estados de un servicio
 
