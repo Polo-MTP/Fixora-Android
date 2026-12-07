@@ -27,6 +27,7 @@ fun NavGraphBuilder.serviceRequestScreen(
     onChooseAnother: (categoryId: String?) -> Unit,
     onOpenChat: (requestId: String) -> Unit,
     onRate: (requestId: String) -> Unit,
+    onReport: (requestId: String, completed: Boolean) -> Unit,
 ) {
     composable<ClientRequestRoute> {
         ClientRequestScreen(
@@ -35,8 +36,11 @@ fun NavGraphBuilder.serviceRequestScreen(
             onChooseAnother = onChooseAnother,
             onOpenChat = onOpenChat,
             onRate = onRate,
+            onReport = onReport,
         )
     }
-    composable<ServiceRequestRoute> { ServiceRequestScreen(onBack = onBack, onOpenChat = onOpenChat, onRate = onRate) }
+    composable<ServiceRequestRoute> {
+        ServiceRequestScreen(onBack = onBack, onOpenChat = onOpenChat, onRate = onRate, onReport = onReport)
+    }
     composable<IncomingRequestRoute> { IncomingRequestScreen(onAccepted = onAccepted, onClose = onBack) }
 }

@@ -40,6 +40,11 @@ data class ServiceRequest(
     val categoryName: String,
     val clientName: String,
     val clientRating: Double,
+    val clientReviewsCount: Int = 0,
+    /** Lo que escribieron otros proveedores del cliente (las últimas, hasta 5; ANDROID-29). */
+    val clientReviews: List<ClientReviewLine> = emptyList(),
+    /** Marca o reportes del cliente que ve el proveedor antes de aceptar (API-42). */
+    val clientAlert: ClientAlert? = null,
     /** Colonia y municipio; la dirección exacta se ve hasta aceptarla. */
     val zone: String,
     /** Dónde es el servicio (la ubicación de la solicitud o, si no, la de su dirección). */
@@ -50,6 +55,10 @@ data class ServiceRequest(
     val expiresAt: Instant?,
     val scheduledAt: Instant?,
     val technicianName: String?,
+    /** Fin de la cita según la duración del servicio (API-76); null si no es cita. */
+    val scheduledEnd: Instant? = null,
+    /** Desde cuándo el técnico puede empezar la cita (una hora antes, API-77); null si no es cita. */
+    val startAvailableAt: Instant? = null,
     val categoryId: String? = null,
     val branchId: String? = null,
     val branchName: String? = null,
@@ -77,10 +86,23 @@ data class ServiceRequest(
     val adjustments: List<PriceAdjustment> = emptyList(),
     val paymentSummary: PaymentSummary? = null,
     val payments: List<Payment> = emptyList(),
+    /** Quién la canceló: cliente, proveedor o sistema; y su motivo. */
+    val canceledBy: String? = null,
+    val canceledReason: String? = null,
 ) {
     /** El ajuste que espera la respuesta del cliente; la API permite uno a la vez. */
     val pendingAdjustment: PriceAdjustment?
         get() = adjustments.firstOrNull { it.status == AdjustmentStatus.Pending }
+
+    /**
+     * Cómo queda el total si el cliente acepta el ajuste que espera su respuesta (ANDROID-80); null si
+     * no hay ninguno.
+     */
+    val adjustmentPreview: AdjustmentPreview?
+        get() = pendingAdjustment?.let { adjustment ->
+            val difference = MoneyRules.toCents(adjustment.amount)
+            AdjustmentPreview(currentCents = totalCents, newCents = totalCents + difference, differenceCents = difference)
+        }
 
     /** Precio del servicio sin ajustes: el acordado al aceptar o, si no, el de la sucursal. */
     val baseCents: Long get() = MoneyRules.toCents(agreedPrice ?: basePrice)
@@ -89,6 +111,13 @@ data class ServiceRequest(
     val totalCents: Long
         get() = totalAmount?.let(MoneyRules::toCents)
             ?: (baseCents + adjustments.filter { it.status.countsTowardTotal }.sumOf { MoneyRules.toCents(it.amount) })
+
+    /**
+     * Precio que se muestra en el resumen del servicio: el total con los ajustes aprobados
+     * (DEF-AND-22). Null si la solicitud todavía no tiene ningún precio.
+     */
+    val summaryPriceCents: Long?
+        get() = if (totalAmount == null && agreedPrice == null && basePrice == null) null else totalCents
 
     /** El pago que el cliente registró y el proveedor todavía no confirma. */
     val pendingPayment: Payment? get() = payments.lastOrNull { it.status == PaymentStatus.Pending }
@@ -114,3 +143,14 @@ fun parseApiInstant(value: String?): Instant? {
     return runCatching { Instant.parse(value) }.getOrNull()
         ?: runCatching { LocalDateTime.parse(value).toInstant(ZoneOffset.UTC) }.getOrNull()
 }
+
+/** Lo que dura abierto el chat después de terminar el servicio, igual que en la API (API-72). */
+val CHAT_AFTER_COMPLETION: java.time.Duration = java.time.Duration.ofHours(48)
+
+/** ANDROID-61: terminado hace menos de 48 horas, todavía se pueden escribir. */
+fun ServiceRequest.chatOpenAfterCompletion(now: Instant): Boolean =
+    status == RequestStatus.Completed &&
+        completedAt?.let { java.time.Duration.between(it, now) < CHAT_AFTER_COMPLETION } == true
+
+/** El total de ahora, el que quedaría al aceptar un ajuste y la diferencia entre los dos. */
+data class AdjustmentPreview(val currentCents: Long, val newCents: Long, val differenceCents: Long)

@@ -173,7 +173,7 @@ private fun Coordinates?.toFeatures(): FeatureCollection =
 
 /** MapView necesita enterarse del ciclo de vida de la pantalla para pausar y liberar memoria. */
 @Composable
-private fun TripMapLifecycle(mapView: MapView) {
+internal fun TripMapLifecycle(mapView: MapView) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, mapView) {
         val observer = LifecycleEventObserver { _, event ->

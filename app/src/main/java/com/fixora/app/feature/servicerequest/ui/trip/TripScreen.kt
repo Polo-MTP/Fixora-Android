@@ -30,13 +30,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,6 +66,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.fixora.app.BuildConfig
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
+import com.fixora.app.core.designsystem.component.FixoraSlideButton
 import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.ErrorRed
 import com.fixora.app.core.designsystem.theme.Mist200
@@ -98,6 +97,8 @@ import com.fixora.app.feature.servicerequest.data.TripStep
 import com.fixora.app.feature.servicerequest.domain.CancelRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
+import com.fixora.app.feature.servicerequest.domain.chatOpenAfterCompletion
+import com.fixora.app.feature.servicerequest.ui.AppointmentFormats
 import com.fixora.app.feature.servicerequest.ui.incoming.IncomingRequestViewModel
 import java.io.File
 import java.time.Duration
@@ -116,11 +117,11 @@ fun TripScreen(
     onBack: () -> Unit,
     onOpenChat: () -> Unit,
     onRate: () -> Unit,
+    onReport: () -> Unit = {},
     viewModel: TripViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    var confirmingFinish by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { results -> viewModel.onLocationPermissionResult(results.values.any { it }) }
@@ -160,11 +161,18 @@ fun TripScreen(
             if (error != null) LoadErrorNotice(error, onRetry = viewModel::retry)
             else CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
         }
+        state.endedElsewhere -> TripEnded(
+            byClient = state.canceledByClient,
+            reason = request.canceledReason,
+            onBack = onBack,
+        )
         request.status == RequestStatus.Completed -> TripSummary(
             state = state,
             request = request,
             onDone = onBack,
             onRate = onRate,
+            onReport = onReport,
+            onOpenChat = onOpenChat,
             onConfirmPayment = viewModel::confirmPayment,
             onRejectPayment = viewModel::openRejectPayment,
         )
@@ -173,9 +181,11 @@ fun TripScreen(
             request = request,
             onBack = onBack,
             onOpenChat = onOpenChat,
+            onReport = onReport,
             onProposeAdjustment = viewModel::openAdjustment,
             onCancel = viewModel::openCancel,
-            onAdvance = { if (state.nextStep == TripStep.Finish) confirmingFinish = true else viewModel.advance() },
+            onAdvance = viewModel::advance,
+            onSimulate = viewModel::simulateTrip,
             onEnableLocation = { permissionLauncher.launch(FusedLocationSource.LOCATION_PERMISSIONS) },
             onOpenSettings = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
@@ -191,24 +201,6 @@ fun TripScreen(
                     }
                 }
             },
-        )
-    }
-
-    if (confirmingFinish) {
-        AlertDialog(
-            onDismissRequest = { confirmingFinish = false },
-            title = { Text(stringResource(R.string.trip_finish_title)) },
-            text = { Text(stringResource(R.string.trip_finish_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmingFinish = false
-                    viewModel.advance()
-                }) { Text(stringResource(R.string.trip_finish_confirm), color = Orange500) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingFinish = false }) { Text(stringResource(R.string.trip_finish_cancel), color = Navy800) }
-            },
-            containerColor = White,
         )
     }
 
@@ -255,9 +247,11 @@ private fun TripNavigation(
     request: ServiceRequest,
     onBack: () -> Unit,
     onOpenChat: () -> Unit,
+    onReport: () -> Unit,
     onProposeAdjustment: () -> Unit,
     onCancel: () -> Unit,
     onAdvance: () -> Unit,
+    onSimulate: () -> Unit = {},
     onEnableLocation: () -> Unit,
     onOpenSettings: () -> Unit,
     onOtherApp: () -> Unit,
@@ -360,22 +354,58 @@ private fun TripNavigation(
             if (state.nextStep == TripStep.Start || state.nextStep == TripStep.Arrive) {
                 OtherAppButton(enabled = request.position != null, onClick = onOtherApp)
             }
-            if (state.noPosition) Text(stringResource(R.string.trip_no_position), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
-            state.actionError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
-            state.nextStep?.let { step ->
-                FixoraPrimaryButton(
-                    text = stringResource(
-                        when (step) {
-                            TripStep.Start -> R.string.trip_start
-                            TripStep.Arrive -> R.string.trip_arrived
-                            TripStep.Finish -> R.string.trip_finish
-                        },
-                    ),
-                    onClick = onAdvance,
-                    loading = state.isAdvancing,
-                    enabled = !(step == TripStep.Finish && state.waitsAdjustmentAnswer),
+            // ANDROID-62: solo en la variante dev, para probar el seguimiento sin manejar.
+            if (SHOW_TRIP_SIMULATOR && state.nextStep == TripStep.Arrive) {
+                OutlineActionButton(
+                    text = stringResource(if (state.isSimulating) R.string.trip_simulating else R.string.trip_simulate),
+                    onClick = onSimulate,
+                    enabled = !state.isSimulating,
                 )
             }
+            if (state.noPosition) Text(stringResource(R.string.trip_no_position), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
+            state.actionError?.let { Text(it.message(), style = MaterialTheme.typography.bodySmall, color = ErrorRed) }
+            // ANDROID-67: la cita todavía no se puede empezar; se dice desde cuándo.
+            val lockedUntil = state.startLockedUntil
+            if (lockedUntil != null) {
+                val zone = ZoneId.systemDefault()
+                request.scheduledAt?.let { start ->
+                    Text(
+                        stringResource(
+                            R.string.trip_appointment_later,
+                            // A media frase va en minúscula: «el martes 8 de diciembre».
+                            AppointmentFormats.day(start, zone).replaceFirstChar { it.lowercase() },
+                            AppointmentFormats.hours(start, null, zone),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Navy900,
+                    )
+                }
+            }
+            // ANDROID-70: los pasos se confirman deslizando, para no activarlos con un toque accidental.
+            state.nextStep?.let { step ->
+                FixoraSlideButton(
+                    text = if (lockedUntil != null) {
+                        stringResource(R.string.trip_start_from, AppointmentFormats.hours(lockedUntil, null, ZoneId.systemDefault()))
+                    } else {
+                        stringResource(
+                            when (step) {
+                                TripStep.Start -> R.string.trip_slide_start
+                                TripStep.Arrive -> R.string.trip_slide_arrived
+                                TripStep.Finish -> R.string.trip_slide_finish
+                            },
+                        )
+                    },
+                    onConfirm = onAdvance,
+                    loading = state.isAdvancing,
+                    enabled = lockedUntil == null && !(step == TripStep.Finish && state.waitsAdjustmentAnswer),
+                )
+            }
+            // Algo salió mal con el cliente o el servicio (ANDROID-30).
+            FixoraTextLink(
+                text = stringResource(R.string.report_open),
+                onClick = onReport,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
             if (state.canCancel) {
                 FixoraTextLink(
                     text = stringResource(R.string.trip_cancel_open),
@@ -592,12 +622,42 @@ private fun LocationNotice(denied: Boolean, onEnable: () -> Unit, onOpenSettings
 }
 
 /** Al finalizar: el cobro (ANDROID-25), lo que se hizo, para quién y cuánto tardó. */
+/** El servicio se canceló o venció mientras el técnico lo tenía abierto (ANDROID-48). */
+@Composable
+private fun TripEnded(byClient: Boolean, reason: String?, onBack: () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Mist50)
+            .padding(24.dp),
+    ) {
+        Text(
+            stringResource(if (byClient) R.string.trip_ended_client_title else R.string.trip_ended_title),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = Navy900,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            reason?.let { stringResource(R.string.trip_ended_reason, it) } ?: stringResource(R.string.trip_ended_text),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Slate500,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        FixoraPrimaryButton(text = stringResource(R.string.trip_ended_back), onClick = onBack)
+    }
+}
+
 @Composable
 private fun TripSummary(
     state: TripUiState,
     request: ServiceRequest,
     onDone: () -> Unit,
     onRate: () -> Unit,
+    onReport: () -> Unit,
+    onOpenChat: () -> Unit = {},
     onConfirmPayment: () -> Unit,
     onRejectPayment: () -> Unit,
 ) {
@@ -660,6 +720,19 @@ private fun TripSummary(
             text = stringResource(R.string.review_rate_client),
             onClick = onRate,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
+        )
+        // ANDROID-61: el chat sigue abierto 48 horas después de terminar.
+        if (request.chatOpenAfterCompletion(Instant.now())) {
+            OutlineActionButton(
+                text = stringResource(R.string.chat_open_client),
+                onClick = onOpenChat,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp),
+            )
+        }
+        FixoraTextLink(
+            text = stringResource(R.string.report_open),
+            onClick = onReport,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
         )
         FixoraPrimaryButton(
             text = stringResource(R.string.trip_summary_done),
@@ -789,3 +862,7 @@ private fun formatDuration(duration: Duration): String {
     val minutes = duration.toMinutes().coerceAtLeast(1)
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 }
+
+/** El simulador del recorrido solo existe en la API de pruebas (API-73), así que solo se ofrece en dev. */
+private val SHOW_TRIP_SIMULATOR = BuildConfig.FLAVOR == "dev"
+

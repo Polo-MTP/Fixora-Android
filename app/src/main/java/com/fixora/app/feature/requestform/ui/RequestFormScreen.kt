@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,6 +88,8 @@ import com.fixora.app.feature.map.ui.serviceIcon
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
 import com.fixora.app.feature.requestform.domain.AddressChoice
+import com.fixora.app.feature.requestform.domain.AvailabilityDay
+import com.fixora.app.feature.requestform.domain.DayPeriod
 import com.fixora.app.feature.requestform.domain.RequestFormRules
 import com.fixora.app.feature.requestform.domain.TimeSlot
 import java.io.File
@@ -95,9 +98,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToLong
 
 private val Spanish = Locale.forLanguageTag("es-MX")
 private val SlotFormat = DateTimeFormatter.ofPattern("H:mm", Spanish)
+private val LongDayFormat = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Spanish)
+private val MonthFormat = DateTimeFormatter.ofPattern("MMM", Spanish)
 
 /** Formulario de solicitud y agendar cita (ANDROID-15, Figma «Fixora - Solicitar servicio»). */
 @Composable
@@ -226,8 +232,15 @@ private fun RequestFormContent(
                     }
                     Section(stringResource(R.string.request_form_when)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Chip(stringResource(R.string.request_form_when_now), state.whenMode == WhenMode.Now) { onWhenMode(WhenMode.Now) }
+                            Chip(stringResource(R.string.request_form_when_now), state.whenMode == WhenMode.Now, enabled = state.openNow) {
+                                onWhenMode(WhenMode.Now)
+                            }
                             Chip(stringResource(R.string.request_form_when_schedule), state.whenMode == WhenMode.Scheduled) { onWhenMode(WhenMode.Scheduled) }
+                        }
+                        if (!state.openNow) {
+                            // ANDROID-65: abierto pero con todos sus técnicos atendiendo otro servicio.
+                            val reason = if (state.busyNow) R.string.request_form_busy_now else R.string.request_form_closed_now
+                            Text(stringResource(reason), style = MaterialTheme.typography.bodySmall, color = Slate500)
                         }
                         if (state.whenMode == WhenMode.Scheduled) Schedule(state, onDay, onSlot, onRetrySlots)
                     }
@@ -238,6 +251,10 @@ private fun RequestFormContent(
                         }
                         if (state.currentAddressFailed) {
                             Text(stringResource(R.string.request_form_current_failed), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
+                        }
+                        // ANDROID-64: una dirección de otra ciudad se elige sin querer; se avisa.
+                        state.farAddressKm?.let { km ->
+                            Text(stringResource(R.string.request_form_far_address, formatKm(km)), style = MaterialTheme.typography.bodySmall, color = ErrorRed)
                         }
                     }
                 }
@@ -372,40 +389,44 @@ private fun Section(title: String, trailing: String? = null, content: @Composabl
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun Chip(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-        color = if (selected) White else Navy900,
+        color = if (selected) White else if (enabled) Navy900 else Slate500.copy(alpha = 0.6f),
         modifier = Modifier
             .clip(CircleShape)
             .background(if (selected) Navy900 else White)
             .border(1.dp, if (selected) Navy900 else Mist200, CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     )
 }
 
+/**
+ * Todo el recuadro es el campo de texto (DEF-AND-20): antes solo la primera línea recibía el toque,
+ * y al tocar más abajo no se abría el teclado.
+ */
 @Composable
 private fun DetailsField(text: String, onChange: (String) -> Unit) {
-    Box(
-        Modifier
+    BasicTextField(
+        value = text,
+        onValueChange = onChange,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Navy900),
+        cursorBrush = SolidColor(Orange500),
+        modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 96.dp)
-            .border(1.dp, Mist200, RoundedCornerShape(16.dp))
-            .padding(16.dp),
-    ) {
-        if (text.isEmpty()) {
-            Text(stringResource(R.string.request_form_details_hint), style = MaterialTheme.typography.bodyLarge, color = Slate500)
-        }
-        BasicTextField(
-            value = text,
-            onValueChange = onChange,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Navy900),
-            cursorBrush = SolidColor(Orange500),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+            .border(1.dp, Mist200, RoundedCornerShape(16.dp)),
+        decorationBox = { innerTextField ->
+            Box(Modifier.fillMaxWidth().padding(16.dp)) {
+                if (text.isEmpty()) {
+                    Text(stringResource(R.string.request_form_details_hint), style = MaterialTheme.typography.bodyLarge, color = Slate500)
+                }
+                innerTextField()
+            }
+        },
+    )
 }
 
 @Composable
@@ -457,29 +478,110 @@ private fun Photos(state: RequestFormUiState, onAdd: () -> Unit, onRemove: (Uri)
     }
 }
 
+/** Selector de día y hora (ANDROID-69): tira de 14 días y horas por mañana, tarde y noche. */
 @Composable
 private fun Schedule(state: RequestFormUiState, onDay: (LocalDate) -> Unit, onSlot: (TimeSlot) -> Unit, onRetry: () -> Unit) {
-    val today = state.days.firstOrNull()
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-        state.days.forEach { day ->
-            val label = when (day) {
-                today -> stringResource(R.string.request_form_today)
-                today?.plusDays(1) -> stringResource(R.string.request_form_tomorrow)
-                else -> "${day.dayOfWeek.getDisplayName(TextStyle.SHORT, Spanish).replaceFirstChar { it.uppercase() }} ${day.dayOfMonth}"
-            }
-            Chip(label, day == state.selectedDay) { onDay(day) }
+    val slotsError = state.slotsError
+    val zone = state.scheduleZone ?: ZoneId.systemDefault()
+    when {
+        state.isLoadingSlots && state.days.isEmpty() ->
+            CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+        slotsError != null -> LoadErrorNotice(slotsError, onRetry = onRetry)
+        state.days.none { it.available } ->
+            Text(stringResource(R.string.request_form_no_days), style = MaterialTheme.typography.bodySmall, color = Slate500)
+        else -> {
+            DayStrip(state.days, state.selectedDay, onDay)
+            state.selectedDay?.let { day -> DaySlots(day, state.slots, state.selectedSlot, zone, onSlot) }
         }
     }
-    val slotsError = state.slotsError
-    when {
-        state.isLoadingSlots -> CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-        slotsError != null -> LoadErrorNotice(slotsError, onRetry = onRetry)
-        state.slots.isEmpty() -> Text(stringResource(R.string.request_form_no_slots), style = MaterialTheme.typography.bodySmall, color = Slate500)
-        else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.slots.forEach { slot ->
-                Chip(SlotFormat.format(slot.startsAt.atZone(ZoneId.systemDefault())), slot == state.selectedSlot) { onSlot(slot) }
+}
+
+@Composable
+private fun DaySlots(day: LocalDate, slots: List<TimeSlot>, selected: TimeSlot?, zone: ZoneId, onSlot: (TimeSlot) -> Unit) {
+    Text(
+        stringResource(R.string.request_form_slots_of, LongDayFormat.format(day)),
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+        color = Navy900,
+    )
+    RequestFormRules.byPeriod(slots, zone).forEach { (period, periodSlots) ->
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(period.label()), style = MaterialTheme.typography.labelLarge, color = Slate500)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                periodSlots.forEach { slot ->
+                    Chip(SlotFormat.format(slot.startsAt.atZone(zone)), slot == selected) { onSlot(slot) }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun DayStrip(days: List<AvailabilityDay>, selected: LocalDate?, onDay: (LocalDate) -> Unit) {
+    val today = days.firstOrNull()?.date
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+        days.forEach { day -> DayCard(day, day.date == selected, isToday = day.date == today) { onDay(day.date) } }
+    }
+}
+
+/** Día de la semana, número y debajo el mes, o «Cerrado» / «Lleno» si no se puede elegir. */
+@Composable
+private fun DayCard(day: AvailabilityDay, selected: Boolean, isToday: Boolean, onClick: () -> Unit) {
+    val enabled = day.available
+    val main = when {
+        selected -> White
+        enabled -> Navy900
+        else -> Slate500.copy(alpha = 0.5f)
+    }
+    val secondary = if (selected) White else Slate500.copy(alpha = if (enabled) 1f else 0.5f)
+    val weekday = if (isToday) {
+        stringResource(R.string.request_form_today)
+    } else {
+        day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Spanish).removeSuffix(".").replaceFirstChar { it.uppercase() }
+    }
+    val caption = when {
+        !day.open -> stringResource(R.string.request_form_day_closed)
+        !enabled -> stringResource(R.string.request_form_day_full)
+        else -> MonthFormat.format(day.date).removeSuffix(".")
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .width(64.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) Navy900 else if (enabled) White else Mist50)
+            .border(1.dp, if (selected) Navy900 else Mist200, RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 10.dp),
+    ) {
+        Text(weekday, style = MaterialTheme.typography.labelMedium, color = secondary)
+        Text(day.date.dayOfMonth.toString(), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = main)
+        Text(caption, style = MaterialTheme.typography.labelSmall, color = secondary)
+    }
+}
+
+private fun DayPeriod.label(): Int = when (this) {
+    DayPeriod.Morning -> R.string.request_form_period_morning
+    DayPeriod.Afternoon -> R.string.request_form_period_afternoon
+    DayPeriod.Evening -> R.string.request_form_period_evening
+}
+
+/** Resumen fijo de la cita elegida, junto al botón: «Martes 8 de diciembre, de 10:00 a 11:00». */
+@Composable
+private fun AppointmentSummary(slot: TimeSlot, zone: ZoneId) {
+    val start = slot.startsAt.atZone(zone)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(painterResource(R.drawable.ic_calendar), contentDescription = null, tint = Navy900, modifier = Modifier.size(20.dp))
+        Text(
+            stringResource(
+                R.string.request_form_summary,
+                LongDayFormat.format(start).replaceFirstChar { it.uppercase() },
+                SlotFormat.format(start),
+                SlotFormat.format(slot.endsAt.atZone(zone)),
+            ),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = Navy900,
+        )
     }
 }
 
@@ -624,6 +726,8 @@ private fun Footer(state: RequestFormUiState, onSend: () -> Unit) {
             )
         }
         Text(stringResource(R.string.request_form_price_note), style = MaterialTheme.typography.bodySmall, color = Slate500)
+        val chosen = state.selectedSlot
+        if (state.whenMode == WhenMode.Scheduled && chosen != null) AppointmentSummary(chosen, state.scheduleZone ?: ZoneId.systemDefault())
         val error = state.sendError
         val missing = state.missing
         when {
@@ -678,3 +782,6 @@ private fun RequestFormPreview() {
         )
     }
 }
+
+/** «1,050»: kilómetros enteros con separador de miles. */
+internal fun formatKm(km: Double): String = String.format(java.util.Locale.US, "%,d", km.roundToLong())

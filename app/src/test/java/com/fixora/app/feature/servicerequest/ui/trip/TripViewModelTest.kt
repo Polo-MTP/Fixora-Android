@@ -57,13 +57,19 @@ class TripViewModelTest {
         var adjustments = emptyList<PriceAdjustment>()
         var payments = emptyList<Payment>()
         var summary: PaymentSummary? = null
+        var canceledBy: String? = null
+        var canceledReason: String? = null
+        var scheduledAt: java.time.Instant? = null
+        var startAvailableAt: java.time.Instant? = null
         override suspend fun request(id: String) = ApiResult.Success(
             ServiceRequest(
                 id = id, status = status, isEmergency = false, description = "Fuga", categoryName = "Plomería",
                 clientName = "Carla Prueba", clientRating = 0.0, zone = "Torreón Jardín", position = Coordinates(25.6054, -103.3593),
-                basePrice = "300.00", photoUrls = emptyList(), createdAt = null, expiresAt = null, scheduledAt = null,
+                basePrice = "300.00", photoUrls = emptyList(), createdAt = null, expiresAt = null, scheduledAt = scheduledAt,
+                startAvailableAt = startAvailableAt,
                 technicianName = "juan", street = "Av. Morelos 845", agreedPrice = "300.00",
                 adjustments = adjustments, payments = payments, paymentSummary = summary,
+                canceledBy = canceledBy, canceledReason = canceledReason,
             ),
         ).also { requestCalls++ }
         override suspend fun tracking(id: String): ApiResult<TripTracking> {
@@ -90,6 +96,12 @@ class TripViewModelTest {
             uploads += name
             if (name in failingUploads) return ApiResult.Failure(ApiError.NoConnection)
             return ApiResult.Success("evidences/7/$name")
+        }
+        var simulations = 0
+        var simulateError: ApiError? = null
+        override suspend fun simulateTrip(id: String): ApiResult<Unit> {
+            simulations++
+            return simulateError?.let { ApiResult.Failure(it) } ?: ApiResult.Success(Unit)
         }
         override suspend fun cancel(id: String, reason: String, evidenceKeys: List<String>): ApiResult<Unit> {
             cancels += reason to evidenceKeys
@@ -155,12 +167,54 @@ class TripViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun create(status: RequestStatus) {
-        repository = FakeRepository(status)
+    private fun create(status: RequestStatus, setup: FakeRepository.() -> Unit = {}) {
+        repository = FakeRepository(status).apply(setup)
         viewModel = TripViewModel(SavedStateHandle(mapOf("requestId" to "15")), repository, location, trip, payments) { _, _ ->
             error("En las pruebas la evidencia se agrega con addEvidence")
         }
         scheduler.runCurrent()
+    }
+
+    @Test
+    fun anAppointmentCannotStartUntilAnHourBefore() {
+        // ANDROID-67: cita para pasado mañana; la API deja empezarla una hora antes.
+        val start = java.time.Instant.now().plus(java.time.Duration.ofDays(2))
+        create(RequestStatus.Scheduled) {
+            scheduledAt = start
+            startAvailableAt = start.minus(java.time.Duration.ofHours(1))
+        }
+
+        assertEquals(TripStep.Start, state.nextStep)
+        assertEquals(start.minus(java.time.Duration.ofHours(1)), state.startLockedUntil)
+        viewModel.advance()
+        scheduler.runCurrent()
+        assertTrue(repository.steps.isEmpty())
+
+        // Llega la hora previa: con la siguiente revisión ya se puede.
+        viewModel.now = { start.minus(java.time.Duration.ofMinutes(59)) }
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+        assertNull(state.startLockedUntil)
+        viewModel.advance()
+        scheduler.runCurrent()
+        assertEquals(listOf(TripStep.Start to here), repository.steps)
+    }
+
+    @Test
+    fun withoutTheApiFieldTheAppointmentStillWaitsAnHourBefore() {
+        val start = java.time.Instant.now().plus(java.time.Duration.ofHours(3))
+        create(RequestStatus.Scheduled) { scheduledAt = start }
+
+        assertEquals(start.minus(java.time.Duration.ofHours(1)), state.startLockedUntil)
+    }
+
+    @Test
+    fun anAppointmentWithinTheHourOrAnImmediateRequestStartsRightAway() {
+        create(RequestStatus.Scheduled) { scheduledAt = java.time.Instant.now().plus(java.time.Duration.ofMinutes(30)) }
+        assertNull(state.startLockedUntil)
+
+        create(RequestStatus.Accepted)
+        assertNull(state.startLockedUntil)
     }
 
     @Test
@@ -505,4 +559,96 @@ class TripViewModelTest {
         assertTrue(repository.requestCalls > loadsBefore)
         assertEquals(RequestStatus.Canceled, state.request?.status)
     }
+
+    @Test
+    fun onTheWayNoticesWhenTheClientCancels() {
+        create(RequestStatus.OnTheWay)
+        assertEquals(listOf("15"), trip.started)
+
+        repository.status = RequestStatus.Canceled
+        repository.canceledBy = "cliente"
+        repository.canceledReason = "Ya lo arregló un familiar"
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+
+        assertTrue(state.endedElsewhere)
+        assertTrue(state.canceledByClient)
+        assertNull(state.nextStep)
+        assertEquals(1, trip.stopped)
+        // Ya no hay nada que vigilar.
+        val calls = repository.requestCalls
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS * 3)
+        scheduler.runCurrent()
+        assertEquals(calls, repository.requestCalls)
+    }
+
+    @Test
+    fun beforeLeavingItAlsoNoticesTheCancellation() {
+        create(RequestStatus.Accepted)
+        assertEquals(TripStep.Start, state.nextStep)
+
+        repository.status = RequestStatus.Canceled
+        repository.canceledBy = "cliente"
+        scheduler.advanceTimeBy(TripViewModel.WATCH_INTERVAL_MS + 1)
+        scheduler.runCurrent()
+
+        assertTrue(state.canceledByClient)
+        assertNull(state.nextStep)
+    }
+
+    @Test
+    fun comingBackToTheScreenReloadsTheRequest() {
+        create(RequestStatus.Scheduled)
+        repository.status = RequestStatus.Canceled
+        repository.canceledBy = "sistema"
+
+        viewModel.onResume()
+        scheduler.runCurrent()
+
+        assertTrue(state.endedElsewhere)
+        assertFalse(state.canceledByClient)
+    }
+
+    @Test
+    fun cancelingItselfIsNotShownAsEndedElsewhere() {
+        create(RequestStatus.OnTheWay)
+        viewModel.openCancel()
+        viewModel.onCancelReasonChange("Se ponchó una llanta")
+        viewModel.confirmCancel()
+        scheduler.runCurrent()
+
+        assertTrue(state.canceled)
+        assertFalse(state.endedElsewhere)
+    }
+
+    @Test
+    fun simulatingStopsTheRealLocationAndAsksTheApi() {
+        create(RequestStatus.OnTheWay)
+        assertEquals(listOf("15"), trip.started)
+
+        viewModel.simulateTrip()
+        scheduler.runCurrent()
+
+        assertEquals(1, repository.simulations)
+        assertEquals(1, trip.stopped)
+        assertTrue(state.isSimulating)
+        // Al volver a la pantalla no se reanuda el envío real mientras se simula.
+        viewModel.onResume()
+        scheduler.runCurrent()
+        assertEquals(listOf("15"), trip.started)
+    }
+
+    @Test
+    fun ifTheSimulationFailsItSaysWhyAndSharesTheRealLocationAgain() {
+        create(RequestStatus.OnTheWay)
+        repository.simulateError = ApiError.Http(404, "ROUTE_NOT_FOUND", "No existe.")
+
+        viewModel.simulateTrip()
+        scheduler.runCurrent()
+
+        assertFalse(state.isSimulating)
+        assertEquals("ROUTE_NOT_FOUND", (state.actionError as ApiError.Http).code)
+        assertEquals(listOf("15", "15"), trip.started)
+    }
 }
+

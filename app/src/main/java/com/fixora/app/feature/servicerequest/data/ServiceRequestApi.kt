@@ -32,6 +32,10 @@ interface ServiceRequestApi {
     @POST("service-requests/{id}/status")
     suspend fun changeStatus(@Path("id") id: String, @Body body: StatusChangeRequest)
 
+    /** Solo existe fuera de producción (API-73): la API mueve al técnico por la ruta. */
+    @POST("dev/service-requests/{id}/simulate-trip")
+    suspend fun simulateTrip(@Path("id") id: String, @Body body: SimulateTripRequest = SimulateTripRequest())
+
     /** Última posición del técnico y la ruta con su tiempo de llegada; solo mientras va en camino. */
     @GET("service-requests/{id}/tracking")
     suspend fun tracking(@Path("id") id: String): DataResponse<TrackingDto>
@@ -118,6 +122,11 @@ data class ServiceRequestDto(
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("expires_at") val expiresAt: String? = null,
     @SerialName("scheduled_at") val scheduledAt: String? = null,
+    @SerialName("scheduled_end") val scheduledEnd: String? = null,
+    @SerialName("start_available_at") val startAvailableAt: String? = null,
+    /** Quién la canceló (cliente, proveedor o sistema) y por qué. */
+    @SerialName("canceled_by") val canceledBy: String? = null,
+    @SerialName("canceled_reason") val canceledReason: String? = null,
 )
 
 @Serializable
@@ -152,6 +161,31 @@ data class DispatchesDto(val sent: Int = 0, val rejected: Int = 0)
 data class ClientDto(
     val name: String = "",
     @SerialName("rating_avg") val ratingAvg: Double = 0.0,
+    @SerialName("reviews_count") val reviewsCount: Int = 0,
+    /** Lo último que escribieron otros proveedores del cliente (hasta 5), antes de aceptar. */
+    val reviews: List<ClientReviewDto> = emptyList(),
+    /** Solo para el proveedor (API-42): marca o reportes del cliente; null si no hay qué avisar. */
+    val alert: ClientAlertDto? = null,
+)
+
+@Serializable
+data class ClientReviewDto(
+    val rating: Int = 0,
+    val comment: String? = null,
+    @SerialName("author_name") val authorName: String = "",
+    @SerialName("created_at") val createdAt: String? = null,
+)
+
+@Serializable
+data class ClientAlertDto(
+    @SerialName("has_mark") val hasMark: Boolean = false,
+    @SerialName("previous_reports") val previousReports: PreviousReportsDto = PreviousReportsDto(),
+)
+
+@Serializable
+data class PreviousReportsDto(
+    val confirmed: Int = 0,
+    @SerialName("in_review") val inReview: Int = 0,
 )
 
 @Serializable
@@ -176,3 +210,11 @@ data class AttachmentDto(
     @SerialName("file_key") val fileKey: String = "",
     val url: String = "",
 )
+
+/** Lo que pide el simulador del recorrido (API-73); con lo de fábrica sale a ~2 km, 40 pasos de 4 s. */
+@Serializable
+data class SimulateTripRequest(
+    val steps: Int = 40,
+    @SerialName("interval_seconds") val intervalSeconds: Int = 4,
+)
+

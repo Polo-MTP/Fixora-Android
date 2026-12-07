@@ -61,7 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.fixora.app.R
+import com.fixora.app.feature.chat.ui.ChatFloatingButton
 import com.fixora.app.core.designsystem.component.FixoraPrimaryButton
+import com.fixora.app.core.designsystem.component.FixoraTextLink
 import com.fixora.app.core.designsystem.theme.FixoraTheme
 import com.fixora.app.core.designsystem.theme.Mist200
 import com.fixora.app.core.designsystem.theme.Mist50
@@ -78,14 +80,14 @@ import com.fixora.app.feature.map.ui.serviceIcon
 import com.fixora.app.feature.payment.domain.MoneyRules
 import com.fixora.app.feature.payment.domain.PaymentStatus
 import com.fixora.app.feature.payment.ui.NoticeTone
-import com.fixora.app.feature.payment.ui.OutlineActionButton
 import com.fixora.app.feature.payment.ui.PaymentNotice
 import com.fixora.app.feature.payment.ui.PriceBreakdownCard
 import com.fixora.app.feature.payment.ui.RegisterPaymentSheet
-import com.fixora.app.feature.payment.ui.adjustmentReasonLabel
 import com.fixora.app.feature.payment.ui.paymentMethodLabel
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
+import com.fixora.app.feature.servicerequest.domain.chatOpenAfterCompletion
+import java.time.Instant
 
 internal val EmergencyRed = Color(0xFFD32F2F)
 private val EndedSlate = Color(0xFF475569)
@@ -98,6 +100,7 @@ fun ClientRequestScreen(
     onChooseAnother: (categoryId: String?) -> Unit,
     onOpenChat: (requestId: String) -> Unit,
     onRate: (requestId: String) -> Unit,
+    onReport: (requestId: String, completed: Boolean) -> Unit = { _, _ -> },
     viewModel: ClientRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -114,6 +117,7 @@ fun ClientRequestScreen(
         onOpenChat = { state.request?.id?.let(onOpenChat) },
         onCancelAccepted = viewModel::openCancelAccepted,
         onRate = { state.request?.id?.let(onRate) },
+        onReport = { state.request?.let { onReport(it.id, it.status == RequestStatus.Completed) } },
     )
     ArrivalAlertEffect(state.arrivalAlerts)
     if (state.showCancelSheet) {
@@ -150,6 +154,7 @@ private fun ClientRequestContent(
     onOpenChat: () -> Unit = {},
     onCancelAccepted: () -> Unit = {},
     onRate: () -> Unit = {},
+    onReport: () -> Unit = {},
 ) {
     val request = state.request
     val phase = state.phase
@@ -172,6 +177,8 @@ private fun ClientRequestContent(
             onCancel = onCancelAccepted,
             onApproveAdjustment = { onRespondAdjustment(true) },
             onRejectAdjustment = { confirmRejectAdjustment = true },
+            onReport = onReport,
+            chatButton = { modifier -> ChatFloatingButton(onOpen = onOpenChat, modifier = modifier) },
         )
     } else Column(
         Modifier
@@ -217,10 +224,12 @@ private fun ClientRequestContent(
                 state = state,
                 onOpenPayment = onOpenPayment,
                 onRate = onRate,
+                onReport = onReport,
                 onCancel = { confirmCancel = true },
                 onResend = onResend,
                 onChooseAnother = onChooseAnother,
                 onHome = onHome,
+                onOpenChat = onOpenChat,
             )
         }
     }
@@ -264,40 +273,6 @@ private fun ClientRequestContent(
  * El técnico propone cobrar de más (ANDROID-24): el cliente ve cuánto, por qué y cómo queda el total,
  * y lo aprueba o lo rechaza. Sin respuesta, el técnico no puede finalizar.
  */
-@Composable
-internal fun AdjustmentSection(
-    request: ServiceRequest,
-    responding: Boolean,
-    onApprove: () -> Unit,
-    onReject: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        request.pendingAdjustment?.let { adjustment ->
-            val newTotal = request.totalCents + MoneyRules.toCents(adjustment.amount)
-            PaymentNotice(
-                icon = R.drawable.ic_payments,
-                title = stringResource(R.string.client_adjustment_title, MoneyRules.format(adjustment.amount)),
-                text = listOfNotNull(adjustmentReasonLabel(adjustment.reason), adjustment.description).joinToString(" · ") +
-                    "\n" + stringResource(R.string.client_adjustment_new_total, MoneyRules.format(newTotal)),
-                tone = NoticeTone.Warning,
-            ) {
-                FixoraPrimaryButton(
-                    text = stringResource(R.string.client_adjustment_approve),
-                    onClick = onApprove,
-                    loading = responding,
-                )
-                OutlineActionButton(
-                    text = stringResource(R.string.client_adjustment_reject),
-                    onClick = onReject,
-                    enabled = !responding,
-                    color = EmergencyRed,
-                )
-            }
-        }
-        PriceBreakdownCard(request, totalLabel = stringResource(R.string.client_payment_total))
-    }
-}
-
 /**
  * Servicio terminado (ANDROID-24): el resumen con base, ajustes y total, y en qué va el pago. El
  * cliente lo registra y el proveedor confirma que lo recibió; lo que falte queda como adeudo.
@@ -515,8 +490,10 @@ private fun RequestSummary(request: ServiceRequest) {
             if (request.description.isNotBlank()) Text(request.description, style = MaterialTheme.typography.bodyMedium, color = Slate500)
             if (request.zone.isNotBlank()) Text(request.zone, style = MaterialTheme.typography.bodySmall, color = Slate500)
         }
-        val price = request.agreedPrice ?: request.basePrice
-        price?.let { Text("$" + it.removeSuffix(".00"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Navy900) }
+        // El total con los ajustes aprobados, no solo el precio base (DEF-AND-22).
+        request.summaryPriceCents?.let {
+            Text(MoneyRules.format(it), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Navy900)
+        }
     }
 }
 
@@ -525,22 +502,35 @@ private fun Actions(
     state: ClientRequestUiState,
     onOpenPayment: () -> Unit,
     onRate: () -> Unit,
+    onReport: () -> Unit,
     onCancel: () -> Unit,
     onResend: () -> Unit,
     onChooseAnother: () -> Unit,
     onHome: () -> Unit,
+    onOpenChat: () -> Unit = {},
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 8.dp),
     ) {
         when (state.phase) {
-            ClientPhase.Waiting -> SecondaryButton(
-                stringResource(R.string.client_request_cancel),
-                onClick = onCancel,
-                loading = state.isCanceling,
-                color = EmergencyRed,
-            )
+            // ANDROID-60: no hace falta quedarse viendo la espera; el inicio muestra en qué va.
+            ClientPhase.Waiting -> {
+                Text(
+                    stringResource(R.string.client_request_waiting_home_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Slate500,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FixoraPrimaryButton(text = stringResource(R.string.client_request_home), onClick = onHome)
+                SecondaryButton(
+                    stringResource(R.string.client_request_cancel),
+                    onClick = onCancel,
+                    loading = state.isCanceling,
+                    color = EmergencyRed,
+                )
+            }
             ClientPhase.Rejected, ClientPhase.Expired -> {
                 if (state.canResend) {
                     FixoraPrimaryButton(text = stringResource(R.string.client_request_resend), onClick = onResend, loading = state.isResending)
@@ -555,7 +545,17 @@ private fun Actions(
                 } else {
                     FixoraPrimaryButton(text = stringResource(R.string.review_rate_technician), onClick = onRate)
                 }
+                // ANDROID-61: el chat sigue abierto 48 horas después de terminar.
+                if (state.request?.chatOpenAfterCompletion(Instant.now()) == true) {
+                    SecondaryButton(stringResource(R.string.chat_open_technician), onClick = onOpenChat)
+                }
                 SecondaryButton(stringResource(R.string.client_request_home), onClick = onHome)
+                // Algo salió mal con el servicio: reporte, garantía o reclamación (ANDROID-30).
+                FixoraTextLink(
+                    text = stringResource(R.string.report_open),
+                    onClick = onReport,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
             }
             // Aceptada se ve en el seguimiento (ClientTrackingContent), con sus propias acciones.
             ClientPhase.Accepted, ClientPhase.Canceled, null -> SecondaryButton(stringResource(R.string.client_request_home), onClick = onHome)

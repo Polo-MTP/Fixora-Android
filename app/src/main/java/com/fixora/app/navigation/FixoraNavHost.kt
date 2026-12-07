@@ -24,6 +24,8 @@ import com.fixora.app.feature.account.navigation.AddressesRoute
 import com.fixora.app.feature.account.navigation.ChangePasswordRoute
 import com.fixora.app.feature.account.navigation.PersonalDataRoute
 import com.fixora.app.feature.account.navigation.accountScreens
+import com.fixora.app.feature.agenda.navigation.AgendaRoute
+import com.fixora.app.feature.agenda.navigation.agendaScreen
 import com.fixora.app.feature.auth.navigation.ForgotPasswordRoute
 import com.fixora.app.feature.chat.navigation.ChatRoute
 import com.fixora.app.feature.review.navigation.RateServiceRoute
@@ -38,6 +40,8 @@ import com.fixora.app.feature.auth.navigation.loginScreen
 import com.fixora.app.feature.auth.navigation.registerScreen
 import com.fixora.app.feature.emergency.navigation.EmergencyRoute
 import com.fixora.app.feature.emergency.navigation.emergencyScreen
+import com.fixora.app.feature.employees.navigation.EmployeesRoute
+import com.fixora.app.feature.employees.navigation.employeesScreen
 import com.fixora.app.feature.home.navigation.ClientHomeRoute
 import com.fixora.app.feature.home.navigation.ProviderHomeRoute
 import com.fixora.app.feature.home.navigation.clientHomeScreen
@@ -45,6 +49,8 @@ import com.fixora.app.feature.home.navigation.providerHomeScreen
 import com.fixora.app.feature.notifications.navigation.NotificationsRoute
 import com.fixora.app.feature.notifications.navigation.notificationsScreen
 import com.fixora.app.feature.payment.navigation.DebtsRoute
+import com.fixora.app.feature.payment.navigation.PaymentHistoryRoute
+import com.fixora.app.feature.payment.navigation.paymentHistoryScreen
 import com.fixora.app.feature.payment.navigation.debtsScreen
 import com.fixora.app.feature.portfolio.navigation.AddWorkRoute
 import com.fixora.app.feature.portfolio.navigation.CertificatesRoute
@@ -57,7 +63,16 @@ import com.fixora.app.feature.providerprofile.navigation.ProviderProfileRoute
 import com.fixora.app.feature.providerprofile.navigation.providerProfileScreen
 import com.fixora.app.feature.requestform.navigation.RequestServiceRoute
 import com.fixora.app.feature.requestform.navigation.requestFormScreen
+import com.fixora.app.feature.reports.navigation.ReportDetailRoute
+import com.fixora.app.feature.reports.navigation.ReportProblemRoute
+import com.fixora.app.feature.reports.navigation.ReportsRoute
+import com.fixora.app.feature.reports.navigation.reportScreens
 import com.fixora.app.feature.home.navigation.MAP_CATEGORY_KEY
+import com.fixora.app.feature.history.navigation.HistoryDetailRoute
+import com.fixora.app.feature.history.navigation.historyDetailScreen
+import com.fixora.app.feature.history.ui.HistoryActions
+import com.fixora.app.feature.income.navigation.IncomeRoute
+import com.fixora.app.feature.income.navigation.incomeScreen
 import com.fixora.app.feature.servicerequest.navigation.ClientRequestRoute
 import com.fixora.app.feature.servicerequest.navigation.IncomingRequestRoute
 import com.fixora.app.feature.servicerequest.navigation.ServiceRequestRoute
@@ -145,14 +160,31 @@ fun FixoraNavHost(
             onOpenProvider = { branchId, distanceKm, categoryId ->
                 navController.navigate(ProviderProfileRoute(branchId, distanceKm, categoryId))
             },
+            // ANDROID-81: «Solicitar» o «Agendar» en la tarjeta del mapa abre el formulario directo.
+            onRequestService = { branchId, distanceKm, categoryId ->
+                navController.navigate(RequestServiceRoute(branchId, categoryId, distanceKm))
+            },
+            onOpenRequest = { requestId -> navController.navigate(ClientRequestRoute(requestId)) },
+            onOpenHistory = { requestId -> navController.navigate(HistoryDetailRoute(requestId)) },
             onOpenPhoto = { navController.navigate(AccountPhotoRoute) },
             onOpenPersonalData = { navController.navigate(PersonalDataRoute) },
             onOpenAddresses = { navController.navigate(AddressesRoute) },
             onOpenChangePassword = { navController.navigate(ChangePasswordRoute) },
+            onOpenReports = { navController.navigate(ReportsRoute) },
+            onOpenPayments = { navController.navigate(PaymentHistoryRoute(asProvider = false)) },
         )
         providerHomeScreen(
             onOpenNotifications = { navController.navigate(NotificationsRoute) },
             onOpenDebts = { navController.navigate(DebtsRoute(asProvider = true)) },
+            onOpenAgenda = { navController.navigate(AgendaRoute) },
+            onOpenIncome = { navController.navigate(IncomeRoute) },
+            onOpenReports = { navController.navigate(ReportsRoute) },
+            onOpenPayments = { navController.navigate(PaymentHistoryRoute(asProvider = true)) },
+            onOpenEmployees = { navController.navigate(EmployeesRoute) },
+            // Las solicitudes por responder se abren donde se aceptan o rechazan.
+            onOpenRequest = { requestId, needsResponse ->
+                navController.navigate(if (needsResponse) IncomingRequestRoute(requestId) else ServiceRequestRoute(requestId))
+            },
             onOpenPhoto = { navController.navigate(TechnicianPhotoRoute) },
             onOpenVehicle = { navController.navigate(VehicleRoute) },
             onOpenPortfolio = { navController.navigate(PortfolioRoute) },
@@ -197,6 +229,43 @@ fun FixoraNavHost(
         )
         chatScreen(onBack = navController::popBackStack)
         rateServiceScreen(onBack = navController::popBackStack)
+        agendaScreen(
+            onBack = navController::popBackStack,
+            // Las citas por responder se abren donde se aceptan o rechazan.
+            onOpenRequest = { requestId, needsResponse ->
+                navController.navigate(if (needsResponse) IncomingRequestRoute(requestId) else ServiceRequestRoute(requestId))
+            },
+        )
+        historyDetailScreen(
+            HistoryActions(
+                onBack = navController::popBackStack,
+                onTrack = { requestId -> navController.navigate(ClientRequestRoute(requestId)) },
+                onRepeat = { branchId, categoryId -> navController.navigate(RequestServiceRoute(branchId, categoryId)) },
+                onRate = { requestId -> navController.navigate(RateServiceRoute(requestId)) },
+                onChat = { requestId -> navController.navigate(ChatRoute(requestId)) },
+                onReport = { requestId, completed -> navController.navigate(ReportProblemRoute(requestId, completed)) },
+            ),
+        )
+        reportScreens(
+            onBack = navController::popBackStack,
+            // Levantado: el detalle con el folio reemplaza al formulario.
+            onCreated = { reportId ->
+                navController.navigate(ReportDetailRoute(reportId)) {
+                    popUpTo<ReportProblemRoute> { inclusive = true }
+                }
+            },
+            onOpenReport = { reportId -> navController.navigate(ReportDetailRoute(reportId)) },
+        )
+        incomeScreen(
+            onBack = navController::popBackStack,
+            onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId)) },
+        )
+        employeesScreen(onBack = navController::popBackStack)
+        paymentHistoryScreen(
+            onBack = navController::popBackStack,
+            onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId).forArea(homeArea)) },
+            onOpenDebts = { asProvider -> navController.navigate(DebtsRoute(asProvider)) },
+        )
         debtsScreen(
             onBack = navController::popBackStack,
             onOpenRequest = { requestId -> navController.navigate(ServiceRequestRoute(requestId).forArea(homeArea)) },
@@ -227,6 +296,7 @@ fun FixoraNavHost(
             },
             onOpenChat = { requestId -> navController.navigate(ChatRoute(requestId)) },
             onRate = { requestId -> navController.navigate(RateServiceRoute(requestId)) },
+            onReport = { requestId, completed -> navController.navigate(ReportProblemRoute(requestId, completed)) },
         )
     }
 }

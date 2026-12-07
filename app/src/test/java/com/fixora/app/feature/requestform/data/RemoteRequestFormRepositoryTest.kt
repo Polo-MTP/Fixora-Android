@@ -26,6 +26,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 class RemoteRequestFormRepositoryTest {
@@ -101,16 +102,26 @@ class RemoteRequestFormRepositoryTest {
     }
 
     @Test
-    fun freeSlotsOfADay() = runBlocking {
-        respond("""{"success":true,"data":[{"starts_at":"2026-11-21T15:00:00.000Z","ends_at":"2026-11-21T16:00:00.000Z"}]}""")
+    fun theNextDaysComeWithTheirSlotsAndTheBusinessZone() = runBlocking {
+        respond(
+            """{"success":true,"data":{"timezone":"America/Monterrey","duration_minutes":60,"days":[
+            {"date":"2026-12-04","day_of_week":5,"open":true,"free_slots":1,
+             "slots":[{"starts_at":"2026-12-04T15:00:00.000Z","ends_at":"2026-12-04T16:00:00.000Z"}]},
+            {"date":"2026-12-05","day_of_week":6,"open":false,"free_slots":0,"slots":[]}]}}""",
+        )
 
-        val slots = (repository.freeSlots("2", "1", LocalDate.of(2026, 11, 21)) as ApiResult.Success).data
+        val result = (repository.availability("2", "1", 14) as ApiResult.Success).data
 
         val url = take().url
-        assertEquals("/api/branches/2/availability", url.encodedPath)
+        assertEquals("/api/branches/2/availability/days", url.encodedPath)
         assertEquals("1", url.queryParameter("category_id"))
-        assertEquals("2026-11-21", url.queryParameter("date"))
-        assertEquals(Instant.parse("2026-11-21T15:00:00Z"), slots.single().startsAt)
+        assertEquals("14", url.queryParameter("days"))
+        assertEquals(ZoneId.of("America/Monterrey"), result.zone)
+        assertEquals(listOf(LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 5)), result.days.map { it.date })
+        assertEquals(Instant.parse("2026-12-04T15:00:00Z"), result.days.first().slots.single().startsAt)
+        assertTrue(result.days.first().available)
+        assertFalse(result.days.last().open)
+        assertFalse(result.days.last().available)
     }
 
     @Test

@@ -44,7 +44,21 @@ class MapRulesTest {
         assertFalse(ServiceCategory("1", "Plomería", "plomeria").matches(""))
     }
 
-    private fun provider(business: String) = MapProvider(
+    @Test
+    fun availabilityNeedsTheScheduleAndATechnicianOnline() {
+        assertEquals(Availability.AvailableNow, provider("X", openNow = true, onlineNow = true).availability)
+        assertEquals(Availability.OpenOffline, provider("X", openNow = true, onlineNow = false).availability)
+        assertEquals(Availability.Closed, provider("X", openNow = false, onlineNow = true).availability)
+        assertEquals(Availability.Closed, provider("X").availability)
+    }
+
+    @Test
+    fun aBusyBusinessShowsAsBusyWhileOpen() {
+        assertEquals(Availability.Busy, provider("X", openNow = true, onlineNow = true, busyNow = true).availability)
+        assertEquals(Availability.Closed, provider("X", openNow = false, busyNow = true).availability)
+    }
+
+    private fun provider(business: String, openNow: Boolean = false, onlineNow: Boolean = false, busyNow: Boolean = false) = MapProvider(
         id = "1",
         name = "Matriz",
         businessName = business,
@@ -55,6 +69,8 @@ class MapRulesTest {
         rating = 0.0,
         reviewsCount = 0,
         basePrice = null,
-        openNow = false,
+        openNow = openNow,
+        onlineNow = onlineNow,
+        busyNow = busyNow,
     )
 }

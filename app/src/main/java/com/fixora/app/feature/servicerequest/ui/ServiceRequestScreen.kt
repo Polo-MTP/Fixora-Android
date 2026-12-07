@@ -58,6 +58,7 @@ import com.fixora.app.core.ui.message
 import com.fixora.app.feature.account.ui.components.AccountScaffold
 import com.fixora.app.feature.account.ui.components.LoadErrorNotice
 import com.fixora.app.feature.map.ui.serviceIcon
+import com.fixora.app.feature.servicerequest.domain.ClientWarningRules
 import com.fixora.app.feature.servicerequest.domain.RequestStatus
 import com.fixora.app.feature.servicerequest.domain.ServiceRequest
 import com.fixora.app.feature.servicerequest.ui.incoming.IncomingRequestViewModel
@@ -86,6 +87,7 @@ fun ServiceRequestScreen(
     onBack: () -> Unit,
     onOpenChat: (requestId: String) -> Unit,
     onRate: (requestId: String) -> Unit,
+    onReport: (requestId: String, completed: Boolean) -> Unit,
     viewModel: ServiceRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -93,19 +95,29 @@ fun ServiceRequestScreen(
     var choosingReason by rememberSaveable { mutableStateOf(false) }
     // Ya aceptada: el traslado con su mapa y los botones para avanzar (ANDROID-20).
     if (request != null && request.status in TRIP_STATUSES) {
-        TripScreen(onBack = onBack, onOpenChat = { onOpenChat(request.id) }, onRate = { onRate(request.id) })
+        TripScreen(
+            onBack = onBack,
+            onOpenChat = { onOpenChat(request.id) },
+            onRate = { onRate(request.id) },
+            onReport = { onReport(request.id, request.status == RequestStatus.Completed) },
+        )
         return
     }
     LaunchedEffect(state.rejected) { if (state.rejected) onBack() }
     AccountScaffold(
-        title = request?.let { stringResource(R.string.request_title, it.id) } ?: stringResource(R.string.request_title_loading),
+        title = request?.let {
+            stringResource(if (it.scheduledAt != null) R.string.request_title_appointment else R.string.request_title, it.id)
+        } ?: stringResource(R.string.request_title_loading),
         onBack = onBack,
         bottomBar = if (state.canRespond && request != null) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Una cita se aprueba; una inmediata se acepta (ANDROID-66).
+                    val appointment = request.scheduledAt != null
                     FixoraPrimaryButton(
-                        text = request.basePrice?.let { stringResource(R.string.incoming_accept_for, it.removeSuffix(".00")) }
-                            ?: stringResource(R.string.incoming_accept),
+                        text = request.basePrice?.let {
+                            stringResource(if (appointment) R.string.appointment_approve_for else R.string.incoming_accept_for, it.removeSuffix(".00"))
+                        } ?: stringResource(if (appointment) R.string.appointment_approve else R.string.incoming_accept),
                         onClick = viewModel::accept,
                         loading = state.isAccepting,
                         enabled = !state.isRejecting,
@@ -122,7 +134,11 @@ fun ServiceRequestScreen(
                         if (state.isRejecting) {
                             CircularProgressIndicator(color = Navy800, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
                         } else {
-                            Text(stringResource(R.string.incoming_reject), style = MaterialTheme.typography.titleMedium, color = Navy900)
+                            Text(
+                                stringResource(if (appointment) R.string.appointment_reject else R.string.incoming_reject),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Navy900,
+                            )
                         }
                     }
                 }
@@ -156,6 +172,8 @@ private fun RequestContent(request: ServiceRequest, state: ServiceRequestUiState
         StatusPill(request.status)
         if (request.isEmergency) Pill(stringResource(R.string.request_urgent), ErrorRed)
     }
+    // ANDROID-66: lo primero que se ve de una cita es para cuándo es.
+    request.scheduledAt?.let { AppointmentWhen(it, request.scheduledEnd) }
     state.secondsLeft?.let { left -> if (request.status == RequestStatus.Pending) AnswerCountdown(left, request.isEmergency) }
 
     Row(
@@ -181,6 +199,11 @@ private fun RequestContent(request: ServiceRequest, state: ServiceRequestUiState
         Text(request.description, style = MaterialTheme.typography.bodyLarge, color = Navy900)
     }
     if (request.photoUrls.isNotEmpty()) Photos(request.photoUrls)
+    // Mientras todavía puede responder, el aviso del cliente (ANDROID-31).
+    if (request.status == RequestStatus.Pending) {
+        ClientWarningRules.warningFor(request)?.let { ClientWarningCard(it) }
+        ClientReviewsSection(request.clientRating, request.clientReviewsCount, request.clientReviews)
+    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -202,12 +225,37 @@ private fun RequestContent(request: ServiceRequest, state: ServiceRequestUiState
             )
         }
         request.basePrice?.let { Info(R.drawable.ic_tune, R.string.request_base_price, "$" + it.removeSuffix(".00")) }
-        request.scheduledAt?.let { Info(R.drawable.ic_schedule, R.string.request_scheduled_for, formatDateTime(it)) }
         request.createdAt?.let { Info(R.drawable.ic_schedule, R.string.request_received, formatDateTime(it)) }
         if (request.status == RequestStatus.Pending && request.scheduledAt == null && state.secondsLeft == null) {
             request.expiresAt?.let { Info(R.drawable.ic_schedule, R.string.request_answer_before, formatTime(it)) }
         }
         request.technicianName?.let { Info(R.drawable.ic_vehicle, R.string.request_technician, it) }
+    }
+}
+
+/** Día y hora de la cita, en grande: «Martes 8 de diciembre», «10:00 a 11:00». */
+@Composable
+private fun AppointmentWhen(start: Instant, end: Instant?) {
+    val zone = ZoneId.systemDefault()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Navy800.copy(alpha = 0.06f))
+            .padding(16.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_schedule), contentDescription = null, tint = Navy800, modifier = Modifier.size(28.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.request_scheduled_for), style = MaterialTheme.typography.labelSmall, color = Slate500)
+            Text(
+                AppointmentFormats.day(start, zone),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = Navy900,
+            )
+            Text(AppointmentFormats.hours(start, end, zone), style = MaterialTheme.typography.bodyLarge, color = Navy900)
+        }
     }
 }
 
@@ -332,5 +380,22 @@ private fun ServiceRequestPreview() {
                 ),
             )
         }
+    }
+}
+
+/** Cómo se escribe el día y la hora de una cita (ANDROID-66). */
+internal object AppointmentFormats {
+    private val Spanish = Locale.forLanguageTag("es-MX")
+    private val DayFormat = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Spanish)
+    private val HourFormat = DateTimeFormatter.ofPattern("H:mm", Spanish)
+
+    /** «Martes 8 de diciembre». */
+    fun day(start: Instant, zone: ZoneId): String =
+        DayFormat.format(start.atZone(zone)).replaceFirstChar { it.uppercase() }
+
+    /** «10:00 a 11:00», o solo la hora de inicio si no se sabe cuándo termina. */
+    fun hours(start: Instant, end: Instant?, zone: ZoneId): String {
+        val from = HourFormat.format(start.atZone(zone))
+        return end?.let { "$from a ${HourFormat.format(it.atZone(zone))}" } ?: from
     }
 }

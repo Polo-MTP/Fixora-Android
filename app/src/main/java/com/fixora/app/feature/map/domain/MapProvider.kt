@@ -22,7 +22,20 @@ data class MapProvider(
     /** Precio base del servicio elegido; null en la búsqueda general o si no lo tiene. */
     val basePrice: String?,
     val openNow: Boolean,
+    /** Hay al menos un técnico de la sucursal en línea ahora (API-61). */
+    val onlineNow: Boolean = false,
+    /** Todos sus técnicos atienden otro servicio: solo se puede agendar (API-75). */
+    val busyNow: Boolean = false,
 ) {
+    /** Lo que se muestra en la tarjeta: disponible, ocupado, abierto sin técnicos conectados o cerrado. */
+    val availability: Availability
+        get() = when {
+            !openNow -> Availability.Closed
+            busyNow -> Availability.Busy
+            onlineNow -> Availability.AvailableNow
+            else -> Availability.OpenOffline
+        }
+
     /** Dos letras para el marcador: las iniciales del negocio o, si es una palabra, sus dos primeras. */
     val initials: String
         get() {
@@ -35,6 +48,17 @@ data class MapProvider(
         val needle = query.normalized()
         return needle.isEmpty() || name.normalized().contains(needle) || businessName.normalized().contains(needle)
     }
+}
+
+/** Disponibilidad de una sucursal en el mapa (ANDROID-46). */
+enum class Availability {
+    AvailableNow, Busy, OpenOffline, Closed;
+
+    /**
+     * Si se le puede pedir un servicio inmediato (ANDROID-81). Cerrado u ocupado solo aceptan citas,
+     * así que el botón de la tarjeta dice «Agendar» en lugar de «Solicitar».
+     */
+    val acceptsImmediate: Boolean get() = this == AvailableNow || this == OpenOffline
 }
 
 /** Servicio del catálogo (Plomería, Electricidad...). */

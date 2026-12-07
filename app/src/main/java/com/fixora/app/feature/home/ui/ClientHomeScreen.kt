@@ -8,13 +8,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.fixora.app.R
 import com.fixora.app.core.designsystem.component.BottomBarItem
 import com.fixora.app.core.designsystem.theme.FixoraTheme
 import com.fixora.app.feature.account.ui.AccountTab
-import com.fixora.app.feature.home.ui.components.ComingSoonTab
+import com.fixora.app.feature.history.ui.HistoryTab
 import com.fixora.app.feature.home.ui.components.HomeTabsScaffold
 import com.fixora.app.feature.map.ui.MapLaunch
 import com.fixora.app.feature.map.ui.MapTab
@@ -29,8 +28,8 @@ enum class ClientTab(val item: BottomBarItem) {
 
 /**
  * Inicio del cliente (ANDROID-4). Inicio tiene el buscador y los accesos por servicio (ANDROID-12),
- * que abren Mapa ya filtrado (ANDROID-10); Cuenta es Mi cuenta (ANDROID-5) y Actividad es
- * provisional hasta que se construya ese módulo.
+ * que abren Mapa ya filtrado (ANDROID-10); Actividad es el historial de servicios (ANDROID-37) y
+ * Cuenta es Mi cuenta (ANDROID-5).
  * «Atrás» desde otra pestaña regresa a Inicio antes de salir.
  */
 @Composable
@@ -40,11 +39,16 @@ fun ClientHomeScreen(
     onOpenNotifications: () -> Unit,
     onEmergency: () -> Unit,
     onOpenDebts: () -> Unit,
-    onOpenProvider: (branchId: String, distanceKm: String, categoryId: String?) -> Unit,
+    onOpenProvider: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
+    onRequestService: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
+    onOpenRequest: (requestId: String) -> Unit,
+    onOpenHistory: (requestId: String) -> Unit,
     onOpenPhoto: () -> Unit,
     onOpenPersonalData: () -> Unit,
     onOpenAddresses: () -> Unit,
     onOpenChangePassword: () -> Unit,
+    onOpenReports: () -> Unit = {},
+    onOpenPayments: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(ClientTab.Home) }
     // Filtro que el Inicio le pasa al mapa; el mapa lo aplica una vez y avisa para limpiarlo.
@@ -70,17 +74,27 @@ fun ClientHomeScreen(
                 onOpenNotifications = onOpenNotifications,
                 onEmergency = onEmergency,
                 onOpenDebts = onOpenDebts,
+                onOpenProvider = onOpenProvider,
+                onOpenRequest = onOpenRequest,
             )
         },
         mapTab = {
-            MapTab(launch = mapLaunch, onLaunchHandled = { mapLaunch = null }, onOpenProvider = onOpenProvider)
+            MapTab(
+                launch = mapLaunch,
+                onLaunchHandled = { mapLaunch = null },
+                onOpenProvider = onOpenProvider,
+                onRequestService = onRequestService,
+            )
         },
+        activityTab = { HistoryTab(onOpen = onOpenHistory) },
         accountTab = {
             AccountTab(
                 onOpenPhoto = onOpenPhoto,
                 onOpenPersonalData = onOpenPersonalData,
                 onOpenAddresses = onOpenAddresses,
                 onOpenChangePassword = onOpenChangePassword,
+                onOpenReports = onOpenReports,
+                onOpenPayments = onOpenPayments,
             )
         },
     )
@@ -93,6 +107,7 @@ private fun ClientHomeContent(
     homeTab: @Composable () -> Unit,
     mapTab: @Composable () -> Unit,
     accountTab: @Composable () -> Unit,
+    activityTab: @Composable () -> Unit = {},
 ) {
     HomeTabsScaffold(
         items = ClientTab.entries.map { it.item },
@@ -102,11 +117,7 @@ private fun ClientHomeContent(
         when (tab) {
             ClientTab.Home -> homeTab()
             ClientTab.Map -> mapTab()
-            ClientTab.Activity -> ComingSoonTab(
-                title = stringResource(R.string.tab_activity),
-                message = stringResource(R.string.client_activity_soon),
-                icon = R.drawable.ic_nav_activity,
-            )
+            ClientTab.Activity -> activityTab()
             ClientTab.Account -> accountTab()
         }
     }

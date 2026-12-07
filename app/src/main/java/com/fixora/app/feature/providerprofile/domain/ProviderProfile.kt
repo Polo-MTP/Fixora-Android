@@ -28,6 +28,8 @@ data class ProviderProfile(
     val certificates: List<PublicCertificate>,
     /** Las más recientes primero; la API manda como máximo 5 aunque [reviewsCount] sea mayor. */
     val latestReviews: List<Review> = emptyList(),
+    /** Todos sus técnicos atienden otro servicio: solo se puede agendar (API-75). */
+    val busyNow: Boolean = false,
 ) {
     val title: String get() = businessName.ifBlank { name }
     val hasReviews: Boolean get() = reviewsCount > 0
@@ -93,6 +95,16 @@ object ScheduleRules {
             }
         }
         return groups
+    }
+
+    /**
+     * Abierto ahora (ANDROID-50): recibe solicitudes y [time] («HH:mm») cae en el horario de
+     * [dayOfWeek] (0 es domingo). Igual que la API, el cierre no cuenta: a las 18:00 ya cerró.
+     */
+    fun isOpen(acceptingRequests: Boolean, schedules: List<DaySchedule>, dayOfWeek: Int, time: String): Boolean {
+        if (!acceptingRequests) return false
+        val today = schedules.firstOrNull { it.dayOfWeek == dayOfWeek } ?: return false
+        return time >= today.open && time < today.close
     }
 
     /** «08:00» → «8:00», como se lee en México. */

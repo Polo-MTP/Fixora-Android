@@ -26,6 +26,7 @@ data class PublicProfileDto(
     @SerialName("reviews_count") val reviewsCount: Int = 0,
     @SerialName("total_jobs") val totalJobs: Int = 0,
     @SerialName("accepting_request") val acceptingRequest: Boolean = true,
+    @SerialName("busy_now") val busyNow: Boolean = false,
     val location: PublicLocationDto = PublicLocationDto(),
     val schedules: List<PublicScheduleDto> = emptyList(),
     val categories: List<PublicCategoryDto> = emptyList(),

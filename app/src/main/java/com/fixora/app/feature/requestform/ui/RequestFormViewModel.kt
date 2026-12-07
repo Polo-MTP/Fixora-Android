@@ -8,13 +8,17 @@ import com.fixora.app.core.network.ApiError
 import com.fixora.app.core.network.ApiResult
 import com.fixora.app.feature.account.data.AccountRepository
 import com.fixora.app.feature.account.domain.Address
+import com.fixora.app.feature.availability.location.Coordinates
+import com.fixora.app.feature.map.domain.MapRules
 import com.fixora.app.feature.providerprofile.data.ProviderProfileRepository
 import com.fixora.app.feature.providerprofile.domain.ProviderProfile
 import com.fixora.app.feature.providerprofile.domain.ProviderService
+import com.fixora.app.feature.providerprofile.domain.ScheduleRules
 import com.fixora.app.feature.requestform.data.CurrentAddressResolver
 import com.fixora.app.feature.requestform.data.RequestFormRepository
 import com.fixora.app.feature.requestform.data.RequestPhotoReader
 import com.fixora.app.feature.requestform.domain.AddressChoice
+import com.fixora.app.feature.requestform.domain.AvailabilityDay
 import com.fixora.app.feature.requestform.domain.CurrentAddress
 import com.fixora.app.feature.requestform.domain.RequestDraft
 import com.fixora.app.feature.requestform.domain.RequestFormRules
@@ -54,10 +58,18 @@ data class RequestFormUiState(
     val currentAddress: CurrentAddress? = null,
     val isResolvingCurrent: Boolean = false,
     val currentAddressFailed: Boolean = false,
+    /** Dónde está el celular al abrir el formulario; null sin permiso o sin señal (ANDROID-64). */
+    val here: Coordinates? = null,
     val whenMode: WhenMode = WhenMode.Now,
-    val days: List<LocalDate> = emptyList(),
+    /** Fuera de su horario solo se puede agendar (ANDROID-50); la API rechaza «lo antes posible». */
+    val openNow: Boolean = true,
+    /** Todos sus técnicos atienden otro servicio: tampoco hay «lo antes posible» (ANDROID-65). */
+    val busyNow: Boolean = false,
+    /** Los próximos 14 días con sus horarios libres (ANDROID-69); sin lugar se ven apagados. */
+    val days: List<AvailabilityDay> = emptyList(),
+    /** Zona del negocio: las horas se muestran como las ve él. */
+    val scheduleZone: ZoneId? = null,
     val selectedDay: LocalDate? = null,
-    val slots: List<TimeSlot> = emptyList(),
     val isLoadingSlots: Boolean = false,
     val slotsError: ApiError? = null,
     val selectedSlot: TimeSlot? = null,
@@ -71,6 +83,20 @@ data class RequestFormUiState(
     val selectedAddress: Address? get() = (addressChoice as? AddressChoice.Saved)?.let { choice -> addresses.firstOrNull { it.id == choice.id } }
     val canAddPhoto: Boolean get() = photos.size < RequestFormRules.MAX_PHOTOS
 
+    /**
+     * Kilómetros a los que está la dirección guardada elegida, solo si está lejos de donde está el
+     * celular (ANDROID-64): así no se manda sin querer a una dirección de otra ciudad.
+     */
+    val farAddressKm: Double?
+        get() {
+            val target = selectedAddress?.location ?: return null
+            val from = here ?: return null
+            return MapRules.distanceKm(from, target).takeIf { it > FAR_ADDRESS_KM }
+        }
+
+    /** Horarios libres del día elegido. */
+    val slots: List<TimeSlot> get() = days.firstOrNull { it.date == selectedDay }?.slots.orEmpty()
+
     val missing: MissingField?
         get() = when {
             service == null -> MissingField.Service
@@ -81,6 +107,11 @@ data class RequestFormUiState(
             whenMode == WhenMode.Scheduled && selectedSlot == null -> MissingField.Slot
             else -> null
         }
+
+    companion object {
+        /** A partir de aquí la dirección ya no es de la misma zona y se avisa. */
+        const val FAR_ADDRESS_KM = 50.0
+    }
 }
 
 /** Formulario de solicitud y agendar cita (ANDROID-15, Figma «Fixora - Solicitar servicio»). */
@@ -96,8 +127,6 @@ class RequestFormViewModel @Inject constructor(
 
     private val branchId: String = checkNotNull(savedStateHandle["branchId"])
 
-    /** Hoy en la zona del celular; las pruebas lo cambian. */
-    internal var today: () -> LocalDate = { LocalDate.now(ZoneId.systemDefault()) }
     internal var zone: ZoneId = ZoneId.systemDefault()
     internal var now: () -> Instant = Instant::now
 
@@ -115,9 +144,16 @@ class RequestFormViewModel @Inject constructor(
 
     private var slotsJob: Job? = null
 
+    /** Sin dirección principal se intenta una sola vez con la ubicación actual (ANDROID-64). */
+    private var triedCurrentByDefault = false
+
     init {
         loadProvider()
         watchAddresses()
+        viewModelScope.launch {
+            val here = currentAddress.here()
+            _uiState.update { it.copy(here = here) }
+        }
     }
 
     fun retry() = loadProvider()
@@ -126,7 +162,7 @@ class RequestFormViewModel @Inject constructor(
         if (id == _uiState.value.serviceId) return
         // Otro servicio tiene otros problemas frecuentes y otros horarios libres.
         _uiState.update { it.copy(serviceId = id, problem = null, selectedSlot = null) }
-        if (_uiState.value.whenMode == WhenMode.Scheduled) loadSlots()
+        if (_uiState.value.whenMode == WhenMode.Scheduled) loadDays()
     }
 
     fun onProblemSelected(problem: String) = _uiState.update { it.copy(problem = problem.takeUnless { p -> p == it.problem }) }
@@ -158,30 +194,25 @@ class RequestFormViewModel @Inject constructor(
 
     fun onWhenModeChange(mode: WhenMode) {
         if (mode == _uiState.value.whenMode) return
+        if (mode == WhenMode.Now && !_uiState.value.openNow) return
         if (mode == WhenMode.Scheduled) {
-            val first = today()
-            _uiState.update {
-                it.copy(
-                    whenMode = mode,
-                    days = (0 until RequestFormRules.SCHEDULE_DAYS).map { day -> first.plusDays(day.toLong()) },
-                    selectedDay = it.selectedDay ?: first,
-                )
-            }
-            loadSlots()
+            _uiState.update { it.copy(whenMode = mode) }
+            loadDays()
         } else {
             _uiState.update { it.copy(whenMode = mode, selectedSlot = null) }
         }
     }
 
+    /** Los días ya traen sus horarios; uno cerrado o lleno no se puede elegir. */
     fun onDaySelected(day: LocalDate) {
-        if (day == _uiState.value.selectedDay) return
+        val state = _uiState.value
+        if (day == state.selectedDay || state.days.none { it.date == day && it.available }) return
         _uiState.update { it.copy(selectedDay = day, selectedSlot = null) }
-        loadSlots()
     }
 
     fun onSlotSelected(slot: TimeSlot) = _uiState.update { it.copy(selectedSlot = slot) }
 
-    fun retrySlots() = loadSlots()
+    fun retrySlots() = loadDays()
 
     fun send() {
         val state = _uiState.value
@@ -219,7 +250,22 @@ class RequestFormViewModel @Inject constructor(
             )
             when (val result = repository.create(draft)) {
                 is ApiResult.Success -> _uiState.update { it.copy(isSending = false, createdRequestId = result.data) }
-                is ApiResult.Failure -> _uiState.update { it.copy(isSending = false, sendError = result.error) }
+                is ApiResult.Failure -> {
+                    _uiState.update { it.copy(isSending = false, sendError = result.error) }
+                    // ANDROID-59: ya tiene un servicio en curso; lo que sí puede es agendar una cita.
+                    if (result.error.isActiveServiceInProgress()) {
+                        onWhenModeChange(WhenMode.Scheduled)
+                        _uiState.update { it.copy(sendError = result.error) }
+                    }
+                    // ANDROID-69: alguien más tomó ese horario; se recargan los días sin él.
+                    if (result.error.isSlotTaken()) loadDays()
+                    // ANDROID-65: el negocio se ocupó mientras llenaba el formulario; solo agendar.
+                    if (result.error.isBranchBusy()) {
+                        _uiState.update { it.copy(openNow = false, busyNow = true) }
+                        onWhenModeChange(WhenMode.Scheduled)
+                        _uiState.update { it.copy(sendError = result.error) }
+                    }
+                }
             }
         }
     }
@@ -232,11 +278,25 @@ class RequestFormViewModel @Inject constructor(
                     val services = result.data.services
                     // El servicio que venía del mapa o, si solo ofrece uno, ese.
                     val serviceId = state.serviceId?.takeIf { id -> services.any { it.id == id } } ?: services.singleOrNull()?.id
-                    state.copy(isLoading = false, provider = result.data, serviceId = serviceId)
+                    val busy = result.data.busyNow
+                    state.copy(
+                        isLoading = false,
+                        provider = result.data,
+                        serviceId = serviceId,
+                        openNow = isOpenNow(result.data) && !busy,
+                        busyNow = busy,
+                    )
                 }
                 is ApiResult.Failure -> _uiState.update { it.copy(isLoading = false, loadError = result.error) }
             }
+            if (!_uiState.value.openNow) onWhenModeChange(WhenMode.Scheduled)
         }
+    }
+
+    private fun isOpenNow(provider: ProviderProfile): Boolean {
+        val here = now().atZone(zone)
+        val time = "%02d:%02d".format(here.hour, here.minute)
+        return ScheduleRules.isOpen(provider.acceptingRequests, provider.schedules, here.dayOfWeek.value % 7, time)
     }
 
     /** Si se agrega una dirección nueva desde aquí, se elige sola al regresar. */
@@ -250,26 +310,56 @@ class RequestFormViewModel @Inject constructor(
                     val choice = when {
                         added?.id != null -> AddressChoice.Saved(added.id)
                         stillThere != null || state.addressChoice == AddressChoice.Current -> state.addressChoice
-                        else -> (addresses.firstOrNull { it.isMain } ?: addresses.firstOrNull())?.id?.let(AddressChoice::Saved)
+                        // ANDROID-64: sin principal ya no se elige la primera guardada (podía ser de
+                        // otra ciudad); se intenta con la ubicación actual y, si no, que la elija.
+                        else -> addresses.firstOrNull { it.isMain }?.id?.let(AddressChoice::Saved)
                     }
                     state.copy(addresses = addresses, addressChoice = choice)
+                }
+                if (_uiState.value.addressChoice == null && !triedCurrentByDefault) useCurrentByDefault()
+            }
+        }
+    }
+
+    /** Como «Mi ubicación actual», pero sin avisar si falla: solo queda sin dirección elegida. */
+    private fun useCurrentByDefault() {
+        triedCurrentByDefault = true
+        _uiState.update { it.copy(isResolvingCurrent = true) }
+        viewModelScope.launch {
+            val resolved = currentAddress.resolve()
+            _uiState.update {
+                when {
+                    resolved == null -> it.copy(isResolvingCurrent = false)
+                    // Mientras se buscaba, eligió otra.
+                    it.addressChoice != null -> it.copy(isResolvingCurrent = false, currentAddress = resolved)
+                    else -> it.copy(isResolvingCurrent = false, currentAddress = resolved, addressChoice = AddressChoice.Current)
                 }
             }
         }
     }
 
-    private fun loadSlots() {
-        val state = _uiState.value
-        val serviceId = state.serviceId ?: return
-        val day = state.selectedDay ?: return
+    /**
+     * Pide los próximos 14 días de una vez (API-80). Quita los horarios que ya pasaron, conserva el
+     * día y la hora elegidos si siguen libres y, si no, elige el primer día con lugar.
+     */
+    private fun loadDays() {
+        val serviceId = _uiState.value.serviceId ?: return
         slotsJob?.cancel()
-        _uiState.update { it.copy(isLoadingSlots = true, slotsError = null, slots = emptyList()) }
+        _uiState.update { it.copy(isLoadingSlots = true, slotsError = null) }
         slotsJob = viewModelScope.launch {
-            when (val result = repository.freeSlots(branchId, serviceId, day)) {
+            when (val result = repository.availability(branchId, serviceId, RequestFormRules.SCHEDULE_DAYS)) {
                 is ApiResult.Success -> _uiState.update { current ->
-                    // Solo los que empiezan ese día y todavía no pasan.
-                    val slots = result.data.filter { it.startsAt.atZone(zone).toLocalDate() == day && it.startsAt.isAfter(now()) }
-                    current.copy(isLoadingSlots = false, slots = slots)
+                    val days = result.data.days.map { day -> day.copy(slots = day.slots.filter { it.startsAt.isAfter(now()) }) }
+                    val selectedDay = current.selectedDay?.takeIf { date -> days.any { it.date == date && it.available } }
+                        ?: days.firstOrNull { it.available }?.date
+                    val selectedSlot = current.selectedSlot?.takeIf { slot -> days.any { it.date == selectedDay && slot in it.slots } }
+                    current.copy(
+                        isLoadingSlots = false,
+                        days = days,
+                        scheduleZone = result.data.zone,
+                        selectedDay = selectedDay,
+                        selectedSlot = selectedSlot,
+                    )
                 }
                 is ApiResult.Failure -> _uiState.update { it.copy(isLoadingSlots = false, slotsError = result.error) }
             }
@@ -280,3 +370,20 @@ class RequestFormViewModel @Inject constructor(
         const val KEY_UUID = "clientUuid"
     }
 }
+
+/** La API no deja pedir otra inmediata con una en marcha (API-71). */
+internal fun ApiError.isActiveServiceInProgress(): Boolean =
+    this is ApiError.Http && code == ACTIVE_SERVICE_IN_PROGRESS
+
+internal const val ACTIVE_SERVICE_IN_PROGRESS = "ACTIVE_SERVICE_IN_PROGRESS"
+
+/** Otro cliente tomó el horario mientras se llenaba el formulario (API-27). */
+internal fun ApiError.isSlotTaken(): Boolean = this is ApiError.Http && code == SLOT_TAKEN
+
+internal const val SLOT_TAKEN = "SLOT_TAKEN"
+
+/** Todos los técnicos del negocio atienden otro servicio (API-75). */
+internal fun ApiError.isBranchBusy(): Boolean = this is ApiError.Http && code == BRANCH_BUSY
+
+internal const val BRANCH_BUSY = "BRANCH_BUSY"
+

@@ -1,0 +1,71 @@
+# Compila la app y corre sus pruebas y el lint en cada pull request y en cada cambio de
+# develop y main (ANDROID-73). Los reportes quedan como artefactos del workflow para revisarlos.
+name: Android CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# Si llega otro commit al mismo PR, se cancela la ejecución anterior.
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Pruebas, lint y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # El proyecto usa Java 25 (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # ANDROID-74: las pruebas corren con Jacoco y dejan el reporte de cobertura.
+      - name: Pruebas unitarias y cobertura
+        run: ./gradlew :app:testDevDebugUnitTest :app:createDevDebugUnitTestCoverageReport
+
+      - name: Lint
+        run: ./gradlew :app:lintDevDebug
+
+      - name: Compilar el APK de dev
+        run: ./gradlew :app:assembleDevDebug
+
+      - name: Resumen
+        if: always()
+        run: |
+          python3 .github/scripts/resumen_pruebas.py >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/resumen_cobertura.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-pruebas-lint-y-cobertura
+          path: |
+            app/build/reports/tests/testDevDebugUnitTest/
+            app/build/test-results/testDevDebugUnitTest/
+            app/build/reports/lint-results-devDebug.html
+            app/build/reports/coverage/test/dev/debug/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Guardar el APK de dev
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-dev
+          path: app/build/outputs/apk/dev/debug/*.apk
+          retention-days: 14

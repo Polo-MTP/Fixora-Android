@@ -3,6 +3,7 @@ package com.fixora.app.navigation
 import com.fixora.app.core.notifications.PushMessage
 import com.fixora.app.core.notifications.PushNotifier
 import com.fixora.app.feature.chat.navigation.ChatRoute
+import com.fixora.app.feature.reports.navigation.ReportDetailRoute
 import com.fixora.app.feature.servicerequest.navigation.IncomingRequestRoute
 import com.fixora.app.feature.servicerequest.navigation.ServiceRequestRoute
 import org.junit.Assert.assertEquals
@@ -20,6 +21,14 @@ class NotificationNavigationTest {
     }
 
     @Test
+    fun aNewAppointmentOpensItsDetailNotTheAlarm() {
+        // ANDROID-66: la API la manda sin is_alarm; se aprueba desde el detalle.
+        val message = PushMessage(type = "nueva_cita", entityType = "service_request", entityId = "335")
+
+        assertEquals(ServiceRequestRoute("335"), notificationRoute(message))
+    }
+
+    @Test
     fun clientStatusChangesAlsoOpenTheRequest() {
         val message = PushMessage(type = "solicitud_aceptada", entityType = "service_request", entityId = "8")
 
@@ -31,6 +40,14 @@ class NotificationNavigationTest {
         val message = PushMessage(type = "chat_message", entityType = "service_request", entityId = "15")
 
         assertEquals(ChatRoute("15"), notificationRoute(message))
+    }
+
+    @Test
+    fun aReportNotificationOpensTheReport() {
+        val message = PushMessage(type = "reporte", entityType = "report", entityId = "7")
+
+        assertEquals(ReportDetailRoute("7"), notificationRoute(message))
+        assertNull(notificationRoute(PushMessage(type = "reporte", entityType = "report", entityId = null)))
     }
 
     @Test

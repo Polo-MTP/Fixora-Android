@@ -1,6 +1,7 @@
 package com.fixora.app.feature.requestform.data
 
 import com.fixora.app.feature.availability.location.AddressGeocoder
+import com.fixora.app.feature.availability.location.Coordinates
 import com.fixora.app.feature.availability.location.LocationSource
 import com.fixora.app.feature.profile.data.PhotoReader
 import com.fixora.app.feature.requestform.domain.CurrentAddress
@@ -13,6 +14,9 @@ import dagger.hilt.components.SingletonComponent
 fun interface CurrentAddressResolver {
     /** null sin permiso, sin señal o si el celular no pudo leer la dirección. */
     suspend fun resolve(): CurrentAddress?
+
+    /** Dónde está el celular, sin buscar la dirección (ANDROID-64); null sin permiso o sin señal. */
+    suspend fun here(): Coordinates? = resolve()?.position
 }
 
 /** Lee la foto elegida como JPEG reducido. Interfaz para probar el formulario sin Android. */
@@ -24,6 +28,8 @@ class GeocoderAddressResolver(
     private val location: LocationSource,
     private val geocoder: AddressGeocoder,
 ) : CurrentAddressResolver {
+
+    override suspend fun here(): Coordinates? = if (location.hasPermission()) location.current() else null
 
     override suspend fun resolve(): CurrentAddress? {
         if (!location.hasPermission()) return null

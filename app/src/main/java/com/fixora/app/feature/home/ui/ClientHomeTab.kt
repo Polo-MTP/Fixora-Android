@@ -81,6 +81,8 @@ fun ClientHomeTab(
     onOpenNotifications: () -> Unit,
     onEmergency: () -> Unit,
     onOpenDebts: () -> Unit,
+    onOpenProvider: (branchId: String, distanceKm: String?, categoryId: String?) -> Unit,
+    onOpenRequest: (requestId: String) -> Unit,
     viewModel: ClientHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -94,6 +96,8 @@ fun ClientHomeTab(
         bell = { NotificationBell(onClick = onOpenNotifications) },
         onEmergency = onEmergency,
         debts = { DebtsHomeCard(asProvider = false, onOpen = onOpenDebts, modifier = Modifier.padding(bottom = 12.dp)) },
+        activeService = { ActiveServiceBanner(onOpen = onOpenRequest, modifier = Modifier.padding(bottom = 12.dp)) },
+        recent = { RecentBusinessesSection(onOpenProvider = onOpenProvider, modifier = Modifier.padding(top = 28.dp)) },
     )
 }
 
@@ -108,6 +112,8 @@ private fun ClientHomeContent(
     bell: @Composable () -> Unit = {},
     onEmergency: () -> Unit = {},
     debts: @Composable () -> Unit = {},
+    activeService: @Composable () -> Unit = {},
+    recent: @Composable () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -136,8 +142,10 @@ private fun ClientHomeContent(
             style = MaterialTheme.typography.bodyLarge,
             color = Slate500,
         )
-        // Servicios terminados que falta pagar (ANDROID-24).
         Spacer(Modifier.height(16.dp))
+        // El servicio en curso, para volver a él desde el inicio (ANDROID-36).
+        activeService()
+        // Servicios terminados que falta pagar (ANDROID-24).
         debts()
         HomeSearchField(state.query, onQueryChange, onSearch)
         Spacer(Modifier.height(12.dp))
@@ -145,6 +153,8 @@ private fun ClientHomeContent(
 
         Spacer(Modifier.height(28.dp))
         ServicesSection(state, onCategory, onRetry)
+        // Los negocios a los que ya les pidió, para volver a pedirles (ANDROID-47).
+        recent()
 
         Spacer(Modifier.height(28.dp))
         SectionTitle(stringResource(R.string.client_home_nearby))

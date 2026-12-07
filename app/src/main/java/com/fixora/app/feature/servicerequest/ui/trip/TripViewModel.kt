@@ -33,6 +33,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+import java.time.Instant
+import java.time.Duration
 
 /**
  * Lo que escribe el técnico para cancelar (ANDROID-21). Se conserva al cerrar la hoja, por si la
@@ -85,7 +87,32 @@ data class TripUiState(
     val cancelForm: CancelForm = CancelForm(),
     /** El técnico lo canceló: la pantalla avisa y regresa. */
     val canceled: Boolean = false,
+    /** ANDROID-62: la API mueve al técnico; el celular deja de mandar su ubicación. */
+    val isSimulating: Boolean = false,
+    /** Hora de la última revisión; con ella se sabe si ya se puede empezar la cita (ANDROID-67). */
+    val clock: Instant = Instant.EPOCH,
 ) {
+    /**
+     * ANDROID-67: una cita no se empieza hasta una hora antes (la API responde 409 si se intenta).
+     * Hasta cuándo hay que esperar; null si ya se puede o si no es cita.
+     */
+    val startLockedUntil: Instant?
+        get() {
+            if (nextStep != TripStep.Start) return null
+            val request = request ?: return null
+            val from = request.startAvailableAt ?: request.scheduledAt?.minus(START_LEAD) ?: return null
+            return from.takeIf { clock.isBefore(it) }
+        }
+
+    /**
+     * Ya no se puede atender: el cliente lo canceló mientras el técnico tenía la pantalla abierta
+     * (ANDROID-48), o se canceló o venció por otro lado.
+     */
+    val endedElsewhere: Boolean
+        get() = !canceled && request?.status.let { it == RequestStatus.Canceled || it == RequestStatus.Expired }
+
+    val canceledByClient: Boolean get() = endedElsewhere && request?.canceledBy == "cliente"
+
     /** Ya aceptado y sin terminar; antes de aceptar se rechaza, no se cancela. */
     val canCancel: Boolean get() = request?.let { CancelRules.canCancel(it.status) } == true
 
@@ -124,6 +151,9 @@ class TripViewModel @Inject constructor(
 
     private val requestId: String = checkNotNull(savedStateHandle["requestId"])
 
+    /** Reloj para saber si ya se puede empezar la cita; las pruebas lo cambian. */
+    internal var now: () -> Instant = Instant::now
+
     private val _uiState = MutableStateFlow(TripUiState())
     val uiState: StateFlow<TripUiState> = _uiState.asStateFlow()
 
@@ -149,6 +179,7 @@ class TripViewModel @Inject constructor(
         val step = state.nextStep ?: return
         if (state.isAdvancing) return
         if (step == TripStep.Finish && state.waitsAdjustmentAnswer) return
+        if (state.startLockedUntil != null) return
         if (!location.hasPermission()) {
             _uiState.update { it.copy(needsLocation = true, pendingStep = step) }
             return
@@ -188,6 +219,8 @@ class TripViewModel @Inject constructor(
 
     /** Al volver a la pantalla (por ejemplo desde los ajustes) se revisa otra vez el permiso. */
     fun onResume() {
+        // Al volver a la pantalla se recarga: mientras no estaba pudo cancelarla el cliente.
+        if (_uiState.value.request != null) load(showLoading = false)
         if (!_uiState.value.needsLocation || !location.hasPermission()) return
         onLocationPermissionResult(true)
     }
@@ -200,7 +233,9 @@ class TripViewModel @Inject constructor(
         if (showLoading) _uiState.update { it.copy(isLoading = true, loadError = null) }
         when (val result = repository.request(requestId)) {
             is ApiResult.Success -> {
-                _uiState.update { it.copy(isLoading = false, loadError = null, request = result.data) }
+                _uiState.update { it.copy(isLoading = false, loadError = null, request = result.data, clock = now()) }
+                // Cancelada o vencida: deja de compartir la ubicación aunque el servicio siga activo.
+                if (result.data.status == RequestStatus.Canceled || result.data.status == RequestStatus.Expired) trip.stop()
                 shareTripLocation()
                 if (result.data.status == RequestStatus.OnTheWay) follow() else stopFollowing()
                 if (needsWatching(result.data)) watch() else stopWatching()
@@ -214,9 +249,31 @@ class TripViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Solo en la variante dev (ANDROID-62): la API mueve al técnico hacia el domicilio para probar el
+     * seguimiento sin manejar. El celular deja de mandar su posición real para que no se mezclen.
+     */
+    fun simulateTrip() {
+        val state = _uiState.value
+        if (state.request?.status != RequestStatus.OnTheWay || state.isSimulating) return
+        trip.stop()
+        _uiState.update { it.copy(isSimulating = true, actionError = null) }
+        viewModelScope.launch {
+            when (val result = repository.simulateTrip(requestId)) {
+                is ApiResult.Success -> Unit
+                is ApiResult.Failure -> {
+                    _uiState.update { it.copy(isSimulating = false, actionError = result.error) }
+                    shareTripLocation()
+                }
+            }
+        }
+    }
+
     /** En camino: el cliente debe verlo avanzar. Si Android detuvo el envío, abrirla lo reanuda. */
     private fun shareTripLocation() {
         if (_uiState.value.request?.status != RequestStatus.OnTheWay) return
+        // Mientras se simula, la posición la pone la API (ANDROID-62).
+        if (_uiState.value.isSimulating) return
         if (location.hasPermission()) {
             trip.start(requestId)
             _uiState.update { if (it.pendingStep == null) it.copy(needsLocation = false) else it }
@@ -380,11 +437,13 @@ class TripViewModel @Inject constructor(
         _uiState.update { it.copy(cancelForm = it.cancelForm.change()) }
 
     /**
-     * En el domicilio espera que el cliente responda los ajustes, y al terminar, que registre su
-     * pago: mientras tanto se consulta la solicitud para ver la respuesta sin recargar.
+     * Antes de llegar se vigila si el cliente canceló; en el domicilio, que responda los ajustes, y
+     * al terminar, que registre su pago: mientras tanto se consulta la solicitud cada
+     * [WATCH_INTERVAL_MS] para verlo sin recargar.
      */
     private fun needsWatching(request: ServiceRequest): Boolean = when (request.status) {
-        RequestStatus.Arrived -> true
+        // ANDROID-48: antes de llegar también, para ver si el cliente canceló.
+        RequestStatus.Accepted, RequestStatus.Scheduled, RequestStatus.OnTheWay, RequestStatus.Arrived -> true
         RequestStatus.Completed -> request.balanceCents > 0
         else -> false
     }
@@ -418,3 +477,6 @@ class TripViewModel @Inject constructor(
         const val WATCH_INTERVAL_MS = 5_000L
     }
 }
+
+/** Margen con que la API deja empezar una cita si no manda `start_available_at` (API-77). */
+private val START_LEAD: Duration = Duration.ofHours(1)

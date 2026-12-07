@@ -18,6 +18,8 @@ interface MapApi {
         @Query("available_now") availableNow: Boolean?,
         @Query("min_rating") minRating: Double?,
         @Query("max_price") maxPrice: Int?,
+        /** ANDROID-56: parte del nombre del negocio (API-68). */
+        @Query("q") name: String?,
         @Query("sort") sort: String,
         @Query("limit") limit: Int,
     ): BranchSearchResponse
@@ -46,6 +48,8 @@ data class BranchResultDto(
     @SerialName("reviews_count") val reviewsCount: Int = 0,
     @SerialName("base_price") val basePrice: String? = null,
     @SerialName("open_now") val openNow: Boolean = false,
+    @SerialName("online_now") val onlineNow: Boolean = false,
+    @SerialName("busy_now") val busyNow: Boolean = false,
 )
 
 @Serializable
