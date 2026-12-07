@@ -2,7 +2,7 @@
 
 Defectos encontrados en la app Android durante las Unidades 3 y 4, con su severidad, cómo reproducirlos, su estado y cómo se resolvieron (rúbrica de la Unidad 4, «Registro y gestión de defectos»).
 
-**Responsable:** Misael Trejo Pérez · **Actualizado:** 6 de diciembre de 2026
+**Responsable:** Misael Trejo Pérez · **Actualizado:** 7 de diciembre de 2026
 
 ## Cómo se registra un defecto
 
@@ -21,7 +21,7 @@ Cada defecto lleva un ID `DEF-AND-NN` y se le da seguimiento con una tarea en Pl
 | **Resuelto** | Corregido y unido a `develop` |
 | **Descartado** | Se revisó y no era un defecto |
 
-**Origen:** *Desarrollo* (lo encontró el desarrollador al programar o probar), *Simulación* (simulación completa del sistema del 30 de noviembre de 2026, con un cliente y un técnico de punta a punta) o *Revisión* (al revisar un pull request).
+**Origen:** *Desarrollo* (lo encontró el desarrollador al programar o probar), *Simulación* (simulación completa del sistema del 30 de noviembre de 2026, con un cliente y un técnico de punta a punta) *Revisión* (al revisar un pull request) o *Manual* (al tomar las capturas del manual de usuario, el 6 y 7 de diciembre de 2026, con un servicio completo de prueba).
 
 ## Resumen
 
@@ -46,8 +46,11 @@ Cada defecto lleva un ID `DEF-AND-NN` y se le da seguimiento con una tarea en Pl
 | DEF-AND-17 | Una solicitud rechazada sigue como «Esperando respuesta» | Baja | Revisión | Abierto | — | — |
 | DEF-AND-18 | El técnico aparece en la CDMX con una ruta recta | — | Simulación | Descartado | — | — |
 | DEF-AND-19 | Deja empezar una cita con «En línea» apagado | — | Simulación | Descartado | — | — |
+| DEF-AND-20 | El campo de detalles solo responde al tocar su primera línea | Media | Manual | Abierto | — | — |
+| DEF-AND-21 | Una cita pendiente con la fecha vencida sigue «Buscando técnico» | Media | Manual | Abierto | — | — |
+| DEF-AND-22 | El resumen del servicio terminado muestra el precio base, no el total | Media | Manual | Abierto | — | — |
 
-**Totales:** 19 registrados · 15 resueltos · 1 mitigado · 1 abierto · 2 descartados. Por severidad: 3 altas, 10 medias y 4 bajas (sin contar los descartados).
+**Totales:** 22 registrados · 15 resueltos · 1 mitigado · 4 abiertos · 2 descartados. Por severidad: 3 altas, 13 medias y 4 bajas (sin contar los descartados).
 
 ## Detalle
 
@@ -188,6 +191,30 @@ Cada defecto lleva un ID `DEF-AND-NN` y se le da seguimiento con una tarea en Pl
 - **Origen:** simulación
 - **Qué se vio:** el técnico pudo iniciar una cita sin estar en línea.
 - **Por qué no es defecto:** se decidió que «En línea» solo sirve para recibir solicitudes inmediatas y emergencias. Una cita ya está asignada, así que el técnico puede atenderla aunque no esté recibiendo solicitudes nuevas.
+
+### DEF-AND-20 · El campo de detalles solo responde al tocar su primera línea
+
+- **Severidad:** Media · **Estado:** Abierto · **Origen:** manual, 6 de diciembre de 2026
+- **Cómo reproducirlo:** en el formulario para pedir un servicio, tocar el campo «Cuéntale al técnico qué pasa…» en su segunda o tercera línea.
+- **Resultado esperado:** que el campo reciba el foco y se abra el teclado. **Obtenido:** no pasa nada; solo responde si se toca la primera línea. Sin el foco, la tecla de espacio del teclado activó el botón «Regresar».
+- **Causa probable:** la zona que recibe el toque solo cubre la altura de una línea y no la del campo completo.
+- **Qué falta:** que todo el campo de varias líneas reciba el toque, y revisar por qué el teclado pudo activar el botón sin que el campo tuviera el foco.
+
+### DEF-AND-21 · Una cita pendiente con la fecha vencida sigue «Buscando técnico»
+
+- **Severidad:** Media · **Estado:** Abierto · **Origen:** manual, 6 de diciembre de 2026
+- **Cómo reproducirlo:** agendar una cita que el negocio no responde y dejar que pase su fecha (por ejemplo, la de Electricidad Torreón del 24 de noviembre).
+- **Resultado esperado:** que la cita venza sola y el cliente lo sepa. **Obtenido:** sigue en «Buscando técnico» en Actividad y el inicio del cliente muestra «Esperando respuesta de…» para siempre.
+- **Causa probable:** la API solo vence las solicitudes inmediatas a los 5 minutos; las citas pendientes no tienen un vencimiento cuando pasa su hora.
+- **Qué falta:** que la API marque como vencida una cita pendiente cuando ya pasó su hora de inicio, y que la app deje de mostrarla como en espera.
+
+### DEF-AND-22 · El resumen del servicio terminado muestra el precio base, no el total
+
+- **Severidad:** Media · **Estado:** Abierto · **Origen:** manual, 6 de diciembre de 2026
+- **Cómo reproducirlo:** el técnico propone un ajuste de +$150 a un servicio de $300, el cliente lo acepta y el técnico finaliza el servicio.
+- **Resultado esperado:** que la tarjeta del resumen diga $450. **Obtenido:** dice $300, aunque el pago se registra correctamente por $450.
+- **Causa probable:** la tarjeta toma el precio base de la solicitud en lugar del total con los ajustes aprobados.
+- **Qué falta:** mostrar el total con ajustes, igual que en «Ver desglose».
 
 ## Incidentes del proyecto
 
