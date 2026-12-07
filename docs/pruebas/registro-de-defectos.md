@@ -46,11 +46,11 @@ Cada defecto lleva un ID `DEF-AND-NN` y se le da seguimiento con una tarea en Pl
 | DEF-AND-17 | Una solicitud rechazada sigue como «Esperando respuesta» | Baja | Revisión | Abierto | — | — |
 | DEF-AND-18 | El técnico aparece en la CDMX con una ruta recta | — | Simulación | Descartado | — | — |
 | DEF-AND-19 | Deja empezar una cita con «En línea» apagado | — | Simulación | Descartado | — | — |
-| DEF-AND-20 | El campo de detalles solo responde al tocar su primera línea | Media | Manual | Abierto | — | — |
+| DEF-AND-20 | El campo de detalles solo responde al tocar su primera línea | Media | Manual | Resuelto | ANDROID-85 | [#74](https://github.com/Polo-MTP/Fixora-Android/pull/74) |
 | DEF-AND-21 | Una cita pendiente con la fecha vencida sigue «Buscando técnico» | Media | Manual | Abierto | — | — |
 | DEF-AND-22 | El resumen del servicio terminado muestra el precio base, no el total | Media | Manual | Abierto | — | — |
 
-**Totales:** 22 registrados · 15 resueltos · 1 mitigado · 4 abiertos · 2 descartados. Por severidad: 3 altas, 13 medias y 4 bajas (sin contar los descartados).
+**Totales:** 22 registrados · 16 resueltos · 1 mitigado · 3 abiertos · 2 descartados. Por severidad: 3 altas, 13 medias y 4 bajas (sin contar los descartados).
 
 ## Detalle
 
@@ -194,11 +194,12 @@ Cada defecto lleva un ID `DEF-AND-NN` y se le da seguimiento con una tarea en Pl
 
 ### DEF-AND-20 · El campo de detalles solo responde al tocar su primera línea
 
-- **Severidad:** Media · **Estado:** Abierto · **Origen:** manual, 6 de diciembre de 2026
+- **Severidad:** Media · **Estado:** Resuelto · **Origen:** manual, 6 de diciembre de 2026
 - **Cómo reproducirlo:** en el formulario para pedir un servicio, tocar el campo «Cuéntale al técnico qué pasa…» en su segunda o tercera línea.
 - **Resultado esperado:** que el campo reciba el foco y se abra el teclado. **Obtenido:** no pasa nada; solo responde si se toca la primera línea. Sin el foco, la tecla de espacio del teclado activó el botón «Regresar».
 - **Causa probable:** la zona que recibe el toque solo cubre la altura de una línea y no la del campo completo.
-- **Qué falta:** que todo el campo de varias líneas reciba el toque, y revisar por qué el teclado pudo activar el botón sin que el campo tuviera el foco.
+- **Causa:** el recuadro medía 96 dp, pero el campo de texto de adentro solo medía una línea.
+- **Resolución:** ahora el campo de texto es todo el recuadro (el borde y el relleno van en su `decorationBox`). Con el campo enfocado, el teclado ya no puede activar otro botón. Lo cubre la prueba E2E `campo_de_detalles_responde_en_todo_el_recuadro`, que pasó en el celular el 7 de diciembre.
 
 ### DEF-AND-21 · Una cita pendiente con la fecha vencida sigue «Buscando técnico»
 

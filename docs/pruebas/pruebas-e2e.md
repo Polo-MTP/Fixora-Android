@@ -1,6 +1,6 @@
 # Pruebas de punta a punta (E2E)
 
-Pruebas automáticas que usan la app real en un celular, conectada a la API local, como lo haría una persona: tocan botones, escriben y revisan lo que aparece en pantalla. Cubren los tres flujos principales del cliente (rúbrica de la Unidad 4, «Pruebas de integración / E2E»).
+Pruebas automáticas que usan la app real en un celular, conectada a la API local, como lo haría una persona: tocan botones, escriben y revisan lo que aparece en pantalla. Cubren los tres flujos principales del cliente y una prueba de regresión de un defecto (rúbrica de la Unidad 4, «Pruebas de integración / E2E»).
 
 **Responsable:** Misael Trejo Pérez · **Tarea:** ANDROID-38 · **Código:** `app/src/androidTest/java/com/fixora/app/e2e/`
 
@@ -11,6 +11,7 @@ Pruebas automáticas que usan la app real en un celular, conectada a la API loca
 | `login_y_cerrar_sesion` | Desde la landing: «Comenzar», correo y contraseña, «Iniciar sesión». Revisa que salga el inicio del cliente con el botón de emergencia y luego cierra la sesión desde «Cuenta». | CP-AND-05, CP-AND-11 |
 | `solicitud_inmediata_y_cancelarla` | Desde «Volver a pedir» abre Plomería Prueba, «Solicitar servicio», escribe los detalles, elige «Lo antes posible» y envía. Revisa que quede «ESPERANDO RESPUESTA» y la cancela. | CP-AND-18, CP-AND-27 |
 | `agendar_cita_y_cancelarla` | Igual, pero elige «Agendar cita» y el primer horario libre. Revisa que se cree la cita y la cancela. | CP-AND-21 |
+| `campo_de_detalles_responde_en_todo_el_recuadro` | Abre el formulario, revisa que el campo de detalles mida todo el recuadro (96 dp), lo toca en la parte de abajo y escribe. No envía nada. | DEF-AND-20 |
 
 Las pruebas cancelan lo que crean, para no dejar solicitudes de prueba abiertas.
 
