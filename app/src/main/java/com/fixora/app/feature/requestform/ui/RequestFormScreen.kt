@@ -403,26 +403,30 @@ private fun Chip(text: String, selected: Boolean, enabled: Boolean = true, onCli
     )
 }
 
+/**
+ * Todo el recuadro es el campo de texto (DEF-AND-20): antes solo la primera línea recibía el toque,
+ * y al tocar más abajo no se abría el teclado.
+ */
 @Composable
 private fun DetailsField(text: String, onChange: (String) -> Unit) {
-    Box(
-        Modifier
+    BasicTextField(
+        value = text,
+        onValueChange = onChange,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Navy900),
+        cursorBrush = SolidColor(Orange500),
+        modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 96.dp)
-            .border(1.dp, Mist200, RoundedCornerShape(16.dp))
-            .padding(16.dp),
-    ) {
-        if (text.isEmpty()) {
-            Text(stringResource(R.string.request_form_details_hint), style = MaterialTheme.typography.bodyLarge, color = Slate500)
-        }
-        BasicTextField(
-            value = text,
-            onValueChange = onChange,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Navy900),
-            cursorBrush = SolidColor(Orange500),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+            .border(1.dp, Mist200, RoundedCornerShape(16.dp)),
+        decorationBox = { innerTextField ->
+            Box(Modifier.fillMaxWidth().padding(16.dp)) {
+                if (text.isEmpty()) {
+                    Text(stringResource(R.string.request_form_details_hint), style = MaterialTheme.typography.bodyLarge, color = Slate500)
+                }
+                innerTextField()
+            }
+        },
+    )
 }
 
 @Composable

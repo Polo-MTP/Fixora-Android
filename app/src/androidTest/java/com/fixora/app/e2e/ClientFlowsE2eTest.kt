@@ -1,11 +1,19 @@
 package com.fixora.app.e2e
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fixora.app.MainActivity
@@ -72,6 +80,24 @@ class ClientFlowsE2eTest {
 
         compose.waitForText("ESPERANDO RESPUESTA")
         compose.cancelCurrentRequest()
+    }
+
+    /**
+     * DEF-AND-20: tocar la parte de abajo del recuadro de detalles también abre el campo. Antes solo
+     * respondía la primera línea. Vuelve al inicio sin enviar nada.
+     */
+    @Test
+    fun campo_de_detalles_responde_en_todo_el_recuadro() {
+        compose.ensureClientHome(account)
+        compose.openRequestFormOfTestBusiness()
+
+        val details = compose.onNode(hasSetTextAction())
+        // El campo mide todo el recuadro (96 dp), no solo una línea, y se activa tocando abajo.
+        details.scrollIfNeeded().assertHeightIsAtLeast(96.dp)
+        details.performTouchInput { click(Offset(centerX, bottom - 8f)) }
+        details.assertIsFocused()
+        details.performTextInput("Escrito tocando la parte de abajo")
+        details.assert(hasText("Escrito tocando la parte de abajo"))
     }
 
     /** CP-AND-21: agendar una cita eligiendo día y hora, y cancelarla. */
