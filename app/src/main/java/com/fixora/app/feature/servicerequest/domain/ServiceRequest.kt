@@ -112,6 +112,13 @@ data class ServiceRequest(
         get() = totalAmount?.let(MoneyRules::toCents)
             ?: (baseCents + adjustments.filter { it.status.countsTowardTotal }.sumOf { MoneyRules.toCents(it.amount) })
 
+    /**
+     * Precio que se muestra en el resumen del servicio: el total con los ajustes aprobados
+     * (DEF-AND-22). Null si la solicitud todavía no tiene ningún precio.
+     */
+    val summaryPriceCents: Long?
+        get() = if (totalAmount == null && agreedPrice == null && basePrice == null) null else totalCents
+
     /** El pago que el cliente registró y el proveedor todavía no confirma. */
     val pendingPayment: Payment? get() = payments.lastOrNull { it.status == PaymentStatus.Pending }
 
