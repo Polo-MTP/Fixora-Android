@@ -43,4 +43,22 @@ class AdjustmentPreviewTest {
 
         assertEquals(AdjustmentPreview(currentCents = 45_000, newCents = 50_050, differenceCents = 5_050), preview)
     }
+
+    /** DEF-AND-22: el resumen muestra el total con los ajustes aprobados, no el precio base. */
+    @Test
+    fun theSummaryShowsTheTotalWithApprovedAdjustments() {
+        assertEquals(35_000L, request().summaryPriceCents)
+        val withAdjustments = request(
+            adjustment("1", "150.00", AdjustmentStatus.Approved),
+            adjustment("2", "80.00", AdjustmentStatus.Rejected),
+            adjustment("3", "50.00", AdjustmentStatus.Pending),
+        )
+        assertEquals(50_000L, withAdjustments.summaryPriceCents)
+    }
+
+    @Test
+    fun theSummaryHasNoPriceWhenTheRequestHasNone() {
+        assertNull(request().copy(basePrice = null).summaryPriceCents)
+        assertEquals(45_000L, request().copy(basePrice = null, totalAmount = "450.00").summaryPriceCents)
+    }
 }

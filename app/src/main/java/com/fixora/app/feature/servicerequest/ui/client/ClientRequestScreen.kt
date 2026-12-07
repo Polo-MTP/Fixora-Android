@@ -490,8 +490,10 @@ private fun RequestSummary(request: ServiceRequest) {
             if (request.description.isNotBlank()) Text(request.description, style = MaterialTheme.typography.bodyMedium, color = Slate500)
             if (request.zone.isNotBlank()) Text(request.zone, style = MaterialTheme.typography.bodySmall, color = Slate500)
         }
-        val price = request.agreedPrice ?: request.basePrice
-        price?.let { Text("$" + it.removeSuffix(".00"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Navy900) }
+        // El total con los ajustes aprobados, no solo el precio base (DEF-AND-22).
+        request.summaryPriceCents?.let {
+            Text(MoneyRules.format(it), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Navy900)
+        }
     }
 }
 
